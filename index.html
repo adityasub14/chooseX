@@ -210,7 +210,7 @@ h2{font-size:clamp(36px,4.4vw,56px);line-height:1.05;text-transform:uppercase}
 
 /* Use cases + orb */
 .uc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
-.orbcard{position:relative;border-radius:28px;background:#121212;border:1px solid #1e1e1e;aspect-ratio:1/1;max-width:540px;width:100%;margin:0 auto;overflow:hidden;touch-action:none;--u:1}
+.orbcard{position:relative;border-radius:28px;background:#121212;border:1px solid #1e1e1e;aspect-ratio:1/1;max-width:540px;width:100%;margin:0 auto;overflow:hidden;touch-action:pan-y;--u:1}
 .orbcard .sat,.orbcard .orb{position:absolute;left:0;top:0;border-radius:50%;will-change:transform}
 .sat{width:calc(88px*var(--u));height:calc(88px*var(--u));background:#262626;border:0;display:grid;place-items:center;font-family:var(--display);font-weight:500;font-size:calc(14px*var(--u));letter-spacing:.03em;color:#8a8a8a;transition:background .3s,color .3s,box-shadow .3s;padding:0}
 .sat:hover,.sat.on{background:#2e3a55;color:#fff;box-shadow:0 0 0 1px rgba(120,160,255,.6),0 0 24px rgba(47,107,255,.4)}
@@ -334,7 +334,7 @@ footer{border-top:1px solid rgba(255,255,255,.06);padding:56px 0 36px;color:var(
 .skip:hover{color:#fff;border-color:rgba(255,255,255,.35)}
 .nav.over{background:rgba(0,0,0,.35);border-bottom-color:transparent}
 @media (max-width:760px){.etile{width:104px;height:52px;margin:-26px 0 0 -52px;grid-template-columns:24px minmax(0,1fr);gap:6px;padding:0 8px}.etile .av{width:24px;height:24px;font-size:10px}.etile small{font-size:9px}.skip{display:none}.caption{bottom:12vh}}
-@media (prefers-reduced-motion:reduce){.opener{height:100vh}.wm-in{filter:none;opacity:1;transform:none}}
+
 
 @media (max-width:1020px){
   .hero .wrap,.how,.uc{grid-template-columns:minmax(0,1fr)}
@@ -384,7 +384,7 @@ footer{border-top:1px solid rgba(255,255,255,.06);padding:56px 0 36px;color:var(
   .dev.d2{display:none}.dev.d3{width:60%}.livewrap{gap:16px}
   .fbot{flex-direction:column;gap:6px}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv,.dev{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.beam,.hint i,.wires path,.caret{animation:none!important}}
 </style>
 </head>
 <body>
@@ -694,7 +694,9 @@ fDesc:'A real-time collaborative evaluation platform for selection, competitions
 let lang='id';try{lang=localStorage.getItem('choosex-lang')==='en'?'en':'id'}catch(e){}
 const L=k=>T[lang][k];
 const $=id=>document.getElementById(id);
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Scroll-driven motion stays on even when the phone asks for reduced motion (battery saver often turns that on); only ambient loops are calmed in CSS. */
+const RM=false;
+const TOUCH=matchMedia('(hover: none)').matches;
 const fmt=n=>n.toFixed(2).replace('.',lang==='en'?'.':',');
 const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2);
 const XM='<span class="xm" aria-hidden="true"></span>';
@@ -838,6 +840,9 @@ function selUC(i,fromList){
 }
 card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect();ptr={x:e.clientX-r.left,y:e.clientY-r.top}});
 card.addEventListener('pointerleave',()=>{ptr=null;S.tx=cx;S.ty=cy});
+let lastTouch=0,cardVis=false;card.addEventListener('pointerdown',()=>{lastTouch=Date.now()});
+new IntersectionObserver(es=>{cardVis=es[0].isIntersecting},{threshold:.4}).observe(card);
+if(TOUCH)setInterval(()=>{if(cardVis&&Date.now()-lastTouch>6000){ptr=null;selUC((ucSel+1)%6,true)}},2600);
 function frame(){
   if(ptr){const dx=ptr.x-cx,dy=ptr.y-cy,d=Math.hypot(dx,dy)||1,m=Math.min(d*.38,62*u);S.tx=cx+dx/d*m;S.ty=cy+dy/d*m}
   else if(!S.tx){S.tx=cx;S.ty=cy}
