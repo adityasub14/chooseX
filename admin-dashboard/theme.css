@@ -143,3 +143,55 @@ dialog::backdrop{animation:fade .3s ease}
 .ctile .sc b{white-space:nowrap}
 #kgrid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
 #kgrid .ctile .sc .rank{text-align:right}
+
+/* ---------- Tampilan HP ---------- */
+.grid2.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.bnav{display:none}
+@media(max-width:900px){
+  .grid2.even{grid-template-columns:minmax(0,1fr)}
+  .bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:25;
+    background:rgba(13,18,28,.86);backdrop-filter:blur(16px);border:1px solid var(--line2);border-radius:20px;padding:6px;box-shadow:0 18px 40px -12px rgba(0,0,0,.8)}
+  .bnav a,.bnav button{display:grid;place-items:center;min-height:48px;border-radius:14px;border:0;background:none;color:var(--mute);font:500 13px Inter,sans-serif;transition:background .25s var(--ease),color .25s}
+  .bnav .on{background:rgba(47,107,255,.22);color:#fff;box-shadow:inset 0 0 0 1px rgba(110,150,255,.35)}
+  .content{padding-bottom:110px}
+  .toasts{bottom:calc(88px + env(safe-area-inset-bottom))}
+  .app.open .bnav{display:none}
+}
+@media(max-width:600px){
+  header{gap:8px}
+  .crumb{display:none}
+  .hdr-r{margin-left:auto}
+  .phead{align-items:stretch}
+  .phead .acts2{width:100%}.phead .acts2 .btn{flex:1}
+  .ph{flex-wrap:wrap}
+  .ph .seg{width:100%}.ph .seg button{flex:1}
+  .toolbar input[type=search]{max-width:none;flex-basis:100%}
+  .toolbar select{flex:1 1 100%}
+  .fchips{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px;scrollbar-width:none}
+  .fchip{flex:none}
+  /* Tabel jadi kartu */
+  .tscroll{overflow:visible}
+  .tbl thead{display:none}
+  .tbl,.tbl tbody{display:block}
+  .tbl tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;padding:18px;border-bottom:1px solid var(--line)}
+  .tbl tr:last-child{border-bottom:0}
+  .tbl td{display:block;padding:0!important;border:0;background:none!important}
+  .tbl td.hide-sm{display:block}
+  .tbl td[data-l]:not(:first-child)::before{content:attr(data-l);display:block;color:var(--dim);font-size:11px;margin-bottom:4px}
+  .tbl td:first-child{grid-column:1/-1}
+  .tbl td:last-child:has(.rowbtns){grid-column:1/-1}
+  .tbl td:last-child:has(.rowbtns)::before{display:none}
+  .rowbtns{justify-content:stretch}.rowbtns .mini{flex:1;height:40px}
+  .ticks .t{max-width:100%;overflow:hidden}
+  .ranks tr{grid-template-columns:auto minmax(0,1fr) auto}
+  .ranks td:first-child{grid-column:auto}
+  .ranks td.hide-sm{display:none}
+  .ranks td::before{display:none!important}
+  .ranks .rk{width:auto;min-width:32px}
+  .stat .num{font-size:36px}
+  .strip .stat .num{font-size:30px}
+  .toast{padding:10px 8px 10px 14px;border-radius:16px}
+  .toast small{font-size:12px}
+  .codebig{font-size:34px}
+  .present .meta{margin-left:0}
+}

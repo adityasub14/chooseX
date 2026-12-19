@@ -259,8 +259,8 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
 </head>
 <body>
 <div class="app" id="app">
-  <aside id="side" aria-label="Navigasi utama">
-    <a class="brand" href="../index.html" title="Beranda chooseX"><img src="assets/logo-icon.png" alt=""><b>choose<span>X</span></b></a>
+  <aside id="side" aria-label="Navigasi utama" data-ia="aMain">
+    <a class="brand" href="../index.html" title="Beranda chooseX" data-it="aHome"><img src="assets/logo-icon.png" alt=""><b>choose<span>X</span></b></a>
     <p class="tag">Score Together. Decide<br>with Confidence.</p>
     <div class="navlbl" data-i="nav">Navigasi</div>
     <nav id="nav"></nav>
@@ -276,7 +276,7 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
         <span class="date" id="today"></span>
         <div class="seg lang" role="group" aria-label="Bahasa / Language"><button type="button" data-l="id" aria-pressed="true" title="Bahasa Indonesia">ID</button><button type="button" data-l="en" aria-pressed="false" title="English">EN</button></div>
         <button class="pillbtn" id="notif" data-ia="notifA" aria-label="Notifikasi, 3 belum dibaca"><span data-i="notif">Notifikasi</span> <span class="count">3</span></button>
-        <button class="user" aria-label="Menu akun"><span class="avatar">NP</span><div><b>Nara Putri</b><small>Admin</small></div></button>
+        <button class="user" aria-label="Menu akun" data-ia="aAcct"><span class="avatar">NP</span><div><b>Nara Putri</b><small>Admin</small></div></button>
       </div>
     </header>
 
@@ -297,7 +297,7 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
         <button class="btn" id="newBtn" data-i="newS">Buat Sesi Baru</button>
       </section>
 
-      <section class="stats" id="stats" aria-label="Statistik"></section>
+      <section class="stats" id="stats" aria-label="Statistik" data-ia="aStats"></section>
 
       <div class="grid2">
         <section class="card">
@@ -321,7 +321,7 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
           </div>
           <div class="chartbox">
             <div class="big"><b id="tot">0</b><span id="totLbl">skor masuk</span></div>
-            <div class="stack" id="stack" role="img" aria-label="Grafik bar bertumpuk aktivitas penilaian"></div>
+            <div class="stack" id="stack" role="img" aria-label="Grafik bar bertumpuk aktivitas penilaian" data-ia="aChart"></div>
             <div class="axis"><span id="ax0"></span><span id="ax1"></span></div>
             <div class="tip" id="tip" aria-live="polite"></div>
             <div class="chips" id="legend"></div>
@@ -442,7 +442,7 @@ const nd=s=>s.replace(/\./g,'');
 
 /* Kamus terjemahan / translations */
 const T={
-id:{nav:'Navigasi',team:'Tim Operasional',ws:'Ruang kerja',home:'Beranda',openMenu:'Buka menu navigasi',notif:'Notifikasi',notifA:'Notifikasi, 3 belum dibaca',
+id:{nav:'Navigasi',team:'Tim Operasional',ws:'Ruang kerja',home:'Beranda',openMenu:'Buka menu navigasi',notif:'Notifikasi',notifA:'Notifikasi, 3 belum dibaca',aMain:'Navigasi utama',aHome:'Beranda chooseX',aAcct:'Menu akun',aStats:'Statistik',aChart:'Grafik bar bertumpuk aktivitas penilaian',
  title:'Dasbor Admin',heroP:'Pantau sesi, koordinasikan tim penilai, dan tinjau hasil dari satu tempat',newS:'Buat Sesi Baru',
  activeS:'Sesi Penilaian Aktif',seeAll:'Lihat semua',thName:'Nama sesi',thStatus:'Status',thProg:'Kelengkapan',thDue:'Tenggat',
  actChart:'Aktivitas Penilaian',range:'Rentang',day:'Hari',week:'Minggu',tip:'Arahkan ke batang untuk melihat rinciannya',
@@ -453,24 +453,24 @@ id:{nav:'Navigasi',team:'Tim Operasional',ws:'Ruang kerja',home:'Beranda',openMe
  fTitle:'Sebutan penilai',assessor:'Asesor',panelist:'Panelis',judge:'Juri',custom:'Kustom',fTarget:'Target penilaian',
  fCustom:'Sebutan kustom',phCustom:'Contoh: Kurator',hint:'Sebutan penilai hanya mengubah label, tidak mengubah hak akses',cancel:'Batal',save:'Simpan sebagai Draf',
  menu:['Beranda','Sesi Penilaian','Kandidat & Objek','Tim Penilai','Hasil Penilaian','Laporan','Audit','Pengaturan'],
- st:[['Total Sesi','dibanding bulan lalu'],['Sesi Aktif','berakhir pekan ini'],['Total Evaluator','dibanding bulan lalu'],['Penilaian Selesai','dari target 120 penilaian']],
+ st:[['Total Sesi','sudah final'],['Sesi Aktif','tenggat dalam 7 hari'],['Total Penilai','sudah bergabung'],['Penilaian Selesai',n=>`dari ${n} penilaian`]],
  sesi2:'2 sesi',showing:(a,b)=>`Menampilkan ${a} dari ${b} sesi`,on:'Aktif',draft:'Draf',final:'Final',pause:'Dijeda',evDone:'penilaian selesai',slideFin:'Geser untuk finalisasi',finalized:'Hasil sudah final dan terkunci',isFinal:'Sesi ini sudah difinalkan. Penilaian terkunci',notReady:n=>`Masih ada ${n} penilaian yang belum selesai, jadi hasilnya belum bisa difinalkan`,finToast:'Hasil difinalkan dan dikunci',finHint:'Setelah difinalkan, penilaian dikunci. Membuka ulang butuh izin admin dan tercatat di audit',noDue:'Belum diatur',meter:(d,t)=>`${d} dari ${t} penilaian`,
  ser:['Final','Draf','Dibuka ulang','Menunggu sinkron','Ditolak validasi'],totD:'skor masuk, 20 hari terakhir',totW:'skor masuk, 12 minggu terakhir',scores:'skor',
  w:['Kualitas layanan','Harga penawaran','Pengalaman','Legalitas','Keberlanjutan'],valid:'Valid',must:'Harus 100%',comp:'Komposisi bobot',
- acts:{done:'menyelesaikan penilaian',act:'mengaktifkan sesi',add:'menambahkan 3 evaluator',reopen:'membuka ulang penilaian',newd:'membuat sesi draf',fin:'memfinalkan hasil'},
- ago:{m12:'12 menit lalu',h1:'1 jam lalu',h2:'2 jam lalu',h3:'3 jam lalu',now:'Baru saja'},
+ acts:{done:'menyelesaikan penilaian',act:'mengaktifkan sesi',add:'menambahkan 3 penilai',reopen:'membuka ulang penilaian',newd:'membuat sesi draf',fin:'memfinalkan hasil'},
+ ago:t=>t==='now'?'Baru saja':`Hari ini, ${t}`,
  tClose:'Tutup notifikasi',syncFail:'Sinkronisasi gagal',syncFailD:'2 skor dari Raka Pratama belum terkirim',retry:'Coba lagi',
  syncing:'Menyinkronkan',syncingD:'Mengirim ulang 2 skor tertunda',synced:'Sinkron berhasil',syncedD:'2 skor dari Raka Pratama sudah tersimpan di server',
  n3:'3 notifikasi baru',n3D:'2 penilaian selesai, 1 sesi mendekati tenggat',wD:'Halaman konfigurasi kriteria menyusul di tahap berikutnya',
  e1:'Nama sesi minimal 3 karakter',e2:'Target penilaian harus antara 1 dan 999',e3:'Isi sebutan kustom untuk penilai',
  saved:'Sesi disimpan sebagai draf',topC:'Kandidat Teratas',
  setWT:'Atur Bobot Kriteria',wHint:'Klik tombol minus atau plus untuk mengubah 1%, tahan Shift untuk 5%. Angka juga bisa diketik langsung',saveW:'Simpan bobot',dec:'Kurangi',inc:'Tambah',eW:n=>`Total bobot sekarang ${n}%, harus tepat 100%`,wSaved:'Bobot kriteria disimpan',
- cands:'Kandidat & Objek',candsP:n=>`${n} kandidat dinilai, diurutkan dari skor sementara tertinggi`,addC:'Tambah kandidat',dlgCT:'Tambah Kandidat atau Objek',
+ cands:'Kandidat & Objek',candsP:(a,b)=>`${a} dari ${b} kandidat sudah dinilai, diurutkan dari skor sementara tertinggi`,addC:'Tambah kandidat',dlgCT:'Tambah Kandidat atau Objek',
  pick:'Pilih foto',rmPhoto:'Hapus foto',photoHint:'JPG, PNG, atau WebP, maksimal 5 MB. Foto dipotong persegi otomatis',cName:'Nama kandidat atau objek',phCName:'Contoh: PT Sinar Logistik',
  cType:'Jenis',cSess:'Sesi',t_person:'Orang',t_company:'Perusahaan',t_project:'Proyek',t_product:'Produk',prov:'skor sementara',noScore:'belum dinilai',rank:n=>`Peringkat ${n}`,
  chg:'Ganti foto',chgA:n=>`Ganti foto profil ${n}`,ppA:n=>`Foto profil ${n}`,eType:'Gunakan foto JPG, PNG, atau WebP',eSize:'Ukuran foto maksimal 5 MB',eRead:'Foto tidak bisa dibaca, coba file lain',
  eCName:'Nama minimal 2 karakter',cAdded:'Kandidat ditambahkan',photoOk:'Foto profil diperbarui',savedD:(n,j)=>`${n}, sebutan penilai ${j}`,langSet:'Bahasa diubah ke Bahasa Indonesia'},
-en:{nav:'Navigation',team:'Operations Team',ws:'Workspace',home:'Home',openMenu:'Open navigation menu',notif:'Notifications',notifA:'Notifications, 3 unread',
+en:{nav:'Navigation',team:'Operations Team',ws:'Workspace',home:'Home',openMenu:'Open navigation menu',notif:'Notifications',notifA:'Notifications, 3 unread',aMain:'Main navigation',aHome:'chooseX home',aAcct:'Account menu',aStats:'Statistics',aChart:'Stacked bar chart of evaluation activity',
  title:'Admin Dashboard',heroP:'Monitor sessions, coordinate evaluators, and review results in one place',newS:'Create New Session',
  activeS:'Active Evaluation Sessions',seeAll:'View all',thName:'Session name',thStatus:'Status',thProg:'Completion',thDue:'Deadline',
  actChart:'Evaluation Activity',range:'Range',day:'Day',week:'Week',tip:'Hover a bar to see its breakdown',
@@ -481,19 +481,19 @@ en:{nav:'Navigation',team:'Operations Team',ws:'Workspace',home:'Home',openMenu:
  fTitle:'Evaluator title',assessor:'Assessor',panelist:'Panelist',judge:'Judge',custom:'Custom',fTarget:'Evaluation target',
  fCustom:'Custom title',phCustom:'Example: Curator',hint:'The evaluator title only changes the label, not permissions',cancel:'Cancel',save:'Save as Draft',
  menu:['Home','Evaluation Sessions','Candidates & Objects','Evaluator Team','Results','Reports','Audit','Settings'],
- st:[['Total Sessions','vs last month'],['Active Sessions','ending this week'],['Total Evaluators','vs last month'],['Evaluations Completed','of 120 target evaluations']],
+ st:[['Total Sessions','already final'],['Active Sessions','due within 7 days'],['Total Evaluators','have joined'],['Evaluations Completed',n=>`of ${n} evaluations`]],
  sesi2:'2 sessions',showing:(a,b)=>`Showing ${a} of ${b} sessions`,on:'Active',draft:'Draft',final:'Final',pause:'Paused',evDone:'evaluations completed',slideFin:'Slide to finalize',finalized:'Results are final and locked',isFinal:'This session is finalized. Evaluations are locked',notReady:n=>`${n} evaluations are still incomplete, so results cannot be finalized yet`,finToast:'Results finalized and locked',finHint:'Once finalized, evaluations are locked. Reopening needs admin permission and is recorded in the audit log',noDue:'Not set',meter:(d,t)=>`${d} of ${t} evaluations`,
  ser:['Final','Draft','Reopened','Awaiting sync','Failed validation'],totD:'scores received, last 20 days',totW:'scores received, last 12 weeks',scores:'scores',
  w:['Service quality','Bid price','Experience','Legal compliance','Sustainability'],valid:'Valid',must:'Must be 100%',comp:'Weight breakdown',
  acts:{done:'completed an evaluation',act:'activated a session',add:'added 3 evaluators',reopen:'reopened an evaluation',newd:'created a draft session',fin:'finalized results'},
- ago:{m12:'12 minutes ago',h1:'1 hour ago',h2:'2 hours ago',h3:'3 hours ago',now:'Just now'},
+ ago:t=>t==='now'?'Just now':`Today, ${t.replace('.',':')}`,
  tClose:'Close notification',syncFail:'Sync failed',syncFailD:'2 scores from Raka Pratama were not sent',retry:'Retry',
  syncing:'Syncing',syncingD:'Resending 2 pending scores',synced:'Sync complete',syncedD:'2 scores from Raka Pratama are saved on the server',
  n3:'3 new notifications',n3D:'2 evaluations completed, 1 session nearing its deadline',wD:'The criteria setup page comes in the next phase',
  e1:'Session name must be at least 3 characters',e2:'Evaluation target must be between 1 and 999',e3:'Enter a custom evaluator title',
  saved:'Session saved as draft',topC:'Top Candidates',
  setWT:'Set Criteria Weights',wHint:'Click minus or plus to change by 1%, hold Shift for 5%. You can also type a number',saveW:'Save weights',dec:'Decrease',inc:'Increase',eW:n=>`Total weight is ${n}%, it must be exactly 100%`,wSaved:'Criteria weights saved',
- cands:'Candidates & Objects',candsP:n=>`${n} candidates under evaluation, sorted by highest provisional score`,addC:'Add candidate',dlgCT:'Add Candidate or Object',
+ cands:'Candidates & Objects',candsP:(a,b)=>`${a} of ${b} candidates scored, sorted by highest provisional score`,addC:'Add candidate',dlgCT:'Add Candidate or Object',
  pick:'Choose photo',rmPhoto:'Remove photo',photoHint:'JPG, PNG, or WebP, up to 5 MB. Photos are cropped square automatically',cName:'Candidate or object name',phCName:'Example: Sinar Logistics Ltd',
  cType:'Type',cSess:'Session',t_person:'Person',t_company:'Company',t_project:'Project',t_product:'Product',prov:'provisional score',noScore:'not scored yet',rank:n=>`Rank ${n}`,
  chg:'Change photo',chgA:n=>`Change profile photo for ${n}`,ppA:n=>`Profile photo of ${n}`,eType:'Use a JPG, PNG, or WebP photo',eSize:'Photo must be 5 MB or smaller',eRead:'The photo could not be read, try another file',
@@ -508,16 +508,30 @@ const fS=d=>nd(new Intl.DateTimeFormat(loc(),{day:'numeric',month:'short'}).form
 const today=new Date();
 
 /* Data */
-const stats=[['24','+3'],['06',null],['38','+5'],['86','72%',1]];
-let extra=0;
+/* Satu sumber data: progres sesi, jumlah penilai, dan statistik dihitung dari daftar kandidat dan penilai,
+   supaya angka di Beranda, Sesi, Kandidat, Tim, dan Hasil selalu sama. */
+const defG=(o,g)=>Object.defineProperties(o,Object.getOwnPropertyDescriptors(g));
+const mkE=o=>defG(o,{get tot(){return this.ss.reduce((a,i)=>a+(sesi[i]?sesi[i].nc:0),0)}});
+const evs=[
+ ['Raka Pratama','raka.pratama@contoh.co.id',[0,4],'acc',5],['Dewi Lestari','dewi.lestari@contoh.co.id',[1],'acc',2],
+ ['Arif Santoso','arif.santoso@contoh.co.id',[2,3],'acc',2],['Maya Putri','maya.putri@contoh.co.id',[0],'acc',2],
+ ['Yoga Firmansyah','yoga.f@contoh.co.id',[3],'sent',0],['Intan Permata','intan.permata@contoh.co.id',[1,2],'acc',3],
+ ['Bima Saputra','bima.saputra@contoh.co.id',[4],'acc',3],['Citra Wulandari','citra.w@contoh.co.id',[0,1],'sent',0],
+ ['Hendra Gunawan','hendra.g@contoh.co.id',[2],'exp',0],['Laras Ayuningtyas','laras.a@contoh.co.id',[3,4],'acc',4]
+].map(([n,e,ss,st,d])=>mkE({n,e,ss,st,d}));
+const mkS=o=>defG(o,{
+  get ev(){const i=sesi.indexOf(this);return evs.filter(e=>e.ss.includes(i)).length},
+  get nc(){return cands.filter(c=>c.s===this.n).length},
+  get t(){return this.ev*this.nc||this.t0||0},
+  get d(){return cands.filter(c=>c.s===this.n).reduce((a,c)=>a+c.a,0)}});
 const sesi=[
-  {n:'Seleksi Vendor Logistik',k:'proc',s:'on',d:24,t:30,due:'2026-12-22'},
-  {n:'Rekrutmen Analis Data',k:'recr',s:'on',d:18,t:24,due:'2026-12-23'},
-  {n:'Promosi Supervisor Area',k:'hr',s:'on',d:16,t:20,due:'2026-12-26'},
-  {n:'Audit Layanan Cabang',k:'ops',s:'on',d:12,t:18,due:'2026-12-28'},
-  {n:'Kompetisi Inovasi Produk',k:'comp',s:'on',d:20,t:20,due:'2026-12-20'}
-];
-const acts=[['RP','Raka Pratama','done','Seleksi Vendor Logistik','m12'],['NP','Nara Putri','act','Audit Layanan Cabang','h1'],['DL','Dewi Lestari','add','Rekrutmen Analis Data','h2'],['AS','Arif Santoso','reopen','Promosi Supervisor Area','h3']];
+  {n:'Seleksi Vendor Logistik',k:'proc',s:'on',due:'2026-12-22'},
+  {n:'Rekrutmen Analis Data',k:'recr',s:'on',due:'2026-12-23'},
+  {n:'Promosi Supervisor Area',k:'hr',s:'on',due:'2026-12-26'},
+  {n:'Audit Layanan Cabang',k:'ops',s:'on',due:'2026-12-28'},
+  {n:'Kompetisi Inovasi Produk',k:'comp',s:'final',due:'2026-12-16'}
+].map(mkS);
+const acts=[['RP','Raka Pratama','done','Seleksi Vendor Logistik','09.40'],['NP','Nara Putri','act','Audit Layanan Cabang','09.15'],['NP','Nara Putri','add','Rekrutmen Analis Data','08.57'],['AS','Arif Santoso','reopen','Promosi Supervisor Area','08.30']];
 const SERK=[['final',C.blue],['draf',C.violet],['revisi',C.orange],['tertunda',C.amber],['ditolak',C.red]];
 const on={final:1,draf:1,revisi:1,tertunda:1,ditolak:1};
 const W=[35,25,20,12,8],WC=[C.blue,C.violet,C.orange,C.amber,C.green];
@@ -528,30 +542,41 @@ const drawStatic=()=>{
   document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=L(e.dataset.i)});
   document.querySelectorAll('[data-ia]').forEach(e=>e.setAttribute('aria-label',L(e.dataset.ia)));
   document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=L(e.dataset.ip));
+  document.querySelectorAll('[data-it]').forEach(e=>e.title=L(e.dataset.it));
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===lang)));
   document.title='chooseX - '+L('title');
   {const R=(location.hash.slice(1)||'beranda');$('nav').innerHTML=L('menu').map((t,i)=>{const h=ROUTES[i];return `<a href="#${h}"${h===R?' class="on" aria-current="page"':''}>${t}</a>`}).join('')}
   $('today').textContent=fD(today);
   $('tip').textContent=L('tip');
 };
-const drawStats=()=>{$('stats').innerHTML=stats.map(([n,d,g],i)=>{const [t,s]=L('st')[i];const num=i===0?String(24+extra):n;
-  return `<div class="card stat"><div class="lbl">${t}</div><div class="num">${num}</div><small><b${g?' class="g"':''}>${d||L('sesi2')}</b> ${s}</small></div>`}).join('')};
+const pad2=n=>String(n).padStart(2,'0');
+const drawStats=()=>{
+  const act=sesi.filter(x=>x.s==='on'),wk=new Date(today);wk.setDate(wk.getDate()+7);
+  const soon=act.filter(x=>x.due&&parseD(x.due)<=wk).length,D=sesi.reduce((a,x)=>a+x.d,0),Tt=sesi.reduce((a,x)=>a+x.t,0);
+  const v=[[sesi.length,sesi.filter(x=>x.s==='final').length],[act.length,soon],[evs.length,evs.filter(e=>e.st==='acc').length],[D,Tt?Math.round(D/Tt*100)+'%':'0%',Tt]];
+  $('stats').innerHTML=v.map(([n,d,x],i)=>{const [t,s]=L('st')[i];
+  return `<div class="card stat"><div class="lbl">${t}</div><div class="num">${pad2(n)}</div><small><b${i===3?' class="g"':''}>${d}</b> ${typeof s==='function'?s(x):s}</small></div>`}).join('')};
 const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const ticks=(d,t,n=30)=>{const f=t?Math.round(d/t*n):0;let h='';for(let k=0;k<n;k++)h+=`<i${k<f?' class="f"':''}></i>`;return `<div class="ticks" role="meter" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${d}" aria-label="${L('meter')(d,t)}"><div class="t">${h}</div><span>${d}/${t}</span></div>`};
 const drawSesi=()=>{
-  $('sesiInfo').textContent=L('showing')(Math.min(sesi.length,4),6+extra);
-  $('sesi').innerHTML=sesi.slice(0,4).map((x,ix)=>`<tr tabindex="0" data-s="${ix}"><td><b>${esc(x.n)}</b><small>${esc(L('c_'+x.k))}</small></td><td><span class="pill p-${x.s}">${L(x.s)}</span></td><td class="hide-sm">${ticks(x.d,x.t)}</td><td class="due hide-sm">${x.due?fD(parseD(x.due)):L('noDue')}</td></tr>`).join('');
+  const act=sesi.filter(x=>x.s==='on');
+  $('sesiInfo').textContent=L('showing')(Math.min(act.length,4),act.length);
+  $('sesi').innerHTML=act.slice(0,4).map(x=>`<tr tabindex="0" data-s="${sesi.indexOf(x)}"><td><b>${esc(x.n)}</b><small>${esc(L('c_'+x.k))}</small></td><td><span class="pill p-${x.s}">${L(x.s)}</span></td><td class="hide-sm">${ticks(x.d,x.t)}</td><td class="due hide-sm">${x.due?fD(parseD(x.due)):L('noDue')}</td></tr>`).join('');
 };
 const rnd=s=>{const x=Math.sin(s*9301+49297)*233280;return x-Math.floor(x)};
-const build=m=>{const n=m==='hari'?20:12,out=[];for(let k=0;k<n;k++){const d=new Date(today);d.setDate(today.getDate()-(n-1-k)*(m==='hari'?1:7));const s=m==='hari'?1:4.6;
-  out.push({d,final:Math.round((14+rnd(k+1)*12)*s),draf:Math.round((5+rnd(k+7)*6)*s),revisi:Math.round((2+rnd(k+3)*3)*s),tertunda:Math.round((1+rnd(k+5)*3)*s),ditolak:Math.round((1+rnd(k+9)*2)*s)})}return out};
+/* Aktivitas harian 20 hari terakhir (indeks 19 = hari ini). Total 'final' = jumlah penilaian selesai di semua sesi */
+const DAYS={final:{8:1,10:1,11:2,13:1,14:2,16:9,17:1,18:2,19:2},draf:{5:2,6:3,7:2,8:4,9:3,10:5,11:4,12:3,13:5,14:4,15:6,16:7,17:5,18:6,19:4},revisi:{12:1,19:1},tertunda:{15:1,19:2},ditolak:{9:1,13:1,17:1,18:1}};
+const build=m=>{const day=k=>{const d=new Date(today);d.setDate(today.getDate()-(19-k));const r={d};for(const key in DAYS)r[key]=DAYS[key][k]||0;return r};
+  if(m==='hari')return Array.from({length:20},(_,k)=>day(k));
+  return Array.from({length:12},(_,w)=>{const end=new Date(today);end.setDate(today.getDate()-(11-w)*7);const r={d:end};for(const key in DAYS)r[key]=0;
+    for(let k=0;k<20;k++){const back=19-k,wk=11-Math.floor(back/7);if(wk===w)for(const key in DAYS)r[key]+=DAYS[key][k]||0}return r})};
 const drawLegend=()=>{$('legend').innerHTML=SERK.map(([k,c],i)=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${!!on[k]}"><i style="background:${c}"></i>${L('ser')[i]}</button>`).join('')};
 const drawChart=()=>{
   const data=build(mode),keys=SERK.map((s,i)=>[s[0],s[1],L('ser')[i]]).filter(s=>on[s[0]]);
   const sums=data.map(r=>keys.reduce((a,[k])=>a+r[k],0)),max=Math.max(...sums,1);
   $('tot').textContent=new Intl.NumberFormat(loc()).format(sums.reduce((a,b)=>a+b,0));
   $('totLbl').textContent=L(mode==='hari'?'totD':'totW');
-  $('stack').innerHTML=data.map((r,i)=>`<div class="col" tabindex="0" data-i2="${i}" aria-label="${fS(r.d)}: ${sums[i]} ${L('scores')}">${keys.map(([k,c])=>`<i style="background:${c};flex:0 0 calc(${(r[k]/max*100).toFixed(2)}% - 3px)"></i>`).join('')}</div>`).join('');
+  $('stack').innerHTML=data.map((r,i)=>`<div class="col" tabindex="0" data-i2="${i}" aria-label="${fS(r.d)}: ${sums[i]} ${L('scores')}">${keys.filter(([k])=>r[k]>0).map(([k,c])=>`<i style="background:${c};flex:0 0 max(2px,calc(${(r[k]/max*100).toFixed(2)}% - 3px))"></i>`).join('')}</div>`).join('');
   $('ax0').textContent=fS(data[0].d);$('ax1').textContent=fS(data[data.length-1].d);
   const show=i=>{const r=data[i];$('tip').innerHTML=`<b>${fS(r.d)}</b>${keys.map(([k,,l])=>`${l} ${r[k]}`).join(', ')}`};
   $('stack').querySelectorAll('.col').forEach(c=>{const i=+c.dataset.i2;c.addEventListener('mouseenter',()=>show(i));c.addEventListener('focus',()=>show(i))});
@@ -562,23 +587,26 @@ const drawW=()=>{const sum=W.reduce((a,b)=>a+b,0),n=L('w');
   $('split').setAttribute('aria-label',L('comp')+': '+W.map((v,i)=>`${n[i]} ${v}%`).join(', '));
   $('wLegend').innerHTML=W.map((v,i)=>`<span class="chip"><i style="background:${WC[i]}"></i>${n[i]} ${v}%</span>`).join('');
 };
-const drawActs=()=>{$('acts').innerHTML=acts.slice(0,4).map(([i,w,v,o,t])=>`<li><span class="avatar">${esc(i)}</span><div><p><b>${esc(w)}</b> ${L('acts')[v]}</p><small>${esc(o)}</small></div><time>${L('ago')[t]}</time></li>`).join('')};
+const drawActs=()=>{$('acts').innerHTML=acts.slice(0,4).map(([i,w,v,o,t])=>`<li><span class="avatar">${esc(i)}</span><div><p><b>${esc(w)}</b> ${L('acts')[v]}</p><small>${esc(o)}</small></div><time>${L('ago')(t)}</time></li>`).join('')};
 /* Candidates & profile pictures */
 const HUE=['#2f6bff','#7b5cff','#c77dff','#ff8a3d','#1fb8a6','#e0527a'];
 const initials=n=>n.replace(/^(PT|CV)\s+/i,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
 const hueOf=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return HUE[h%HUE.length]};
 let cid=0;
+/* cr = rata-rata skor per kriteria, a = jumlah penilai yang sudah mengajukan. Skor berbobot dihitung, bukan diketik */
+const mkC=o=>defG(o,{get sc(){return this.cr?Math.round(this.cr.reduce((a,v,i)=>a+v*W[i],0))/100:null}});
 const cands=[
-  ['PT Sinar Logistik','company',0,86.4],['Raka Wijaya','person',1,84.1],['Lintas Kargo Nusantara','company',0,81.7],['Maya Anindita','person',1,79.3],
-  ['Bagas Prasetyo','person',2,77.8],['Cabang Bandung Timur','project',3,74.2],['Salsa Ramadhani','person',2,71.5],['Cabang Surabaya Barat','project',3,null],['Tas Daur Ulang Nusa','product',4,88.6],['Aplikasi Antre Puskesmas','project',4,85.2],['Panel Surya Lipat','product',4,85.2]
-].map(([n,t,si,sc])=>({id:++cid,n,t,s:sesi[si].n,sc,img:''}));
+  ['PT Sinar Logistik','company',0,[83,91,85,88,88],2],['Raka Wijaya','person',1,[83,81,92,82,82],2],['Lintas Kargo Nusantara','company',0,[84,78,83,81,81],2],['Maya Anindita','person',1,[75,81,84,80,80],1],
+  ['Bagas Prasetyo','person',2,[80,72,81,80,75],1],['Cabang Bandung Timur','project',3,[68,80,74,78,78],2],['Salsa Ramadhani','person',2,[70,76,67,75,70],2],['Cabang Surabaya Barat','project',3,null,0],['Tas Daur Ulang Nusa','product',4,[92,92,83,84,84],3],['Aplikasi Antre Puskesmas','project',4,[87,83,87,83,83],3],['Panel Surya Lipat','product',4,[84,84,86,86,91],3]
+].map(([n,t,si,cr,a])=>mkC({id:++cid,n,t,s:sesi[si].n,cr,a,img:''}));
 const ppHTML=(c,edit)=>`<span class="pp" style="background:${c.img?'#0a0d14':`linear-gradient(135deg,${hueOf(c.n)},#101828)`}" role="img" aria-label="${esc(L('ppA')(c.n))}">${c.img?`<img src="${c.img}" alt="">`:esc(initials(c.n))}${edit?`<span class="chg" aria-hidden="true">${L('chg')}</span><input type="file" accept="image/jpeg,image/png,image/webp" data-c="${c.id}" aria-label="${esc(L('chgA')(c.n))}">`:''}</span>`;
 const drawCands=()=>{
-  const list=[...cands].sort((a,b)=>(b.sc??-1)-(a.sc??-1));
-  $('candsP').textContent=L('candsP')(cands.length);
+  const top=W.indexOf(Math.max(...W)),list=[...cands].sort((a,b)=>(b.sc??-1)-(a.sc??-1)||(b.cr?b.cr[top]:0)-(a.cr?a.cr[top]:0));
+  $('candsP').textContent=L('candsP')(cands.filter(c=>c.sc!=null).length,cands.length);
   let r=0,prev=null,shown=0;
-  $('cands').innerHTML=list.slice(0,4).map(c=>{shown++;if(c.sc!==prev){r=shown;prev=c.sc}
-    return `<div class="ctile"><label>${ppHTML(c,1)}</label><div class="cinfo"><b>${esc(c.n)}</b><small>${L('t_'+c.t)}</small><small>${esc(c.s)}</small></div><div class="sc">${c.sc!=null?`<b>${c.sc.toFixed(1).replace('.',lang==='en'?'.':',')}</b><small>${L('prov')}</small><span class="rank">${L('rank')(r)}</span>`:`<small>${L('noScore')}</small>`}</div></div>`}).join('');
+  let tm='tie2';try{tm=(JSON.parse(localStorage.getItem('choosex-settings'))||{}).tie||'tie2'}catch(e){}
+  $('cands').innerHTML=list.slice(0,4).map(c=>{shown++;if(c.sc!==prev||tm==='tie2'){r=shown;prev=c.sc}
+    return `<div class="ctile"><label>${ppHTML(c,1)}</label><div class="cinfo"><b>${esc(c.n)}</b><small>${L('t_'+c.t)}</small><small>${esc(c.s)}</small></div><div class="sc">${c.sc!=null?`<b>${c.sc.toFixed(2).replace('.',lang==='en'?'.':',')}</b><small>${L('prov')}</small><span class="rank">${L('rank')(r)}</span>`:`<small>${L('noScore')}</small>`}</div></div>`}).join('');
 };
 /* Read, validate and crop a photo to a 256px square */
 const readPhoto=file=>new Promise((ok,no)=>{
@@ -603,7 +631,7 @@ $('cFile').addEventListener('change',async e=>{$('errC').textContent='';try{newI
 $('cRm').addEventListener('click',()=>{newImg='';prevC()});
 formC.addEventListener('submit',e=>{e.preventDefault();const n=$('cNama').value.trim();
   if(n.length<2){$('errC').textContent=L('eCName');$('cNama').focus();return}
-  cands.push({id:++cid,n,t:$('cJenis').value,s:sesi[+$('cSesi').value].n,sc:null,img:newImg});
+  cands.push(mkC({id:++cid,n,t:$('cJenis').value,s:sesi[+$('cSesi').value].n,cr:null,a:0,img:newImg}));
   drawCands();dlgC.close();formC.reset();newImg='';toast({type:'success',title:L('cAdded'),desc:n})});
 
 /* Criteria weight editor with steppers */
@@ -674,6 +702,7 @@ const toast=({type='info',title,desc='',action,ms=5000})=>{
 };
 const sync=()=>{toast({title:L('syncing'),desc:L('syncingD'),ms:1200});setTimeout(()=>toast({type:'success',title:L('synced'),desc:L('syncedD')}),1300)};
 setTimeout(()=>toast({type:'error',title:L('syncFail'),desc:L('syncFailD'),action:{label:L('retry'),run:sync},ms:0}),900);
+document.querySelector('.user').addEventListener('click',()=>{location.hash='#pengaturan'});
 $('notif').addEventListener('click',()=>toast({title:L('n3'),desc:L('n3D')}));
 
 
@@ -700,15 +729,14 @@ form.addEventListener('submit',e=>{
   if(nama.length<3){$('err').textContent=L('e1');$('fNama').focus();return}
   if(!(target>=1&&target<=999)){$('err').textContent=L('e2');$('fTarget').focus();return}
   if(!judul){$('err').textContent=L('e3');$('fCustom').focus();return}
-  sesi.unshift({n:nama,k:$('fKat').value,s:'draft',d:0,t:target,due:$('fTgl').value});
+  sesi.push(mkS({n:nama,k:$('fKat').value,s:'draft',t0:target,due:$('fTgl').value}));
   acts.unshift(['NP','Nara Putri','newd',nama,'now']);
-  extra++;
   drawStats();drawSesi();drawActs();
   dlg.close();form.reset();$('customWrap').hidden=true;
   toast({type:'success',title:L('saved'),desc:L('savedD')(nama,judul)});
 });
 
-window.CX={L,get lang(){return lang},T,sesi,cands,acts,W,WC,C,toast,esc,ppHTML,ticks,fD,fS,initials,hueOf,readPhoto,openS,
+window.CX={L,get lang(){return lang},T,sesi,cands,acts,evs,mkE,W,WC,C,toast,esc,ppHTML,ticks,fD,fS,initials,hueOf,readPhoto,openS,
   newSession:()=>$('newBtn').click(),addCand:()=>$('addC').click(),editW:()=>$('editW').click(),
   redraw:()=>{drawStats();drawSesi();drawCands();drawActs();drawW()},drawStatic};
 drawAll();

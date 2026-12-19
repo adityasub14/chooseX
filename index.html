@@ -71,8 +71,9 @@ h1 .l2{display:block;background:linear-gradient(90deg,#fff 0%,var(--blue3) 45%,v
 .frame.lit{box-shadow:var(--glow);border-color:rgba(120,160,255,.7)}
 .fbar{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;border-bottom:1px solid rgba(77,134,255,.22);color:#8fa3cc;font-size:12px}
 .fbar b{color:#cfdcff;font-weight:500}
-.fbar .grip{width:12px;height:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
-.fbar .grip i{background:rgba(143,180,255,.45);border-radius:1px}
+.fbar .grip{width:12px;height:12px;position:relative;display:inline-block;flex:none}
+.fbar .grip i{display:none}
+.fbar .grip::before,.fbar .grip::after{content:"";position:absolute;left:50%;top:50%;width:13px;height:2px;border-radius:1px;background:rgba(143,180,255,.6);transform:translate(-50%,-50%) rotate(45deg)}.fbar .grip::after{transform:translate(-50%,-50%) rotate(-45deg)}
 .fbar .sz{color:#5f74a3}
 .fbar .plus{margin-left:auto;width:18px;height:18px;border-radius:5px;background:rgba(47,107,255,.2);position:relative}
 .fbar .plus::before,.fbar .plus::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:1.5px;background:var(--blue3);transform:translate(-50%,-50%)}
@@ -358,7 +359,31 @@ footer{border-top:1px solid rgba(255,255,255,.06);padding:56px 0 36px;color:var(
   .dev.d1{width:100%}.dev.d2{width:62%}.dev.d3{width:32%}
   .crit{grid-template-columns:minmax(0,1fr) 80px 44px}
 }
-@media (max-width:420px){.nav .wrap{gap:12px}.btn.sm{padding:0 12px}.fgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:420px){.nav .wrap{gap:10px}.brand{gap:8px}.brand img{width:30px;height:30px}.brand b{font-size:21px}.btn.sm{padding:0 12px}.fgrid{grid-template-columns:minmax(0,1fr)}}
+
+@media (max-width:760px){
+  .wcard{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:14px;padding:20px}
+  .wcard .xm,.fc .xm{grid-row:1/3;margin-top:3px}
+  .wcard h3{margin:0 0 6px;font-size:20px}.wcard p{font-size:14px}
+  .fc{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:14px;padding:18px 20px}
+  .fc h3{margin:0 0 4px;font-size:18px}
+  .how{gap:18px}.stage{order:-1}.step{padding:14px 16px}.step p{display:none}.step[aria-selected=true] p{display:block}
+  .stage .body{height:440px}
+  .trust{gap:16px 24px;margin-top:30px}.trust>div{flex:1 1 40%}.trust b{font-size:24px}
+  .qs{gap:8px}.qs span{font-size:13px;padding:6px 12px}
+  .sec-h{margin-bottom:34px}.sec-h p{font-size:16px}
+  .orbcard{border-radius:22px}
+  .sat{font-size:max(11px,calc(14px*var(--u)))}
+  .board .bh{flex-wrap:wrap;padding:12px 14px;gap:8px}.board .bh b{font-size:16px;flex:1 1 100%}.board .bh .live{margin-left:0}
+  .brow{padding:7px 9px}.brow b{font-size:17px}.board .rows{gap:5px}
+  .wordmark{top:40%}
+  .etile{width:78px;height:50px;margin:-25px 0 0 -39px;grid-template-columns:minmax(0,1fr);padding:0 10px}
+  .etile .av{display:none}
+  .final{padding:80px 0}.final .box{padding:48px 22px}.final p{font-size:16px}
+  .lead{font-size:17px}
+  .dev.d2{display:none}.dev.d3{width:60%}.livewrap{gap:16px}
+  .fbot{flex-direction:column;gap:6px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv,.dev{opacity:1;transform:none}}
 </style>
 </head>
@@ -367,7 +392,7 @@ footer{border-top:1px solid rgba(255,255,255,.06);padding:56px 0 36px;color:var(
 <header class="nav over" id="nav">
   <div class="wrap">
     <a class="brand" href="#top" aria-label="chooseX"><img src="assets/logo-icon.png" alt=""><b>choose<span>X</span></b></a>
-    <nav class="links" id="links" aria-label="Utama">
+    <nav class="links" id="links" aria-label="Utama" data-ia="navLabel">
       <a href="#fitur" data-i="nFeat">Fitur</a>
       <a href="#cara-kerja" data-i="nHow">Cara Kerja</a>
       <a href="#penggunaan" data-i="nUse">Penggunaan</a>
@@ -484,7 +509,7 @@ footer{border-top:1px solid rgba(255,255,255,.06);padding:56px 0 36px;color:var(
       <p data-i="pHow"></p>
     </div>
     <div class="how">
-      <div class="steps rv" id="steps" role="tablist" aria-label="Langkah"></div>
+      <div class="steps rv" id="steps" role="tablist" aria-label="Langkah" data-ia="stepsLabel"></div>
       <div class="frame stage rv" id="stage">
         <div class="fbar"><span class="grip"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b id="stageName"></b><span class="sz" id="stageSz"></span><span class="plus"></span></div>
         <div class="body">
@@ -606,7 +631,7 @@ footer{border-top:1px solid rgba(255,255,255,.06);padding:56px 0 36px;color:var(
 <script>
 const T={
 id:{nFeat:'Fitur',nHow:'Cara Kerja',nUse:'Penggunaan',login:'Masuk',signup:'Daftar',menu:'Menu',toDash:'Buka dasbor',
-opLabel:'Pembuka chooseX',pSess:'Sesi baru',shim:'Menghimpun skor dari 12 perangkat',bTitle:'Grand Final Inovasi Kampus',srvShort:'Dihitung di server',
+opLabel:'Pembuka chooseX',navLabel:'Utama',stepsLabel:'Langkah',pSess:'Sesi baru',shim:'Menghimpun skor dari 12 perangkat',bTitle:'Grand Final Inovasi Kampus',srvShort:'Dihitung di server',
 prompt:'Lima finalis. Dua belas penilai. Satu keputusan yang harus diumumkan malam ini.',
 capA:'Dua belas sudut pandang.',capB:'Satu ranking yang bisa dipertanggungjawabkan.',hint:'Gulir',skip:'Lewati pembuka',bfa:(a,b)=>`${a} dari ${b} penilai sudah mengirim`,
 h1a:'Setiap Penilaian.',h1b:'Keputusan yang Lebih Baik.',
@@ -621,14 +646,14 @@ kWhy:'Mengapa chooseX',hWhy:'Rekap manual adalah tempat keputusan baik tergelinc
 why:[['Ranking yang bergerak bersama ruangan','Begitu penilai menekan kirim, angka di dasbor ikut berubah. Rapat tak perlu jeda menunggu seseorang selesai menjumlah.'],['Satu timbangan untuk semua','Rubrik, skala, dan bobot berlaku sama bagi setiap penilai. Perhitungan berbobot terjadi di server, di luar jangkauan perangkat siapa pun.'],['Setiap angka punya riwayat','Siapa mengubah apa, kapan, dan atas izin siapa. Finalisasi dan pembukaan ulang meninggalkan jejak yang tak bisa dihapus.'],['Ponsel penilai sudah cukup','Undangan, kode sesi, atau QR Code mengantar penilai langsung ke lembar nilainya. Tak ada aplikasi yang perlu dipasang.'],['Sinyal hilang, skor tetap utuh','Draf tersimpan setiap kali jari berhenti mengetik. Saat koneksi kembali, perubahan terkirim sekali, tidak berlipat.'],['Kerahasiaan yang bisa diatur','Tentukan siapa melihat apa: hanya admin, hasil sementara untuk penonton, atau baru dibuka setelah final.']],
 qs:[['Apa itu chooseX?','#hero'],['Apa manfaatnya?','#mengapa'],['Bagaimana cara kerjanya?','#cara-kerja'],['Siapa yang bisa menggunakannya?','#penggunaan'],['Mengapa perlu chooseX?','#fitur']],
 kHow:'Cara Kerja',hHow:'Dari rubrik ke ranking dalam empat gerakan',pHow:'Admin menata panggungnya sekali. Selebihnya, penilai cukup memegang ponsel, dan hasilnya menyusun dirinya sendiri.',
-steps:[['Buat Sesi','Tentukan objek, kriteria, bobot, dan aturan penilaian.','Sesi Baru'],['Undang Tim Penilai','Bagikan undangan, kode sesi, atau QR Code.','Undangan'],['Berikan Penilaian','Evaluator memberikan skor melalui smartphone.','Ponsel Penilai'],['Pantau Hasilnya','Lihat progres, hasil sementara, dan ranking melalui dashboard.','Dasbor Hasil']],
+steps:[['Buat Sesi','Tentukan objek, kriteria, bobot, dan aturan penilaian.','Sesi Baru'],['Undang Tim Penilai','Bagikan undangan, kode sesi, atau QR Code.','Undangan'],['Berikan Penilaian','Penilai memberikan skor dari ponsel masing-masing.','Ponsel Penilai'],['Pantau Hasilnya','Lihat progres, hasil sementara, dan ranking di dasbor.','Dasbor Hasil']],
 sName:'Nama sesi',c1:'Prestasi akademik',c2:'Wawancara',c3:'Esai motivasi',totW:'Total bobot',codeL:'Kode sesi',codeExp:'Berlaku 48 jam, tetap wajib masuk akun',qrLabel:'QR Code sesi',
 inv:[['Dewi Lestari','Bergabung','ok'],['Bima Saputra','Bergabung','ok'],['Sinta Maharani','Terkirim','sent'],['Yoga Pranata','Menunggu','wait']],
 ph3:'Kandidat 3 dari 5',phSub:'Kandidat beasiswa',autosave:'Draf tersimpan otomatis',submit:'Kirim penilaian',
 kFeat:'Fitur',hFeat:'Dibangun untuk penilaian yang tak boleh keliru',pFeat:'Setiap fitur menjawab satu pertanyaan yang biasanya muncul setelah pengumuman: benarkah angkanya?',
 feat:[['Siklus sesi utuh','Draf, aktif, jeda, tutup, final. Setiap fase punya aturan mainnya sendiri.'],['Bobot yang wajib genap','Konfigurasi kriteria yang totalnya bukan tepat 100% ditolak sejak awal.'],['Agregasi yang jujur','Skor tiap penilai dihitung terpisah, lalu digabung dengan bobot setara.'],['Simpan tanpa diminta','Status simpan selalu jujur: menyimpan, tersimpan, atau menunggu sinyal.'],['Terkunci setelah final','Membuka ulang butuh izin dan meninggalkan catatan audit.'],['Jejak audit','Riwayat skor, izin, dan perubahan sesi yang bisa ditelusuri mundur.'],['Aturan saat seri','Peringkat bersama, pemecah seri per kriteria, atau putusan admin.'],['Laporan siap arsip','PDF dan Excel berisi skor, ranking, kriteria, dan progres.']],
 kUse:'Penggunaan',hUse:'Satu mesin penilaian, banyak panggung',pUse:'Di mana pun ada beberapa penilai, beberapa pilihan, dan rubrik yang jelas, chooseX menemukan tempatnya.',orbHint:'Gerakkan kursor di sekitar lingkaran',
-uc:[['Seleksi','Seleksi kandidat','Rekrutmen, beasiswa, atau penerimaan anggota. Setiap pewawancara menilai sendiri, tanpa terpengaruh suara paling keras di ruangan.'],['Proposal','Penilaian proposal','Hibah, dana riset, atau rencana bisnis ditimbang reviewer dengan rubrik yang sama, bukan dengan selera masing-masing.'],['Proyek','Evaluasi proyek','Demo day, tugas akhir, atau tinjauan kuartalan. Hasil kerja diukur dengan kriteria yang bisa diperlihatkan.'],['Lomba','Kompetisi dan perlombaan','Juri menilai dari kursinya, papan peringkat naik ke layar panggung saat itu juga.'],['Kinerja','Penilaian kinerja','Atasan dan rekan sejawat memberi nilai dengan bobot yang disepakati sejak awal, bukan dirundingkan belakangan.'],['Putusan','Pengambilan keputusan bersama','Memilih vendor, produk, atau lokasi bersama tim, dengan angka yang bisa dibela di depan siapa saja.']],
+uc:[['Seleksi','Seleksi kandidat','Rekrutmen, beasiswa, atau penerimaan anggota. Setiap pewawancara menilai sendiri, tanpa terpengaruh suara paling keras di ruangan.'],['Proposal','Penilaian proposal','Hibah, dana riset, atau rencana bisnis ditimbang para peninjau dengan rubrik yang sama, bukan dengan selera masing-masing.'],['Proyek','Evaluasi proyek','Demo day, tugas akhir, atau tinjauan kuartalan. Hasil kerja diukur dengan kriteria yang bisa diperlihatkan.'],['Lomba','Kompetisi dan perlombaan','Juri menilai dari kursinya, papan peringkat naik ke layar panggung saat itu juga.'],['Kinerja','Penilaian kinerja','Atasan dan rekan sejawat memberi nilai dengan bobot yang disepakati sejak awal, bukan dirundingkan belakangan.'],['Putusan','Pengambilan keputusan bersama','Memilih vendor, produk, atau lokasi bersama tim, dengan angka yang bisa dibela di depan siapa saja.']],
 u1s:'Seleksi kandidat',u4s:'Kompetisi',u5s:'Penilaian kinerja',
 hLive:'Biarkan layar besar yang mengumumkan',pLive:'Mode presentasi menampilkan ranking dan progres di proyektor ruang rapat, diperbarui tanpa ada yang menyentuh laptop. Tampilannya menyesuaikan diri di layar mana pun.',
 devs:['Proyektor','Laptop','Ponsel'],lfeat:['Judul sesi','Status penilaian live','Tabel ranking','Skor kandidat','Progres pengiriman','Waktu pembaruan terakhir','Penanda sementara atau final'],
@@ -636,7 +661,7 @@ lNote:'Nama penilai dan nilai per penilai tidak pernah naik ke layar presentasi.
 hCta:'Sesi pertama Anda tinggal beberapa menit lagi',pCta:'Susun rubrik, undang penilai, lalu saksikan ranking menyusun dirinya sendiri.',seeHow:'Lihat cara kerja',
 fDesc:'Platform penilaian kolaboratif real-time untuk seleksi, kompetisi, dan keputusan tim.',fProd:'Produk',fUse:'Penggunaan',fAcc:'Akun',fRights:'Seluruh hak dilindungi',fBy:'Developed by Aditya Subarna',typed:'Seleksi Beasiswa Prestasi 2027',title:'chooseX - Score Together. Decide with Confidence.'},
 en:{nFeat:'Features',nHow:'How It Works',nUse:'Use Cases',login:'Sign in',signup:'Sign up',menu:'Menu',toDash:'Open dashboard',
-opLabel:'chooseX opening',pSess:'New session',shim:'Gathering scores from 12 devices',bTitle:'Campus Innovation Grand Final',srvShort:'Calculated on the server',
+opLabel:'chooseX opening',navLabel:'Main',stepsLabel:'Steps',pSess:'New session',shim:'Gathering scores from 12 devices',bTitle:'Campus Innovation Grand Final',srvShort:'Calculated on the server',
 prompt:'Five finalists. Twelve evaluators. One decision to announce tonight.',
 capA:'Twelve points of view.',capB:'One ranking you can stand behind.',hint:'Scroll',skip:'Skip intro',bfa:(a,b)=>`${a} of ${b} evaluators have submitted`,
 h1a:'Every Evaluation.',h1b:'A Better Decision.',
@@ -656,7 +681,7 @@ sName:'Session name',c1:'Academic achievement',c2:'Interview',c3:'Motivation ess
 inv:[['Dewi Lestari','Joined','ok'],['Bima Saputra','Joined','ok'],['Sinta Maharani','Sent','sent'],['Yoga Pranata','Pending','wait']],
 ph3:'Candidate 3 of 5',phSub:'Scholarship candidate',autosave:'Draft saved automatically',submit:'Submit evaluation',
 kFeat:'Features',hFeat:'Built for evaluations that cannot be wrong',pFeat:'Every feature answers the question that usually comes after the announcement: are the numbers right?',
-feat:[['Full session lifecycle','Draft, active, paused, closed, final. Each phase has its own rules.'],['Weights that must add up','Criteria that do not total exactly 100% are rejected from the start.'],['Honest aggregation','Each evaluator is scored separately, then combined with equal weight.'],['Saves without asking','The save status never lies: saving, saved, or waiting for signal.'],['Locked once final','Reopening needs permission and leaves an audit record.'],['Audit trail','A traceable history of scores, permissions and session changes.'],['Tie rules','Shared ranks, criterion tie breakers, or an admin ruling.'],['Archive-ready reports','PDF and Excel with scores, rankings, criteria and progress.']],
+feat:[['Full session lifecycle','Draft, active, paused, closed, final. Each phase has its own rules.'],['Weights that must add up','Criteria that do not total exactly 100% are rejected from the start.'],['Honest aggregation','Each evaluator\'s weighted score is calculated separately, then averaged with equal weight.'],['Saves without asking','The save status never lies: saving, saved, or waiting for signal.'],['Locked once final','Reopening needs permission and leaves an audit record.'],['Audit trail','A traceable history of scores, permissions and session changes.'],['Tie rules','Shared ranks, criterion tie breakers, or an admin ruling.'],['Archive-ready reports','PDF and Excel with scores, rankings, criteria and progress.']],
 kUse:'Use Cases',hUse:'One scoring engine, many stages',pUse:'Wherever there are several evaluators, several options and a clear rubric, chooseX finds its place.',orbHint:'Move your cursor around the circles',
 uc:[['Hiring','Candidate selection','Recruitment, scholarships or membership intake. Each interviewer scores alone, unswayed by the loudest voice in the room.'],['Proposals','Proposal review','Grants, research funding or business plans weighed against one rubric, not personal taste.'],['Projects','Project evaluation','Demo days, final projects or quarterly reviews, measured against criteria you can show.'],['Contests','Competitions and contests','Judges score from their seats and the leaderboard goes up on the stage screen instantly.'],['Reviews','Performance reviews','Managers and peers score with weights agreed up front, not negotiated afterwards.'],['Decisions','Group decision making','Choose a vendor, product or location as a team, with numbers you can defend to anyone.']],
 u1s:'Candidate selection',u4s:'Competitions',u5s:'Performance reviews',
@@ -676,7 +701,7 @@ const XM='<span class="xm" aria-hidden="true"></span>';
 
 /* ---------- Data ---------- */
 const C=[{n:'Nadia Putri',s:87.42},{n:'Arif Hidayat',s:85.10},{n:'Larasati Wibowo',s:83.75},{n:'Fajar Nugroho',s:80.36},{n:'Citra Anggraini',s:78.90}];
-let evDone=9,asgDone=41,lastUpd=Date.now();
+const C0=C.map(c=>c.s);let evDone=9,asgDone=46,lastUpd=Date.now();
 
 function rankHTML(list,el){
   const sorted=[...list].sort((a,b)=>b.s-a.s);
@@ -697,7 +722,7 @@ function tick(){
   const c=C[Math.floor(Math.random()*C.length)];
   C.forEach(x=>x.flash=false);c.flash=true;
   c.s=Math.min(96,c.s+Math.random()*1.6-.35);
-  if(asgDone<60){asgDone++;if(asgDone%5===0&&evDone<12)evDone++}else{asgDone=41;evDone=9}
+  if(asgDone<60){asgDone++;evDone=Math.floor(asgDone/5)}else{asgDone=46;evDone=9;C.forEach((x,i)=>x.s=C0[i])}
   lastUpd=Date.now();rankHTML(C,$('rank'));bars();prog();upd();
 }
 
@@ -713,13 +738,14 @@ function buildOpener(){
   mob=innerWidth<760;const N=mob?8:12;
   $('tiles').innerHTML=EV.slice(0,N).map(e=>`<div class="etile"><span class="av">${ini(e[0])}</span><span><small>${e[0].split(' ')[0]}</small><span class="reel">${reel(e[1])}</span></span></div>`).join('');
   tiles=[...$('tiles').children].map((el,i)=>({el,i,shown:false}));
-  $('brows').innerHTML=FIN.map((f,i)=>`<div class="brow ${i===0?'top':''}"><span class="p">${i+1}</span><span class="av">${f[0].split(' ')[1].slice(0,2).toUpperCase()}</span><span class="nm">${f[0]}</span><b>${fmt(f[1])}</b></div>`).join('');
+  $('brows').innerHTML=FIN.map((f,i)=>`<div class="brow ${i===0?'top':''}"><span class="p">${i+1}</span><span class="av">${f[0].split(' ')[1].slice(0,2).toUpperCase()}</span><span class="nm">${lang==='en'?f[0].replace(/^Tim /,'Team '):f[0]}</span><b>${fmt(f[1])}</b></div>`).join('');
   layoutOpener();
 }
 function layoutOpener(){
   opW=innerWidth;opH=innerHeight;const N=tiles.length;
   const rx=mob?opW*.36:Math.min(opW*.4,600),ry=mob?opH*.36:Math.min(opH*.34,300);
-  tiles.forEach(t=>{const a=t.i/N*Math.PI*2-Math.PI/2+(mob?Math.PI/N:0);t.x=Math.cos(a)*rx;t.y=Math.sin(a)*ry;t.sx=Math.cos(a)*rx*2.1;t.sy=Math.sin(a)*ry*2.1});
+  if(mob){const tw=Math.min(86,(opW-48-24)/4)+8;tiles.forEach(t=>{const col=t.i%4,top=t.i<4;t.x=(col-1.5)*tw;t.y=top?-opH*.33:opH*.27;t.sx=t.x*1.4;t.sy=t.y*1.9})}
+  else tiles.forEach(t=>{const a=t.i/N*Math.PI*2-Math.PI/2;t.x=Math.cos(a)*rx;t.y=Math.sin(a)*ry;t.sx=Math.cos(a)*rx*2.1;t.sy=Math.sin(a)*ry*2.1});
   $('wires').setAttribute('viewBox',`0 0 ${opW} ${opH}`);
   $('wires').innerHTML=tiles.map(t=>{const x=opW/2+t.x,y=opH/2+t.y,cx=opW/2,cy=opH/2;return `<path d="M${x} ${y} Q ${(x+cx)/2+t.y*.18} ${(y+cy)/2-t.x*.18} ${cx} ${cy}"/>`}).join('');
   opScroll();
@@ -738,7 +764,7 @@ function opScroll(){
   $('hint').style.opacity=1-seg(p,0,.06);
   const w=seg(p,0,.3);$('wordmark').style.opacity=.9*(1-w)+.1;$('wordmark').style.transform=`translate(-50%,-50%) scale(${1+.18*w})`;
   const pr=ease(seg(p,.26,.42));$('prompt').style.opacity=1-pr;$('prompt').style.transform=`translate(-50%,calc(-50% - ${pr*60}px)) scale(${1-.12*pr})`;
-  tiles.forEach(t=>{const k=ease(seg(p,.05+t.i*.013,.3+t.i*.013));const fade=1-(mob?.85:.45)*seg(p,.5,.7);
+  tiles.forEach(t=>{const k=ease(seg(p,.05+t.i*.013,.3+t.i*.013));const fade=1-(mob?1:.45)*seg(p,.5,.68);
     const x=t.sx+(t.x-t.sx)*k,y=t.sy+(t.y-t.sy)*k;t.el.style.transform=`translate(${x}px,${y}px) scale(${.7+.3*k})`;t.el.style.opacity=k*fade;
     if(k>.96&&!t.shown){t.shown=true;t.el.classList.add('hit');setTimeout(()=>t.el.classList.remove('hit'),900);t.el.querySelectorAll('.reel b').forEach((b,j)=>{b.style.transitionDelay=j*.12+'s';b.style.transform=`translateY(-${b.dataset.d*22}px)`})}
     if(k<.5&&t.shown){t.shown=false;t.el.querySelectorAll('.reel b').forEach(b=>b.style.transform='')}});
@@ -801,7 +827,7 @@ function orbSats(){
   layout();selUC(ucSel);
 }
 function layout(){
-  const W=card.clientWidth;u=Math.min(1,W/540);card.style.setProperty('--u',u);cx=W/2;cy=W/2;R=118*u;
+  const W=card.clientWidth;u=Math.min(1,W/460);card.style.setProperty('--u',u);cx=W/2;cy=W/2;R=118*u;
   if(!S.x){S.x=cx;S.y=cy}
   sats.forEach(s=>{const a=(-120+s.i*60)*Math.PI/180;s.hx=cx+Math.cos(a)*R;s.hy=cy+Math.sin(a)*R;if(!s.x){s.x=s.hx;s.y=s.hy}});
 }

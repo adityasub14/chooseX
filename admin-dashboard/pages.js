@@ -31,13 +31,13 @@ id:{
  eEmail:'Masukkan email yang valid',eSess:'Pilih minimal satu sesi',eDup:'Email ini sudah diundang ke sesi tersebut',
  invited:'Undangan dibuat',invitedD:(e,m)=>m==='link'?`Tautan untuk ${e} siap dibagikan`:`Email undangan dikirim ke ${e}`,send:'Kirim undangan',
  session:'Sesi',prov:'Hasil sementara',fin:'Hasil final',visibility:'Visibilitas hasil',vPriv:'Privat',vLive:'Langsung',vFinal:'Final saja',
- vPrivD:'Hanya admin dan pengguna berwenang',vLiveD:'Hasil sementara terlihat oleh viewer yang diizinkan',vFinalD:'Hasil dipublikasikan setelah finalisasi',
+ vPrivD:'Hanya admin dan pengguna berwenang',vLiveD:'Hasil sementara terlihat oleh penonton yang diizinkan',vFinalD:'Hasil dipublikasikan setelah finalisasi',
  present:'Mode presentasi',thRank:'Peringkat',thCand:'Kandidat',thScore:'Skor berbobot',thCrit:'Per kriteria',thSub:'Pengajuan',
- tieNote:'Seri, dipisah kriteria berbobot tertinggi',sharedRank:'Peringkat bersama',
+ tieNote:m=>m==='tie1'?'Seri, peringkat bersama':m==='tie3'?'Seri, menunggu keputusan admin':'Seri, dipisah kriteria berbobot tertinggi',sharedRank:'Peringkat bersama',
  rulesT:'Aturan perhitungan',
  rule1:'Skor tiap penilai dihitung berbobot: jumlah (skor kriteria x bobot) dibagi 100. Total bobot wajib 100%',
  rule2:'Skor akhir adalah rata-rata skor berbobot dari penilai yang sudah mengajukan, dengan bobot penilai sama',
- rule3:'Dibulatkan 2 desimal. Skor sama mendapat peringkat bersama, lalu dipisah oleh kriteria berbobot tertinggi',
+ rule3:'Dibulatkan 2 desimal. Skor yang sama ditangani sesuai aturan peringkat seri di Pengaturan',
  rule4:'Penilaian yang belum lengkap tidak dihitung sebagai final',
  noCand:'Belum ada kandidat di sesi ini',lastUpd:'Terakhir diperbarui',progressL:'Progres pengajuan',exit:'Keluar',
  confid:'Identitas dan skor tiap penilai tidak ditampilkan',
@@ -84,11 +84,11 @@ en:{
  session:'Session',prov:'Provisional results',fin:'Final results',visibility:'Result visibility',vPriv:'Private',vLive:'Live',vFinal:'Final only',
  vPrivD:'Only admins and authorized users',vLiveD:'Provisional results visible to permitted viewers',vFinalD:'Results published after finalization',
  present:'Presentation mode',thRank:'Rank',thCand:'Candidate',thScore:'Weighted score',thCrit:'Per criterion',thSub:'Submissions',
- tieNote:'Tied, separated by the highest-weight criterion',sharedRank:'Shared rank',
+ tieNote:m=>m==='tie1'?'Tied, shared rank':m==='tie3'?'Tied, awaiting an admin decision':'Tied, separated by the highest-weight criterion',sharedRank:'Shared rank',
  rulesT:'Calculation rules',
  rule1:'Each evaluator score is weighted: the sum of (criterion score x weight) divided by 100. Weights must total 100%',
  rule2:'The final score averages the weighted scores of evaluators who submitted, with equal evaluator weights',
- rule3:'Rounded to 2 decimals. Equal scores share a rank, then are separated by the highest-weight criterion',
+ rule3:'Rounded to 2 decimals. Equal scores follow the tie rule set in Settings',
  rule4:'Incomplete evaluations are never treated as final',
  noCand:'No candidates in this session yet',lastUpd:'Last updated',progressL:'Submission progress',exit:'Exit',
  confid:'Individual evaluator identities and scores are not shown',
@@ -126,26 +126,21 @@ const S={sesi:{q:'',f:'all',sort:{k:'due',d:1}},kand:{q:'',s:'all',ty:'all'},tim
 
 /* ---------- Data tambahan / extra sample data ---------- */
 const meta=new Map();
-const sMeta=x=>{if(!meta.has(x.n)){const r=seed(x.n);meta.set(x.n,{code:mkCode(r),exp:new Date(Date.now()+(6+Math.floor(r()*18))*36e5),ev:4+Math.floor(r()*6),vis:'live'})}return meta.get(x.n)};
-const EV=store.get('evaluators',null)||[
- ['Raka Pratama','raka.pratama@contoh.co.id',[0,4],'acc',22,26],['Dewi Lestari','dewi.lestari@contoh.co.id',[1],'acc',18,20],
- ['Arif Santoso','arif.santoso@contoh.co.id',[2,3],'acc',15,22],['Maya Putri','maya.putri@contoh.co.id',[0],'acc',12,12],
- ['Yoga Firmansyah','yoga.f@contoh.co.id',[3],'sent',0,8],['Intan Permata','intan.permata@contoh.co.id',[1,2],'acc',9,16],
- ['Bima Saputra','bima.saputra@contoh.co.id',[4],'acc',10,10],['Citra Wulandari','citra.w@contoh.co.id',[0,1],'sent',0,14],
- ['Hendra Gunawan','hendra.g@contoh.co.id',[2],'exp',0,6],['Laras Ayuningtyas','laras.a@contoh.co.id',[3,4],'acc',7,15]
-].map(([n,e,ss,st,d,tot])=>({n,e,ss,st,d,tot}));
-const saveEV=()=>store.set('evaluators',EV);
+const sMeta=x=>{if(!meta.has(x.n)){const r=seed(x.n);meta.set(x.n,{code:mkCode(r),exp:new Date(Date.now()+(6+Math.floor(r()*18))*36e5),vis:'live'})}return meta.get(x.n)};
+/* Daftar penilai dipakai bersama dengan Beranda (X.evs). Jumlah tugas dihitung dari kandidat di setiap sesi */
+const EV=X.evs;{const sv=store.get('evaluators2',null);if(Array.isArray(sv)&&sv.length)EV.splice(0,EV.length,...sv.map(o=>X.mkE({n:o.n,e:o.e,ss:o.ss||[],st:o.st,d:o.d||0})))}
+const saveEV=()=>{store.set('evaluators2',EV.map(({n,e,ss,st,d})=>({n,e,ss,st,d})));X.redraw()};
 const AUD=[
  [0,'09:42','RP','Raka Pratama','score','Seleksi Vendor Logistik',{id:'mengubah skor PT Sinar Logistik',en:'changed the score for PT Sinar Logistik'},{id:'Kualitas layanan 82 \u2192 86',en:'Service quality 82 \u2192 86'}],
- [0,'09:40','RP','Raka Pratama','submit','Seleksi Vendor Logistik',{id:'mengajukan penilaian Lintas Kargo Nusantara',en:'submitted the evaluation for Lintas Kargo Nusantara'},{id:'Skor berbobot 81,70',en:'Weighted score 81.70'}],
+ [0,'09:40','RP','Raka Pratama','submit','Seleksi Vendor Logistik',{id:'mengajukan penilaian Lintas Kargo Nusantara',en:'submitted the evaluation for Lintas Kargo Nusantara'},{id:'Skor berbobot 82,15',en:'Weighted score 82.15'}],
  [0,'09:15','NP','Nara Putri','session','Audit Layanan Cabang',{id:'mengaktifkan sesi',en:'activated the session'},{id:'Status Draf \u2192 Aktif',en:'Status Draft \u2192 Active'}],
  [0,'08:57','NP','Nara Putri','perm','Rekrutmen Analis Data',{id:'menambahkan 3 penilai',en:'added 3 evaluators'},{id:'Dewi Lestari, Intan Permata, Citra Wulandari',en:'Dewi Lestari, Intan Permata, Citra Wulandari'}],
  [0,'08:30','AS','Arif Santoso','final','Promosi Supervisor Area',{id:'membuka ulang penilaian Bagas Prasetyo',en:'reopened the evaluation for Bagas Prasetyo'},{id:'Alasan: salah input skor kepemimpinan',en:'Reason: wrong leadership score entered'}],
  [1,'16:20','DL','Dewi Lestari','submit','Rekrutmen Analis Data',{id:'mengajukan penilaian Maya Anindita',en:'submitted the evaluation for Maya Anindita'},{id:'Skor berbobot 79,30',en:'Weighted score 79.30'}],
  [1,'14:05','NP','Nara Putri','session','Seleksi Vendor Logistik',{id:'mengubah bobot kriteria',en:'changed the criteria weights'},{id:'Harga penawaran 30% \u2192 25%, Kualitas layanan 30% \u2192 35%',en:'Bid price 30% \u2192 25%, Service quality 30% \u2192 35%'}],
  [1,'11:48','NP','Nara Putri','perm','Audit Layanan Cabang',{id:'mencabut kode sesi lama',en:'revoked the old session code'},{id:'Kode baru dibuat, berlaku 24 jam',en:'New code created, valid for 24 hours'}],
- [1,'10:02','BS','Bima Saputra','score','Kompetisi Inovasi Produk',{id:'menyimpan draf penilaian',en:'saved an evaluation draft'},{id:'Disimpan otomatis',en:'Saved automatically'}],
- [3,'15:30','NP','Nara Putri','final','Kompetisi Inovasi Produk',{id:'menutup pengajuan sesi',en:'closed session submissions'},{id:'20 dari 20 penilaian lengkap',en:'20 of 20 evaluations complete'}],
+ [3,'15:30','NP','Nara Putri','final','Kompetisi Inovasi Produk',{id:'memfinalkan hasil sesi',en:'finalized the session results'},{id:'9 dari 9 penilaian lengkap, hasil dikunci',en:'9 of 9 evaluations complete, results locked'}],
+ [3,'10:02','BS','Bima Saputra','score','Kompetisi Inovasi Produk',{id:'menyimpan draf penilaian',en:'saved an evaluation draft'},{id:'Disimpan otomatis',en:'Saved automatically'}],
  [3,'09:12','NP','Nara Putri','session','Kompetisi Inovasi Produk',{id:'membuat sesi baru',en:'created a new session'},{id:'Sebutan penilai: Juri',en:'Evaluator title: Judge'}]
 ];
 const REP=store.get('reports',[]);
@@ -155,7 +150,7 @@ function pSesi(){
  const st=S.sesi,all=X.sesi.map((x,i)=>({...x,i,m:sMeta(x)}));
  const cnt=k=>k==='all'?all.length:all.filter(x=>x.s===k).length;
  let rows=all.filter(x=>(st.f==='all'||x.s===st.f)&&x.n.toLowerCase().includes(st.q.toLowerCase()));
- const so={name:x=>x.n.toLowerCase(),status:x=>x.s,prog:x=>x.t?x.d/x.t:0,due:x=>x.due||'9999',ev:x=>x.m.ev};
+ const so={name:x=>x.n.toLowerCase(),status:x=>x.s,prog:x=>x.t?x.d/x.t:0,due:x=>x.due||'9999',ev:x=>x.ev};
  rows.sort((a,b)=>{const A=so[st.sort.k](a),B=so[st.sort.k](b);return(A>B?1:A<B?-1:0)*st.sort.d});
  host.innerHTML=head(t('sesiT'),t('sesiP'),`<button class="btn" data-act="new">${X.L('newS')}</button>`)+
  `<section class="card"><div class="toolbar"><input type="search" id="sq" placeholder="${t('search')}" value="${esc(st.q)}" aria-label="${t('search')}">
@@ -163,7 +158,7 @@ function pSesi(){
   <span class="tmeta">${t('results')(rows.length)}</span></div>
   ${rows.length?`<div class="tscroll"><table class="tbl"><thead><tr>${sortTh('name',X.L('thName'),st.sort)}${sortTh('status',X.L('thStatus'),st.sort)}${sortTh('prog',X.L('thProg'),st.sort)}<th class="hide-sm">${t('thCode')}</th>${sortTh('ev',t('thEval'),st.sort)}${sortTh('due',X.L('thDue'),st.sort)}<th style="text-align:right">${t('thAct')}</th></tr></thead><tbody>
   ${rows.map(x=>`<tr><td><b>${esc(x.n)}</b><small>${esc(X.L('c_'+x.k))}</small></td><td><span class="pill p-${x.s}">${X.L(x.s)}</span></td><td>${X.ticks(x.d,x.t,24)}</td>
-   <td class="hide-sm"><span class="code">${x.m.code}</span></td><td>${x.m.ev}</td><td class="due">${x.due?X.fD(parseD(x.due)):X.L('noDue')}</td>
+   <td class="hide-sm"><span class="code">${x.m.code}</span></td><td>${x.ev}</td><td class="due">${x.due?X.fD(parseD(x.due)):X.L('noDue')}</td>
    <td><div class="rowbtns"><button class="mini" data-det="${x.i}">${t('detail')}</button><button class="mini" data-code="${x.i}">${t('codeB')}</button>${x.s==='final'?`<button class="mini" disabled>${t('locked')}</button>`:x.s==='on'?`<button class="mini" data-tg="${x.i}">${t('pauseB')}</button>`:`<button class="mini pri" data-tg="${x.i}">${t('activate')}</button>`}</div></td></tr>`).join('')}
   </tbody></table></div>`:empty()}</section>`;
  const q=$('sq');q.addEventListener('input',()=>{st.q=q.value;pSesi();const n=$('sq');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
@@ -175,7 +170,7 @@ function openCode(i){
  const x=X.sesi[i],m=sMeta(x);
  const paint=()=>{dlgCode.innerHTML=`<div class="mh"><div><h3 id="codeT">${t('codeT')}</h3><p class="hint" style="margin:2px 0 0">${esc(x.n)}</p></div><button type="button" class="pillbtn" data-x>${X.L('close')}</button></div>
   <div class="mb"><div class="codebig">${m.code}</div><div class="qrbox" id="qr" role="img" aria-label="QR ${m.code}"></div><p class="hint" style="text-align:center;margin:0">${t('qrNote')}</p>
-  <dl class="kv"><dt>${t('status')}</dt><dd>${t('active')}</dd><dt>${t('validUntil')}</dt><dd>${X.fD(m.exp)} ${m.exp.toLocaleTimeString(X.lang==='en'?'en-GB':'id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':')}</dd></dl>
+  <dl class="kv"><dt>${t('status')}</dt><dd>${x.s==='final'?t('locked'):t('active')}</dd><dt>${t('validUntil')}</dt><dd>${X.fD(m.exp)} ${m.exp.toLocaleTimeString(X.lang==='en'?'en-GB':'id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':')}</dd></dl>
   <div class="btnrow"><button type="button" class="btn" data-cp>${t('copy')}</button><button type="button" class="btn ghost" data-rv>${t('revoke')}</button></div></div>`;
   dlgCode.querySelector('[data-x]').onclick=()=>dlgCode.close();
   dlgCode.querySelector('[data-cp]').onclick=()=>copy(m.code,t('copied'));
@@ -195,9 +190,9 @@ function pKand(){
   <select id="ks" aria-label="${t('session')}"><option value="all">${t('allS')}</option>${ss.map(n=>`<option${st.s===n?' selected':''}>${esc(n)}</option>`).join('')}</select>
   <div class="fchips" role="group" aria-label="${t('type')}">${['all',...types].map(k=>`<button type="button" class="fchip" data-ty="${k}" aria-pressed="${st.ty===k}">${k==='all'?t('all'):X.L('t_'+k)}</button>`).join('')}</div>
   <span class="tmeta">${t('results')(rows.length)}</span></div>
-  ${rows.length?`<div class="cgrid" id="kgrid" style="padding-top:16px">${rows.map(c=>{const r=seed(c.n+'ev'),tot=4+Math.floor(r()*5),a=c.sc==null?Math.floor(r()*2):tot-Math.floor(r()*2);
+  ${rows.length?`<div class="cgrid" id="kgrid" style="padding-top:16px">${rows.map(c=>{const so=X.sesi.find(x=>x.n===c.s),tot=so?so.ev:0,a=c.a||0;
    return `<div class="ctile"><label>${X.ppHTML(c,1)}</label><div class="cinfo"><b>${esc(c.n)}</b><small>${X.L('t_'+c.t)}</small><small>${esc(c.s)}</small></div>
-   <div class="sc">${c.sc!=null?`<b>${nfx(c.sc,1)}</b><small>${X.L('prov')}</small>`:`<small>${X.L('noScore')}</small>`}<span class="rank" style="background:none;color:var(--mute);font-weight:500">${t('evalBy')(a,tot)}</span></div></div>`}).join('')}</div>`:empty()}</section>`;
+   <div class="sc">${c.sc!=null?`<b>${nfx(c.sc)}</b><small>${X.L('prov')}</small>`:`<small>${X.L('noScore')}</small>`}<span class="rank" style="background:none;color:var(--mute);font-weight:500">${t('evalBy')(a,tot)}</span></div></div>`}).join('')}</div>`:empty()}</section>`;
  const q=$('kq');q.addEventListener('input',()=>{st.q=q.value;pKand();const n=$('kq');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
  $('ks').addEventListener('change',e=>{st.s=e.target.value;pKand()});
  const g=$('kgrid');if(g)g.addEventListener('change',async e=>{const inp=e.target.closest('input[data-c]');if(!inp)return;const c=X.cands.find(x=>x.id===+inp.dataset.c);
@@ -215,7 +210,7 @@ function pTim(){
  const live=EV.filter(e=>e.st==='acc'&&e.d<e.tot);
  host.innerHTML=head(t('timT')(T0),t('timP'),`<button class="btn" data-act="inv">${t('invite')(T0)}</button>`)+
  `<section class="strip">${[[t('stTotal')(T0),EV.length],[t('stAcc'),cnt('acc')],[t('stSent'),cnt('sent')],[t('stExp'),cnt('exp')]].map(([l,n])=>`<div class="card stat"><div class="lbl">${l}</div><div class="num">${String(n).padStart(2,'0')}</div></div>`).join('')}</section>
- <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+ <div class="grid2 even">
   <section class="card"><div class="ph"><div><h2>${t('titleLbl')}</h2><p>${t('titleHint')}</p></div></div>
    <div style="padding:0 20px 18px;display:grid;gap:12px"><div class="titles" role="group" aria-label="${t('titleLbl')}">${[...TITLES,'custom'].map(x=>`<button type="button" class="fchip" data-title="${x}" aria-pressed="${k===x}">${x==='custom'?X.L('custom'):titleLbl(x)}</button>`).join('')}</div>
    ${k==='custom'?`<label><span>${t('customT')}</span><input id="tcust" maxlength="30" value="${esc(store.get('titleCustom',''))}" placeholder="${X.L('phCustom')}"></label>`:''}</div></section>
@@ -253,19 +248,20 @@ function openInv(){
   if(!ss.length){$('ierr').textContent=t('eSess');return}
   const ex=EV.find(x=>x.e===e);if(ex&&ss.every(s=>ex.ss.includes(s))){$('ierr').textContent=t('eDup');return}
   const nm=$('in').value.trim()||e.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
-  if(ex){ex.ss=[...new Set([...ex.ss,...ss])];ex.tot+=ss.length*4}else EV.unshift({n:nm,e,ss,st:'sent',d:0,tot:ss.length*4});
+  if(ex){ex.ss=[...new Set([...ex.ss,...ss])]}else EV.unshift(X.mkE({n:nm,e,ss,st:'sent',d:0}));
   saveEV();dlgInv.close();pTim();
   const row=EV.find(x=>x.e===e);toast({type:'success',title:t('invited'),desc:t('invitedD')(e,m),action:m==='link'?{label:t('copyLink'),run:()=>copy(invLink(row),t('linkCopied'))}:null,ms:8000})};
  dlgInv.showModal();$('ie').focus();
 }
 
 /* ---------- Halaman: Hasil Penilaian ---------- */
-const critScores=c=>{const r=seed(c.n+'crit');return X.W.map(()=>Math.max(40,Math.min(100,Math.round((c.sc??70)+(r()-.5)*16))))};
+const critScores=c=>c.cr||X.W.map(()=>0);
 function rankList(sn){
- const list=X.cands.filter(c=>c.s===sn&&c.sc!=null).map(c=>{const cs=critScores(c);const w=Math.round(cs.reduce((a,v,i)=>a+v*X.W[i],0)/100*100)/100;return{c,cs,w}});
+ const list=X.cands.filter(c=>c.s===sn&&c.sc!=null).map(c=>{const cs=critScores(c);return{c,cs,w:c.sc}});
  const top=X.W.indexOf(Math.max(...X.W));
  list.sort((a,b)=>b.w-a.w||b.cs[top]-a.cs[top]);
- list.forEach((x,i)=>{const p=list[i-1];x.r=p&&p.w===x.w?p.r:i+1;x.tie=!!(p&&p.w===x.w)||!!(list[i+1]&&list[i+1].w===x.w)});
+ const tm=(store.get('settings',DEF)||{}).tie||'tie2';
+ list.forEach((x,i)=>{const p=list[i-1];x.tie=!!(p&&p.w===x.w)||!!(list[i+1]&&list[i+1].w===x.w);x.r=tm!=='tie2'&&p&&p.w===x.w?p.r:i+1;x.shared=x.tie&&tm!=='tie2';x.tm=tm});
  return list;
 }
 function pHasil(){
@@ -278,11 +274,11 @@ function pHasil(){
   <div class="ph" style="padding-bottom:6px"><div><h2>${t('visibility')}</h2><p>${t(m.vis==='priv'?'vPrivD':m.vis==='live'?'vLiveD':'vFinalD')}</p></div>
   <div class="seg" role="group" aria-label="${t('visibility')}">${['priv','live','final'].map(v=>`<button type="button" data-vis="${v}" aria-pressed="${m.vis===v}">${t(v==='priv'?'vPriv':v==='live'?'vLive':'vFinal')}</button>`).join('')}</div></div>
   ${list.length?`<div class="tscroll"><table class="tbl ranks"><thead><tr><th>${t('thRank')}</th><th>${t('thCand')}</th><th>${t('thScore')}</th><th class="hide-sm">${t('thCrit')}</th><th class="hide-sm">${t('thSub')}</th></tr></thead><tbody>
-  ${list.map(x=>{const r=seed(x.c.n+'ev'),tot=4+Math.floor(r()*5);return `<tr><td><div class="rk${x.r===1?' top':''}">${x.tie?'='+x.r:x.r}</div></td>
-   <td><div class="person">${X.ppHTML(x.c,0)}<div><b>${esc(x.c.n)}</b><small>${X.L('t_'+x.c.t)}</small>${x.tie?`<small class="tie">${t('tieNote')}</small>`:''}</div></div></td>
+  ${list.map(x=>{const tot=ses.ev;return `<tr><td><div class="rk${x.r===1?' top':''}">${x.shared?'='+x.r:x.r}</div></td>
+   <td><div class="person">${X.ppHTML(x.c,0)}<div><b>${esc(x.c.n)}</b><small>${X.L('t_'+x.c.t)}</small>${x.tie?`<small class="tie">${t('tieNote')(x.tm)}</small>`:''}</div></div></td>
    <td><span class="wscore">${nfx(x.w)}</span></td>
    <td class="hide-sm"><div class="crit" role="img" aria-label="${x.cs.map((v,i)=>`${N[i]} ${v}`).join(', ')}">${x.cs.map((v,i)=>`<i title="${N[i]} ${v}" style="height:${v*.3}px;background:${X.WC[i]}"></i>`).join('')}</div></td>
-   <td class="hide-sm">${X.ticks(tot-(fin?0:Math.floor(r()*2)),tot,16)}</td></tr>`}).join('')}</tbody></table></div>
+   <td class="hide-sm">${X.ticks(x.c.a||0,tot,16)}</td></tr>`}).join('')}</tbody></table></div>
   <div class="chips" style="padding:0 20px 16px">${N.map((n,i)=>`<span class="chip"><i style="background:${X.WC[i]}"></i>${n} ${X.W[i]}%</span>`).join('')}</div>`:`<div class="empty"><b>${t('noCand')}</b></div>`}
  </section>
  <section class="card"><div class="ph"><h2>${t('rulesT')}</h2></div><div class="rules">${['rule1','rule2','rule3','rule4'].map(k=>`<p>${t(k)}</p>`).join('')}</div></section>`;
@@ -294,7 +290,7 @@ function openPresent(){
  const now=new Date().toLocaleTimeString(X.lang==='en'?'en-GB':'id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':');
  pres.innerHTML=`<div class="top"><img src="assets/logo-icon.png" alt=""><div><small style="color:#7d889c">${esc(org)}</small><h2>${esc(ses.n)}</h2></div>
   <div class="meta"><span class="${fin?'badge-final':'badge-prov'}">${fin?t('fin'):t('prov')}</span><span>${t('progressL')} ${ses.d}/${ses.t}</span><button type="button" class="pillbtn" data-x>${t('exit')}</button></div></div>
-  <div class="rows">${list.slice(0,8).map(x=>`<div class="row"><span class="n">${x.tie?'='+x.r:x.r}</span>${X.ppHTML(x.c,0)}<div><b>${esc(x.c.n)}</b><div class="barp"><i style="width:${(x.w/max*100).toFixed(1)}%"></i></div></div><span class="s">${nfx(x.w)}</span></div>`).join('')||`<div class="empty"><b>${t('noCand')}</b></div>`}</div>
+  <div class="rows">${list.slice(0,8).map(x=>`<div class="row"><span class="n">${x.shared?'='+x.r:x.r}</span>${X.ppHTML(x.c,0)}<div><b>${esc(x.c.n)}</b><div class="barp"><i style="width:${(x.w/max*100).toFixed(1)}%"></i></div></div><span class="s">${nfx(x.w)}</span></div>`).join('')||`<div class="empty"><b>${t('noCand')}</b></div>`}</div>
   <div class="foot"><span>${t('lastUpd')} ${now}</span><span>${t('confid')}</span><span>chooseX</span></div>`;
  pres.hidden=false;pres.querySelector('[data-x]').onclick=closePresent;pres.querySelector('[data-x]').focus();
  try{pres.requestFullscreen&&pres.requestFullscreen().catch(()=>{})}catch(e){}
@@ -352,7 +348,7 @@ function pAud(){
 /* ---------- Halaman: Pengaturan ---------- */
 const DEF={org:'Tim Operasional',tz:'Asia/Jakarta',scale:100,dec:2,tie:'tie2',vis:'live',auto:true,login:true,exp:24,tfa:true,reopen:true,nSubmit:true,nDue:true,nInv:false,nSync:true};
 let SET={...DEF,...store.get('settings',{})};
-const sw=(k)=>`<button type="button" class="switch" role="switch" data-sw="${k}" aria-checked="${!!SET[k]}" aria-label="${t('s'+k[0].toUpperCase()+k.slice(1))||k}"></button>`;
+const sw=(k,lock)=>`<button type="button" class="switch" role="switch" data-sw="${k}" aria-checked="${lock||!!SET[k]}"${lock?' disabled':''} aria-label="${t('s'+k[0].toUpperCase()+k.slice(1))||k}"></button>`;
 const stepper=(k,min,max)=>`<span class="stepper"><button type="button" data-st="${k}" data-d="-1" aria-label="${t('dec')}">\u2212</button><input type="number" id="set-${k}" min="${min}" max="${max}" value="${SET[k]}" inputmode="numeric" data-sti="${k}"><button type="button" data-st="${k}" data-d="1" aria-label="${t('inc')}">+</button></span>`;
 const srow=(l,d,ctl)=>`<div class="srow"><div><b>${t(l)}</b><small>${t(d)}</small></div><div>${ctl}</div></div>`;
 const LIM={scale:[10,1000],dec:[0,3],exp:[1,168]};
@@ -366,7 +362,7 @@ function pSet(){
    srow('sTie','sTieD',`<select id="set-tie">${['tie1','tie2','tie3'].map(v=>`<option value="${v}"${SET.tie===v?' selected':''}>${t(v)}</option>`).join('')}</select>`)+
    srow('sVis','sVisD',`<select id="set-vis">${[['priv','vPriv'],['live','vLive'],['final','vFinal']].map(([v,l])=>`<option value="${v}"${SET.vis===v?' selected':''}>${t(l)}</option>`).join('')}</select>`)+
    srow('sAuto','sAutoD',sw('auto')),
-  sec:srow('sLogin','sLoginD',sw('login'))+srow('sExp','sExpD',stepper('exp',1,168))+srow('s2fa','s2faD',sw('tfa'))+srow('sReopen','sReopenD',sw('reopen')),
+  sec:srow('sLogin','sLoginD',sw('login',true))+srow('sExp','sExpD',stepper('exp',1,168))+srow('s2fa','s2faD',sw('tfa'))+srow('sReopen','sReopenD',sw('reopen')),
   notif:srow('nSubmit','nSubmitD',sw('nSubmit'))+srow('nDue','nDueD',sw('nDue'))+srow('nInv','nInvD',sw('nInv'))+srow('nSync','nSyncD',sw('nSync'))
  };
  host.innerHTML=head(t('setT'),t('setP'))+
@@ -399,8 +395,8 @@ host.addEventListener('click',e=>{
  else if(d.act==='inv')openInv();
  else if(d.act==='present')openPresent();
  else if(d.act==='editw')X.editW();
- else if(d.act==='ssave'){const o=$('set-org');if(o)SET.org=o.value.trim()||DEF.org;store.set('settings',SET);toast({type:'success',title:t('savedS')})}
- else if(d.act==='sreset'){SET={...DEF};store.set('settings',SET);pSet();toast({title:t('resetS')})}
+ else if(d.act==='ssave'){const o=$('set-org');if(o)SET.org=o.value.trim()||DEF.org;store.set('settings',SET);X.redraw();toast({type:'success',title:t('savedS')})}
+ else if(d.act==='sreset'){SET={...DEF};store.set('settings',SET);X.redraw();pSet();toast({title:t('resetS')})}
  else if(d.f){S.sesi.f=d.f;pSesi()}
  else if(d.sort){const s=S.sesi.sort;s.d=s.k===d.sort?-s.d:1;s.k=d.sort;pSesi()}
  else if(d.det)X.openS(+d.det);
@@ -424,6 +420,20 @@ host.addEventListener('keydown',e=>{const tb=e.target.closest('[role=tab]');if(!
  if(e.key==='ArrowRight')n=(i+1)%4;else if(e.key==='ArrowLeft')n=(i+3)%4;else if(e.key==='Home')n=0;else if(e.key==='End')n=3;
  if(n!=null){e.preventDefault();S.set.tab=tabKeys[n];pSet();$('tab-'+tabKeys[n]).focus()}});
 ['dlg','dlgC','dlgS','dlgW'].forEach(id=>{const d=$(id);if(d)d.addEventListener('close',()=>{if(route()!=='beranda')render()})});
-window.CXpages={render};
+/* Label sel tabel untuk tampilan kartu di HP */
+const label=()=>host.querySelectorAll('table.tbl').forEach(tb=>{const hs=[...tb.querySelectorAll('thead th')].map(th=>((th.querySelector('.sort')||{}).firstChild||th).textContent.trim());
+ tb.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(hs[i])td.dataset.l=hs[i]}))});
+new MutationObserver(label).observe(host,{childList:true,subtree:true});
+/* Navigasi bawah untuk HP */
+const BN=[['beranda',0],['sesi',1],['hasil',4],['tim',3]];
+const bnav=document.createElement('nav');bnav.className='bnav';bnav.setAttribute('aria-label','Navigasi cepat');document.body.appendChild(bnav);
+const drawBnav=()=>{bnav.setAttribute('aria-label',X.lang==='en'?'Quick navigation':'Navigasi cepat');const m=X.L('menu'),r=route(),short={id:['Beranda','Sesi','Hasil','Tim'],en:['Home','Sessions','Results','Team']}[X.lang==='en'?'en':'id'];
+ bnav.innerHTML=BN.map(([h],i)=>`<a href="#${h}"${r===h?' class="on" aria-current="page"':''}>${short[i]}</a>`).join('')+`<button type="button" class="${['beranda','sesi','hasil','tim'].includes(r)?'':'on'}" data-more>${X.lang==='en'?'More':'Lainnya'}</button>`;
+ bnav.querySelector('[data-more]').onclick=()=>document.getElementById('app').classList.add('open')};
+const render0=render;
+window.CXpages={render:()=>{render0();drawBnav()}};
+addEventListener('hashchange',drawBnav);
+drawBnav();
+X.redraw();
 render();
 }
