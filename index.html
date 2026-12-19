@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chooseX - Score Together. Decide with Confidence.</title>
+<meta name="description" content="chooseX adalah platform penilaian kolaboratif real-time. Banyak penilai memberi skor lewat perangkat masing-masing, hasil dan ranking tampil langsung di dasbor dan mode presentasi.">
+<link rel="icon" href="assets/logo-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Oswald";font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/oswald-latin-500-normal.woff2) format("woff2")}
+:root{color-scheme:dark;
+  --display:"Oswald","Arial Narrow",Inter,sans-serif;
+  --bg:#05070c;--bg2:#0a0d14;--panel:#0e131d;--panel2:#151b28;--line:#1c2433;--line2:#2a3446;
+  --ink:#eef2fa;--mute:#8d98ad;--dim:#5f6a80;
+  --blue:#2f6bff;--blue2:#4d86ff;--blue3:#8fb4ff;--violet:#7a5cff;--green:#2fd27a;--amber:#ffc53d;
+  --glow:0 0 0 1px rgba(77,134,255,.55),0 0 24px rgba(47,107,255,.45),0 0 80px rgba(47,107,255,.22);
+  --r:18px;--max:1200px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--blue2);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);font-weight:500;letter-spacing:.01em;margin:0}
+p{margin:0}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Nav */
+.nav{position:sticky;top:0;z-index:20;background:rgba(5,7,12,.78);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:68px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:34px;height:34px;border-radius:9px}
+.brand b{font-family:var(--display);font-size:24px;font-weight:500}
+.brand b span,.x{color:var(--blue2)}
+.links{display:flex;gap:4px}
+.links a{color:#b4bdcd;font-size:14px;font-weight:500;padding:8px 12px;border-radius:9px}
+.links a:hover{color:#fff;background:rgba(255,255,255,.05)}
+.nav-r{margin-left:auto;display:flex;align-items:center;gap:10px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;height:36px}
+.seg button{background:none;border:0;padding:0 11px;font-size:13px;font-weight:600;letter-spacing:.04em;color:#c3cad8}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.btn{font-family:var(--display);font-weight:500;letter-spacing:.03em;font-size:16px;display:inline-flex;align-items:center;justify-content:center;background:var(--blue);border:1px solid #5a8cff;color:#fff;padding:0 22px;height:48px;border-radius:12px;transition:background .2s,box-shadow .2s,transform .2s;white-space:nowrap}
+.btn:hover{background:#3a75ff;box-shadow:0 0 30px rgba(47,107,255,.5)}
+.btn.ghost{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.22)}
+.btn.ghost:hover{background:rgba(255,255,255,.09);box-shadow:none}
+.btn.sm{height:38px;font-size:15px;padding:0 16px;border-radius:10px}
+.btn.white{background:#fff;color:#05070c;border-color:#fff}
+.btn.white:hover{background:#e6ecff}
+.menu{display:none;background:none;border:1px solid var(--line2);border-radius:10px;height:38px;padding:0 12px;font-weight:600;font-size:13px}
+
+/* Hero */
+.hero{position:relative;padding:96px 0 110px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto;height:900px;background:radial-gradient(50% 45% at 70% 35%,rgba(47,107,255,.28),transparent 70%),radial-gradient(35% 35% at 15% 10%,rgba(122,92,255,.14),transparent 70%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:56px;align-items:center}
+.tagline{display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(77,134,255,.35);background:rgba(47,107,255,.08);color:var(--blue3);font-size:13px;font-weight:500;border-radius:999px;padding:6px 14px 6px 6px;margin-bottom:26px}
+.tagline b{background:var(--blue);color:#fff;font-family:var(--display);font-weight:500;letter-spacing:.06em;border-radius:999px;padding:1px 10px;font-size:12px}
+h1{font-size:clamp(44px,5vw,66px);line-height:1.02;text-transform:uppercase}
+h1 .l2{display:block;background:linear-gradient(90deg,#fff 0%,var(--blue3) 45%,var(--blue2) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:#b9c3d6;font-size:18px;margin-top:26px;max-width:560px}
+.lead+.lead{margin-top:14px;color:var(--mute);font-size:16px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+.trust{display:flex;gap:28px;flex-wrap:wrap;margin-top:40px;color:var(--mute);font-size:13px}
+.trust b{display:block;font-family:var(--display);font-weight:500;font-size:28px;color:#fff;line-height:1.1}
+
+/* Glowing frame (Framer-like) */
+.frame{position:relative;border-radius:16px;background:linear-gradient(180deg,#0c1222,#080c16);border:1px solid rgba(77,134,255,.25);transition:box-shadow .9s ease,border-color .9s}
+.frame.lit{box-shadow:var(--glow);border-color:rgba(120,160,255,.7)}
+.fbar{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;border-bottom:1px solid rgba(77,134,255,.22);color:#8fa3cc;font-size:12px}
+.fbar b{color:#cfdcff;font-weight:500}
+.fbar .grip{width:12px;height:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.fbar .grip i{background:rgba(143,180,255,.45);border-radius:1px}
+.fbar .sz{color:#5f74a3}
+.fbar .plus{margin-left:auto;width:18px;height:18px;border-radius:5px;background:rgba(47,107,255,.2);position:relative}
+.fbar .plus::before,.fbar .plus::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:1.5px;background:var(--blue3);transform:translate(-50%,-50%)}
+.fbar .plus::after{transform:translate(-50%,-50%) rotate(90deg)}
+
+/* Dashboard preview */
+.pv{padding:18px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px}
+.pv-head{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pv-head h3{font-size:22px;line-height:1.1}
+.pv-head small{display:block;color:var(--mute);font-size:12px;font-family:Inter}
+.live{margin-left:auto;font-family:var(--display);font-weight:500;letter-spacing:.12em;font-size:13px;color:#fff;background:#e23b4e;border-radius:6px;padding:2px 10px;animation:livepulse 2s ease-in-out infinite}
+@keyframes livepulse{0%,100%{box-shadow:0 0 0 0 rgba(226,59,78,.6)}50%{box-shadow:0 0 0 6px rgba(226,59,78,0),0 0 22px rgba(226,59,78,.5)}}
+.prov{font-size:11px;font-weight:600;color:var(--amber);border:1px solid rgba(255,197,61,.4);border-radius:6px;padding:2px 8px}
+.tile{background:rgba(21,27,40,.7);border:1px solid var(--line);border-radius:12px;padding:14px}
+.tile h4{margin:0 0 10px;font-size:12px;font-weight:600;color:#c3cad8;display:flex;justify-content:space-between;gap:8px}
+.tile h4 span{color:var(--dim);font-weight:500}
+.rank{position:relative;height:calc(var(--n) * 46px)}
+.row{position:absolute;left:0;right:0;height:40px;display:grid;grid-template-columns:28px 30px minmax(0,1fr) auto;align-items:center;gap:10px;padding:0 10px;border-radius:9px;background:rgba(255,255,255,.025);transition:transform .7s cubic-bezier(.2,.8,.2,1),background .4s}
+.row.top{background:rgba(47,107,255,.16);box-shadow:inset 0 0 0 1px rgba(77,134,255,.4)}
+.row .pos{font-family:var(--display);font-size:17px;color:var(--mute)}
+.row.top .pos{color:var(--blue3)}
+.av{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:600;background:rgba(47,107,255,.16);color:var(--blue3)}
+.row .nm{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.row .sc{font-family:var(--display);font-size:19px;transition:color .4s}
+.row .sc.up{color:var(--green)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bars i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,var(--blue2),rgba(47,107,255,.25));transition:height .8s cubic-bezier(.2,.8,.2,1)}
+.bars div.top i{background:linear-gradient(180deg,#b9d0ff,var(--blue));box-shadow:0 0 18px rgba(77,134,255,.6)}
+.bars small{font-size:10px;color:var(--dim);font-weight:600}
+.big{font-family:var(--display);font-size:34px;line-height:1}
+.big small{font-size:16px;color:var(--mute)}
+.ticks{display:flex;gap:3px;height:22px;margin:10px 0 6px}
+.ticks i{flex:1;border-radius:2px;background:var(--line2);transition:background .4s}
+.ticks i.on{background:var(--blue2)}
+.tile p{font-size:12px;color:var(--mute)}
+.pv-foot{grid-column:1/-1;display:flex;justify-content:space-between;color:var(--dim);font-size:12px;gap:10px;flex-wrap:wrap}
+.pv-side{display:grid;gap:14px;align-content:start}
+
+.hero-vis{position:relative}
+.hero-vis .frame{transform:perspective(1600px) rotateY(-6deg) rotateX(3deg);transition:transform .8s ease,box-shadow .9s,border-color .9s}
+.hero-vis:hover .frame{transform:none}
+.float{position:absolute;left:-36px;bottom:-30px;width:230px;padding:14px;border-radius:14px;background:rgba(14,19,29,.92);border:1px solid var(--line2);box-shadow:0 20px 50px rgba(0,0,0,.5);backdrop-filter:blur(8px)}
+.float b{font-size:13px;font-weight:600;display:block}
+.float small{color:var(--mute);font-size:12px}
+.float .ok{color:var(--green);font-weight:600;font-size:12px;margin-top:8px;display:block}
+
+/* Sections */
+section{position:relative}
+.sec{padding:110px 0}
+.sec-h{max-width:720px;margin-bottom:56px}
+.kicker{font-family:var(--display);font-weight:500;letter-spacing:.14em;font-size:14px;color:var(--blue2);text-transform:uppercase;margin-bottom:14px}
+h2{font-size:clamp(36px,4.4vw,56px);line-height:1.05;text-transform:uppercase}
+.sec-h p{color:#aab4c7;font-size:17px;margin-top:18px}
+.center{text-align:center;margin-left:auto;margin-right:auto}
+.line-top{border-top:1px solid rgba(255,255,255,.06)}
+
+/* Why */
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.wcard{padding:28px;border-radius:var(--r);background:linear-gradient(180deg,rgba(21,27,40,.75),rgba(14,19,29,.6));border:1px solid var(--line);transition:border-color .3s,transform .3s,box-shadow .3s}
+.wcard:hover{border-color:rgba(77,134,255,.5);transform:translateY(-3px);box-shadow:0 0 40px rgba(47,107,255,.15)}
+
+.wcard h3{font-size:24px;margin:16px 0 10px;line-height:1.15}
+.wcard p{color:var(--mute);font-size:15px}
+.qs{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px;justify-content:center}
+.qs span{border:1px solid var(--line2);border-radius:999px;padding:8px 16px;font-size:14px;color:#c3cad8}
+.qs span{display:inline-flex;align-items:center;gap:10px}.qs a:hover span{border-color:rgba(77,134,255,.5);color:#fff}
+
+/* How */
+.how{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:48px;align-items:center}
+.steps{display:grid;gap:10px}
+.step{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;text-align:left;background:none;border:1px solid transparent;border-radius:16px;padding:18px;position:relative;overflow:hidden;transition:background .3s,border-color .3s}
+.step:hover{background:rgba(255,255,255,.03)}
+
+.step h3{font-size:22px;line-height:1.2;color:#c3cad8;transition:color .3s}
+.step p{color:var(--mute);font-size:15px;margin-top:6px}
+.step[aria-selected=true]{background:rgba(47,107,255,.08);border-color:rgba(77,134,255,.35)}
+
+.step[aria-selected=true] h3{color:#fff}
+.step .prog{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--blue2)}
+.step[aria-selected=true] .prog{animation:prog 5s linear forwards}
+.paused .step .prog{animation-play-state:paused}
+@keyframes prog{to{width:100%}}
+.stage{min-height:440px}
+.stage .body{position:relative;height:406px}
+.panel{position:absolute;inset:0;padding:24px;opacity:0;transform:translateY(14px) scale(.98);transition:opacity .5s,transform .5s;pointer-events:none;display:flex;align-items:center;justify-content:center}
+.panel.on{opacity:1;transform:none;pointer-events:auto}
+.form{width:100%;max-width:440px;display:grid;gap:12px}
+.fld{border:1px solid var(--line2);border-radius:12px;padding:10px 14px;background:rgba(5,7,12,.6)}
+.fld label{display:block;font-size:11px;color:var(--dim);font-weight:600}
+.fld .v{font-size:15px;min-height:24px}
+.caret{display:inline-block;width:2px;height:18px;background:var(--blue2);vertical-align:-3px;margin-left:2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.crit{display:grid;grid-template-columns:minmax(0,1fr) 130px 48px;gap:12px;align-items:center;font-size:14px}
+.crit .tr{height:8px;border-radius:4px;background:var(--line2);overflow:hidden}
+.crit .tr i{display:block;height:100%;background:var(--blue2);width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.crit b{font-family:var(--display);font-weight:500;text-align:right;font-size:17px}
+.total{display:flex;justify-content:space-between;border-top:1px solid var(--line2);padding-top:10px;font-size:14px;color:var(--mute)}
+.total b{color:var(--green);font-family:var(--display);font-weight:500;font-size:18px}
+.inv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;align-items:center;width:100%;max-width:520px}
+.qr{width:168px;height:168px;padding:10px;background:#fff;border-radius:12px;display:grid;grid-template-columns:repeat(21,1fr)}
+.qr i{background:#05070c}
+.qr i.o{background:transparent}
+.code{font-family:var(--display);font-size:44px;letter-spacing:.1em;line-height:1}
+.inv small{color:var(--mute);font-size:13px;display:block}
+.invl{display:grid;gap:8px;margin-top:16px}
+.invl div{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:8px 12px;border-radius:9px;background:rgba(255,255,255,.03);opacity:0;transform:translateX(10px);transition:opacity .4s,transform .4s}
+.panel.on .invl div{opacity:1;transform:none}
+.invl em{font-style:normal;font-weight:600;font-size:12px}
+.st-ok{color:var(--green)}.st-wait{color:var(--amber)}.st-sent{color:var(--blue3)}
+.phone{width:250px;height:370px;border-radius:34px;border:1px solid var(--line2);background:#05070c;padding:16px 14px;box-shadow:0 0 0 6px #0e131d,0 30px 60px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:10px}
+.phone .ph-top{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
+.phone h5{margin:4px 0 0;font-family:var(--display);font-weight:500;font-size:20px}
+.phone .sub{font-size:11px;color:var(--mute)}
+.ps{display:grid;gap:4px}
+.ps .t{display:flex;justify-content:space-between;font-size:12px}
+.ps .t b{font-family:var(--display);font-weight:500;font-size:15px}
+.ps .tr{height:10px;border-radius:5px;background:var(--line2);position:relative}
+.ps .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--blue2);width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.ps .tr i::after{content:"";position:absolute;right:-7px;top:50%;width:16px;height:16px;border-radius:50%;background:#fff;transform:translateY(-50%);box-shadow:0 0 10px rgba(77,134,255,.8)}
+.saved{font-size:11px;color:var(--green);font-weight:600;margin-top:auto}
+.phone .btn{height:40px;font-size:15px;width:100%}
+.mini{width:100%;max-width:460px}
+
+/* Features */
+.feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.fc{background:var(--bg);padding:28px 24px;position:relative;transition:background .3s}
+.fc:hover{background:#0a0f1b}
+.fc::after{content:"";position:absolute;left:0;top:0;height:2px;width:0;background:var(--blue2);transition:width .4s}
+.fc:hover::after{width:100%}
+
+.fc h3{font-size:21px;margin:22px 0 8px;line-height:1.2}
+.fc p{color:var(--mute);font-size:14px}
+
+/* Use cases + orb */
+.uc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.orbcard{position:relative;border-radius:28px;background:#121212;border:1px solid #1e1e1e;aspect-ratio:1/1;max-width:540px;width:100%;margin:0 auto;overflow:hidden;touch-action:none;--u:1}
+.orbcard .sat,.orbcard .orb{position:absolute;left:0;top:0;border-radius:50%;will-change:transform}
+.sat{width:calc(88px*var(--u));height:calc(88px*var(--u));background:#262626;border:0;display:grid;place-items:center;font-family:var(--display);font-weight:500;font-size:calc(14px*var(--u));letter-spacing:.03em;color:#8a8a8a;transition:background .3s,color .3s,box-shadow .3s;padding:0}
+.sat:hover,.sat.on{background:#2e3a55;color:#fff;box-shadow:0 0 0 1px rgba(120,160,255,.6),0 0 24px rgba(47,107,255,.4)}
+.orb{width:calc(124px*var(--u));height:calc(124px*var(--u));background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),#3a6bff 0%,#6a5cff 38%,#a9c4ff 100%);box-shadow:0 0 60px rgba(76,110,255,.45);pointer-events:none;display:grid;place-items:center;font-family:var(--display);font-size:calc(28px*var(--u));color:#fff}
+.orbhint{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:12px;color:#6b6b6b;pointer-events:none}
+.ucd{display:grid;gap:10px}
+.ucitem{display:grid;grid-template-columns:30px minmax(0,1fr);gap:14px;text-align:left;background:none;border:1px solid transparent;border-radius:14px;padding:14px 16px;transition:background .3s,border-color .3s}
+.ucitem .xm{margin-top:3px}
+.ucitem h3{font-size:20px;color:#c3cad8;line-height:1.25;transition:color .3s}
+.ucitem p{color:var(--mute);font-size:14px;max-height:0;overflow:hidden;opacity:0;transition:max-height .4s,opacity .4s,margin .4s}
+.ucitem.on{background:rgba(47,107,255,.08);border-color:rgba(77,134,255,.35)}
+
+.ucitem.on h3{color:#fff}
+.ucitem.on p{max-height:120px;opacity:1;margin-top:6px}
+
+/* Live */
+.livewrap{display:flex;gap:20px;align-items:flex-start;justify-content:center}
+.dev{flex:none;opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s,box-shadow .9s,border-color .9s}
+.dev.in{opacity:1;transform:none}
+.dev.d1{width:min(620px,58%)}.dev.d2{width:min(380px,26%)}.dev.d3{width:min(200px,14%)}
+.pres{padding:16px;display:grid;gap:10px}
+.pres h4{margin:0;font-family:var(--display);font-weight:500;font-size:20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;line-height:1.2}
+.pres h4 .live{font-size:11px;padding:1px 8px}
+.pres .meta{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);gap:8px;flex-wrap:wrap}
+.prow{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);font-size:13px}
+.prow.top{background:rgba(47,107,255,.16)}
+.prow b{font-family:var(--display);font-weight:500}
+.prow .p{font-family:var(--display);color:var(--mute)}
+.prow .bar{grid-column:2/-1;height:4px;border-radius:2px;background:var(--line2);overflow:hidden}
+.prow .bar i{display:block;height:100%;background:var(--blue2)}
+.d2 .pres h4{font-size:16px}.d3 .pres{padding:10px;gap:7px}.d3 .pres h4{font-size:13px}.d3 .prow{font-size:11px;padding:6px 8px;gap:6px}.d3 .meta{font-size:9px}
+.lfeat{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:44px}
+.lfeat span{border:1px solid var(--line2);border-radius:10px;padding:8px 14px;font-size:14px;color:#c3cad8}
+.note{text-align:center;color:var(--mute);font-size:14px;margin-top:18px}
+
+/* Final CTA */
+.final{padding:120px 0;position:relative;overflow:hidden;text-align:center}
+.final::before{content:"";position:absolute;left:50%;top:50%;width:900px;height:500px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(47,107,255,.35),transparent);pointer-events:none}
+.final .box{position:relative;border-radius:28px;padding:72px 32px;max-width:960px;margin:0 auto}
+.final h2{font-size:clamp(38px,5vw,64px)}
+.final p{color:#b9c3d6;font-size:18px;max-width:600px;margin:20px auto 0}
+.final .cta{justify-content:center}
+footer{border-top:1px solid rgba(255,255,255,.06);padding:56px 0 36px;color:var(--mute);font-size:14px}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:32px}
+.fgrid h4{font-family:var(--display);font-weight:500;color:#fff;font-size:16px;letter-spacing:.04em;margin:0 0 12px}
+.fgrid a{display:block;padding:4px 0}
+.fgrid a:hover{color:#fff}
+.fgrid a.brand{display:flex;padding:0}
+.fbot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:44px;padding-top:24px;border-top:1px solid rgba(255,255,255,.06);font-size:13px;color:var(--dim)}
+
+/* Reveal */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
+.rv.in{opacity:1;transform:none}
+
+/* chooseX mark: replaces numbering */
+.xm{width:22px;height:22px;flex:none;position:relative;display:inline-block;border:1px solid rgba(77,134,255,.45);border-radius:6px;transition:transform .6s cubic-bezier(.2,.8,.2,1),background .3s,border-color .3s}
+.xm::before,.xm::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:2px;border-radius:1px;background:var(--blue2);transform:translate(-50%,-50%) rotate(45deg);transition:background .3s}
+.xm::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.wcard:hover .xm,.fc:hover .xm,.ucitem.on .xm,.qs a:hover .xm{transform:rotate(90deg);background:var(--blue);border-color:var(--blue)}
+.wcard:hover .xm::before,.wcard:hover .xm::after,.fc:hover .xm::before,.fc:hover .xm::after,.ucitem.on .xm::before,.ucitem.on .xm::after,.qs a:hover .xm::before,.qs a:hover .xm::after{background:#fff}
+.qs .xm{width:18px;height:18px;border-radius:5px}.qs .xm::before,.qs .xm::after{width:9px}
+.seq{display:flex;gap:4px;margin-bottom:12px}
+.seq i{width:18px;height:4px;border-radius:2px;background:var(--line2);transition:background .3s}
+.seq i.on{background:var(--dim)}
+.step[aria-selected=true] .seq i.on{background:var(--blue2)}
+
+/* Opener */
+.opener{position:relative;height:300vh;background:#000;margin-top:-68px}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.pin::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 55%,rgba(30,60,180,.32),transparent 70%);pointer-events:none}
+.beam{position:absolute;left:-10%;right:-10%;top:58%;height:2px;background:linear-gradient(90deg,transparent,rgba(143,180,255,.0) 10%,#cfe0ff 48%,rgba(77,134,255,.6) 60%,transparent 90%);filter:blur(.5px);box-shadow:0 0 30px 6px rgba(47,107,255,.45);opacity:.85;animation:beam 7s ease-in-out infinite}
+.beam.b2{top:61%;height:1px;opacity:.35;animation-duration:11s;animation-direction:reverse}
+@keyframes beam{0%,100%{transform:translateX(-18%) scaleX(.8)}50%{transform:translateX(18%) scaleX(1.1)}}
+.horizon{position:absolute;left:0;right:0;top:58%;bottom:0;background:linear-gradient(180deg,rgba(47,107,255,.16),transparent 60%);pointer-events:none}
+.wordmark{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-family:var(--display);font-weight:500;font-size:clamp(110px,22vw,340px);line-height:.8;letter-spacing:-.01em;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(143,180,255,.42);pointer-events:none;user-select:none}
+.wordmark span{-webkit-text-stroke:0;color:rgba(47,107,255,.3)}
+.wm-in{display:inline-block;filter:blur(14px);opacity:0;transform:translateY(20px);animation:wmIn 1.4s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes wmIn{to{filter:blur(0);opacity:1;transform:none}}
+.prompt{position:absolute;left:50%;top:50%;width:min(560px,88vw);transform:translate(-50%,-50%);z-index:3}
+.pcard{border-radius:22px;padding:22px 24px 16px;background:linear-gradient(180deg,rgba(40,52,90,.55),rgba(14,20,40,.75));border:1px solid rgba(140,175,255,.55);box-shadow:0 0 0 1px rgba(77,134,255,.25),0 0 40px rgba(47,107,255,.55),0 0 120px rgba(47,107,255,.3),inset 0 1px 0 rgba(255,255,255,.15);backdrop-filter:blur(16px)}
+.pcard .ptxt{font-size:clamp(19px,2.2vw,24px);line-height:1.4;color:#e6edff;min-height:68px}
+.pcard .prow2{display:flex;align-items:center;gap:10px;margin-top:18px;color:#7f93c2;font-size:13px}
+.pcard .model{font-family:var(--display);font-weight:500;letter-spacing:.04em;font-size:14px;color:#a9bbe6}
+.pcard .send{margin-left:auto;width:34px;height:34px;border-radius:10px;background:var(--blue);position:relative;box-shadow:0 0 18px rgba(47,107,255,.7)}
+.pcard .send::before{content:"";position:absolute;left:50%;top:56%;width:10px;height:10px;border-left:2px solid #fff;border-top:2px solid #fff;transform:translate(-50%,-50%) rotate(45deg)}
+.shim{margin-top:14px;padding-left:4px;font-size:15px;font-weight:500;background:linear-gradient(90deg,#5d6f99 0%,#5d6f99 40%,#e2ebff 50%,#5d6f99 60%,#5d6f99 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 2.2s linear infinite;opacity:0;transition:opacity .5s}
+.shim.on{opacity:1}
+@keyframes shim{from{background-position:100% 0}to{background-position:-150% 0}}
+.tiles{position:absolute;inset:0;z-index:2;pointer-events:none}
+.etile{position:absolute;left:50%;top:50%;width:132px;height:64px;margin:-32px 0 0 -66px;border-radius:14px;background:rgba(12,18,34,.85);border:1px solid rgba(77,134,255,.3);display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center;padding:0 10px;opacity:0;will-change:transform,opacity;transition:border-color .5s,box-shadow .5s}
+.etile.hit{border-color:rgba(160,190,255,.9);box-shadow:0 0 22px rgba(47,107,255,.55)}
+.etile .av{width:30px;height:30px;font-size:11px}
+.etile small{display:block;font-size:10px;color:#6f80a8;line-height:1.2;margin-bottom:3px}
+.etile .reel{font-family:var(--display);font-size:22px;line-height:1;height:22px;overflow:hidden;display:flex;color:#fff}
+.reel span{display:block;height:22px;overflow:hidden}
+.reel span b{display:block;font-weight:500;transition:transform 1.1s cubic-bezier(.2,.9,.25,1)}
+.reel span b i{display:block;font-style:normal;height:22px}
+.wires{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.wires path{fill:none;stroke:rgba(77,134,255,.55);stroke-width:1.2;stroke-dasharray:10 14;animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+.board{position:absolute;left:50%;top:46%;width:min(460px,86vw);transform:translate(-50%,-50%);z-index:4;opacity:0;border-radius:18px;background:linear-gradient(180deg,rgba(16,24,46,.96),rgba(8,12,24,.96));border:1px solid rgba(140,175,255,.7);box-shadow:var(--glow)}
+.board .bh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(77,134,255,.25)}
+.board .bh b{font-family:var(--display);font-weight:500;font-size:19px}
+.board .bh .live{margin-left:auto}
+.board .rows{padding:10px 12px 14px;display:grid;gap:6px}
+.brow{display:grid;grid-template-columns:22px 30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s}
+.brow.in{opacity:1;transform:none}
+.brow.top{background:rgba(47,107,255,.18);box-shadow:inset 0 0 0 1px rgba(77,134,255,.45)}
+.brow .p{font-family:var(--display);color:var(--mute);font-size:16px}
+.brow.top .p{color:var(--blue3)}
+.brow .nm{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden}
+.brow b{font-family:var(--display);font-weight:500;font-size:19px}
+.board .bf{display:flex;justify-content:space-between;gap:10px;padding:0 16px 14px;font-size:11px;color:var(--dim)}
+.caption{position:absolute;left:0;right:0;bottom:4.5vh;text-align:center;z-index:5;opacity:0;padding:0 20px}
+.caption h2{font-size:clamp(24px,2.8vw,38px)}
+.caption h2 em{font-style:normal;color:var(--blue3)}
+.hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:5;color:#6f80a8;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:10px}
+.hint i{width:1px;height:38px;background:linear-gradient(180deg,var(--blue2),transparent);animation:hint 1.8s ease-in-out infinite;transform-origin:top}
+@keyframes hint{0%{transform:scaleY(0)}60%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.skip{position:absolute;right:24px;bottom:24px;z-index:6;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:7px 12px;font-size:12px;font-weight:600;color:#a9b4cc}
+.skip:hover{color:#fff;border-color:rgba(255,255,255,.35)}
+.nav.over{background:rgba(0,0,0,.35);border-bottom-color:transparent}
+@media (max-width:760px){.etile{width:104px;height:52px;margin:-26px 0 0 -52px;grid-template-columns:24px minmax(0,1fr);gap:6px;padding:0 8px}.etile .av{width:24px;height:24px;font-size:10px}.etile small{font-size:9px}.skip{display:none}.caption{bottom:12vh}}
+@media (prefers-reduced-motion:reduce){.opener{height:100vh}.wm-in{filter:none;opacity:1;transform:none}}
+
+@media (max-width:1020px){
+  .hero .wrap,.how,.uc{grid-template-columns:minmax(0,1fr)}
+  .hero-vis .frame{transform:none}
+  .why{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .feat{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .float{left:12px}
+}
+@media (max-width:760px){
+  .links,.nav-r .btn.ghost{display:none}
+  .menu{display:inline-block}
+  .links.open{display:flex;flex-direction:column;position:absolute;top:68px;left:0;right:0;background:#05070c;border-bottom:1px solid var(--line);padding:10px 16px}
+  .hero{padding:44px 0 70px}
+  .pv{grid-template-columns:minmax(0,1fr);padding:14px}
+  .float{display:none}
+  .why,.feat{grid-template-columns:minmax(0,1fr)}
+  .sec{padding:80px 0}
+  .inv{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+  .stage .body{height:470px}
+  .livewrap{flex-wrap:wrap}
+  .dev.d1{width:100%}.dev.d2{width:62%}.dev.d3{width:32%}
+  .crit{grid-template-columns:minmax(0,1fr) 80px 44px}
+}
+@media (max-width:420px){.nav .wrap{gap:12px}.btn.sm{padding:0 12px}.fgrid{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv,.dev{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header class="nav over" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="chooseX"><img src="assets/logo-icon.png" alt=""><b>choose<span>X</span></b></a>
+    <nav class="links" id="links" aria-label="Utama">
+      <a href="#fitur" data-i="nFeat">Fitur</a>
+      <a href="#cara-kerja" data-i="nHow">Cara Kerja</a>
+      <a href="#penggunaan" data-i="nUse">Penggunaan</a>
+      <a href="#live">chooseX Live</a>
+    </nav>
+    <div class="nav-r">
+      <div class="seg" role="group" aria-label="Bahasa / Language"><button type="button" data-l="id" aria-pressed="true">ID</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
+      <a class="btn sm ghost" href="admin-dashboard/index.html" data-i="login">Masuk</a>
+      <a class="btn sm" href="#daftar" data-i="signup">Daftar</a>
+      <button class="menu" type="button" id="menuBtn" aria-expanded="false" aria-controls="links" data-i="menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<!-- OPENER -->
+<section class="opener" id="opener" aria-label="Pembuka chooseX" data-ia="opLabel">
+  <div class="pin" id="pin">
+    <div class="horizon"></div>
+    <div class="beam"></div><div class="beam b2"></div>
+    <div class="wordmark" id="wordmark" aria-hidden="true"><span class="wm-in">choose</span><span class="wm-in" style="animation-delay:.25s">X</span></div>
+    <svg class="wires" id="wires" aria-hidden="true"></svg>
+    <div class="tiles" id="tiles" aria-hidden="true"></div>
+    <div class="prompt" id="prompt">
+      <div class="pcard">
+        <div class="ptxt"><span id="ptyped"></span><span class="caret"></span></div>
+        <div class="prow2"><span class="model">chooseX Live</span><span data-i="pSess">Sesi baru</span><span class="send" aria-hidden="true"></span></div>
+      </div>
+      <div class="shim" id="shim" data-i="shim">Menghimpun skor dari 12 perangkat</div>
+    </div>
+    <div class="board" id="board" aria-hidden="true">
+      <div class="bh"><b data-i="bTitle">Grand Final Inovasi Kampus</b><span class="prov" data-i="prov">Sementara</span><span class="live">LIVE</span></div>
+      <div class="rows" id="brows"></div>
+      <div class="bf"><span id="bfa"></span><span data-i="srvShort">Dihitung di server</span></div>
+    </div>
+    <div class="caption" id="caption"><h2><span data-i="capA">Dua belas sudut pandang.</span> <em data-i="capB">Satu ranking yang bisa dipertanggungjawabkan.</em></h2></div>
+    <div class="hint" id="hint"><span data-i="hint">Gulir</span><i></i></div>
+    <a class="skip" href="#hero" data-i="skip">Lewati pembuka</a>
+  </div>
+</section>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="wrap">
+    <div class="rv">
+      <div class="tagline"><b>chooseX</b><span>Score Together. Decide with Confidence.</span></div>
+      <h1><span data-i="h1a">Setiap Penilaian.</span><span class="l2" data-i="h1b">Keputusan yang Lebih Baik.</span></h1>
+      <p class="lead" data-i="lead1"></p>
+      <p class="lead" data-i="lead2"></p>
+      <div class="cta"><a class="btn" href="admin-dashboard/index.html" data-i="start">Mulai Sekarang</a><a class="btn ghost" href="#mengapa" data-i="explore">Jelajahi chooseX</a></div>
+      <div class="trust">
+        <div><b>100%</b><span data-i="tr1"></span></div>
+        <div><b data-i="tr2b"></b><span data-i="tr2"></span></div>
+        <div><b data-i="tr3b"></b><span data-i="tr3"></span></div>
+      </div>
+    </div>
+
+    <div class="hero-vis rv" aria-label="Pratinjau dasbor chooseX" data-ia="pvLabel">
+      <div class="frame" id="heroFrame">
+        <div class="fbar"><span class="grip"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b data-i="fDash">Dasbor Hasil</b><span class="sz">1200</span><span class="plus"></span></div>
+        <div class="pv">
+          <div class="pv-head">
+            <div><h3 data-i="pvTitle"></h3><small data-i="pvSub"></small></div>
+            <span class="prov" data-i="prov">Sementara</span>
+            <span class="live">LIVE</span>
+          </div>
+          <div class="tile">
+            <h4><span style="color:#c3cad8" data-i="rankT"></span><span data-i="score"></span></h4>
+            <div class="rank" id="rank" style="--n:5"></div>
+          </div>
+          <div class="pv-side">
+            <div class="tile">
+              <h4><span style="color:#c3cad8" data-i="chartT"></span><span data-i="of100"></span></h4>
+              <div class="bars" id="bars"></div>
+            </div>
+            <div class="tile">
+              <h4><span style="color:#c3cad8" data-i="progT"></span></h4>
+              <div class="big" id="evDone">9<small>/12</small></div>
+              <div class="ticks" id="ticks"></div>
+              <p id="asgDone"></p>
+            </div>
+          </div>
+          <div class="pv-foot"><span id="upd"></span><span data-i="srvCalc"></span></div>
+        </div>
+      </div>
+      <div class="float" aria-hidden="true">
+        <b data-i="flT"></b>
+        <small data-i="flS"></small>
+        <span class="ok" data-i="flOk"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section class="sec line-top" id="mengapa">
+  <div class="wrap">
+    <div class="sec-h rv">
+      <div class="kicker" data-i="kWhy"></div>
+      <h2 data-i="hWhy"></h2>
+      <p data-i="pWhy"></p>
+    </div>
+    <div class="why" id="why"></div>
+    <div class="qs rv" id="qs"></div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="sec line-top" id="cara-kerja">
+  <div class="wrap">
+    <div class="sec-h rv">
+      <div class="kicker" data-i="kHow"></div>
+      <h2 data-i="hHow"></h2>
+      <p data-i="pHow"></p>
+    </div>
+    <div class="how">
+      <div class="steps rv" id="steps" role="tablist" aria-label="Langkah"></div>
+      <div class="frame stage rv" id="stage">
+        <div class="fbar"><span class="grip"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b id="stageName"></b><span class="sz" id="stageSz"></span><span class="plus"></span></div>
+        <div class="body">
+          <div class="panel" data-p="0">
+            <div class="form">
+              <div class="fld"><label data-i="sName"></label><div class="v"><span id="typed"></span><span class="caret"></span></div></div>
+              <div class="crit"><span data-i="c1"></span><span class="tr"><i data-w="40"></i></span><b>40%</b></div>
+              <div class="crit"><span data-i="c2"></span><span class="tr"><i data-w="35"></i></span><b>35%</b></div>
+              <div class="crit"><span data-i="c3"></span><span class="tr"><i data-w="25"></i></span><b>25%</b></div>
+              <div class="total"><span data-i="totW"></span><b>100%</b></div>
+            </div>
+          </div>
+          <div class="panel" data-p="1">
+            <div class="inv">
+              <div class="qr" id="qr" role="img" aria-label="QR Code" data-ia="qrLabel"></div>
+              <div>
+                <small data-i="codeL"></small>
+                <div class="code">CX7K4Q</div>
+                <small data-i="codeExp"></small>
+                <div class="invl" id="invl"></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel" data-p="2">
+            <div class="phone">
+              <div class="ph-top"><span>09.41</span><span data-i="ph3"></span></div>
+              <div><h5>Nadia Putri</h5><div class="sub" data-i="phSub"></div></div>
+              <div class="ps"><div class="t"><span data-i="c1"></span><b>88</b></div><div class="tr"><i data-w="88"></i></div></div>
+              <div class="ps"><div class="t"><span data-i="c2"></span><b>92</b></div><div class="tr"><i data-w="92"></i></div></div>
+              <div class="ps"><div class="t"><span data-i="c3"></span><b>79</b></div><div class="tr"><i data-w="79"></i></div></div>
+              <div class="saved" data-i="autosave"></div>
+              <span class="btn" data-i="submit"></span>
+            </div>
+          </div>
+          <div class="panel" data-p="3">
+            <div class="mini tile">
+              <h4><span style="color:#c3cad8" data-i="rankT"></span><span class="prov" data-i="prov"></span></h4>
+              <div class="rank" id="rank2" style="--n:5"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="sec line-top" id="fitur">
+  <div class="wrap">
+    <div class="sec-h rv">
+      <div class="kicker" data-i="kFeat"></div>
+      <h2 data-i="hFeat"></h2>
+      <p data-i="pFeat"></p>
+    </div>
+    <div class="feat rv" id="feat"></div>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section class="sec line-top" id="penggunaan">
+  <div class="wrap">
+    <div class="sec-h rv">
+      <div class="kicker" data-i="kUse"></div>
+      <h2 data-i="hUse"></h2>
+      <p data-i="pUse"></p>
+    </div>
+    <div class="uc">
+      <div class="orbcard rv" id="orbcard">
+        <div class="orb" id="orb">X</div>
+        <span class="orbhint" data-i="orbHint"></span>
+      </div>
+      <div class="ucd rv" id="ucd"></div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE -->
+<section class="sec line-top" id="live">
+  <div class="wrap">
+    <div class="sec-h center rv" style="text-align:center">
+      <div class="kicker">chooseX Live</div>
+      <h2 data-i="hLive"></h2>
+      <p data-i="pLive"></p>
+    </div>
+    <div class="livewrap" id="livewrap"></div>
+    <div class="lfeat rv" id="lfeat"></div>
+    <p class="note" data-i="lNote"></p>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final" id="daftar">
+  <div class="wrap">
+    <div class="box frame rv" id="ctaBox">
+      <h2 data-i="hCta"></h2>
+      <p data-i="pCta"></p>
+      <div class="cta"><a class="btn white" href="admin-dashboard/index.html" data-i="start"></a><a class="btn ghost" href="#cara-kerja" data-i="seeHow"></a></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <a class="brand" href="#top"><img src="assets/logo-icon.png" alt=""><b>choose<span>X</span></b></a>
+        <p style="margin-top:14px;max-width:320px">Score Together. Decide with Confidence.</p>
+        <p style="margin-top:8px;max-width:320px" data-i="fDesc"></p>
+      </div>
+      <div><h4 data-i="fProd"></h4><a href="#fitur" data-i="nFeat"></a><a href="#cara-kerja" data-i="nHow"></a><a href="#live">chooseX Live</a></div>
+      <div><h4 data-i="fUse"></h4><a href="#penggunaan" data-i="u1s"></a><a href="#penggunaan" data-i="u4s"></a><a href="#penggunaan" data-i="u5s"></a></div>
+      <div><h4 data-i="fAcc"></h4><a href="admin-dashboard/index.html" data-i="login"></a><a href="admin-dashboard/index.html" data-i="toDash"></a></div>
+    </div>
+    <div class="fbot"><span>© 2026 chooseX</span><span data-i="fBy">Developed by Aditya Subarna</span><span data-i="fRights"></span></div>
+  </div>
+</footer>
+
+<script>
+const T={
+id:{nFeat:'Fitur',nHow:'Cara Kerja',nUse:'Penggunaan',login:'Masuk',signup:'Daftar',menu:'Menu',toDash:'Buka dasbor',
+opLabel:'Pembuka chooseX',pSess:'Sesi baru',shim:'Menghimpun skor dari 12 perangkat',bTitle:'Grand Final Inovasi Kampus',srvShort:'Dihitung di server',
+prompt:'Lima finalis. Dua belas penilai. Satu keputusan yang harus diumumkan malam ini.',
+capA:'Dua belas sudut pandang.',capB:'Satu ranking yang bisa dipertanggungjawabkan.',hint:'Gulir',skip:'Lewati pembuka',bfa:(a,b)=>`${a} dari ${b} penilai sudah mengirim`,
+h1a:'Setiap Penilaian.',h1b:'Keputusan yang Lebih Baik.',
+lead1:'chooseX adalah platform penilaian kolaboratif yang memungkinkan banyak penilai memberikan skor secara bersamaan melalui perangkat masing-masing.',
+lead2:'Kelola berbagai objek penilaian, pantau hasil secara real-time, dan buat keputusan bersama dengan lebih terstruktur, transparan, dan percaya diri.',
+start:'Mulai Sekarang',explore:'Jelajahi chooseX',
+tr1:'bobot kriteria harus genap, tidak kurang dan tidak lebih',tr2b:'Nol rekap',tr2:'tak ada lagi menyalin skor ke spreadsheet',tr3b:'Satu angka',tr3:'sama persis di ponsel, dasbor, dan proyektor',
+pvLabel:'Pratinjau dasbor chooseX',fDash:'Dasbor Hasil',pvTitle:'Seleksi Beasiswa Prestasi 2027',pvSub:'12 penilai, 5 kandidat, 3 kriteria',prov:'Sementara',rankT:'Ranking kandidat',score:'Skor',chartT:'Grafik skor',of100:'skala 100',progT:'Progres penilai',
+asg:(a,b)=>`${a} dari ${b} lembar nilai rampung`,upd:s=>s<2?'Diperbarui barusan':`Diperbarui ${s} detik lalu`,srvCalc:'Dihitung di server, dibulatkan 2 desimal',
+flT:'Raka Pratama baru saja mengirim',flS:'Nadia Putri, tiga kriteria terisi',flOk:'Masuk ke server, ranking ikut bergeser',
+kWhy:'Mengapa chooseX',hWhy:'Rekap manual adalah tempat keputusan baik tergelincir',pWhy:'Kertas skor yang tercecer, rumus spreadsheet yang tak sengaja tertimpa, penilai yang terlewat satu kandidat. Kekeliruan sekecil itu cukup untuk membalik ranking. chooseX menutup celahnya satu per satu.',
+why:[['Ranking yang bergerak bersama ruangan','Begitu penilai menekan kirim, angka di dasbor ikut berubah. Rapat tak perlu jeda menunggu seseorang selesai menjumlah.'],['Satu timbangan untuk semua','Rubrik, skala, dan bobot berlaku sama bagi setiap penilai. Perhitungan berbobot terjadi di server, di luar jangkauan perangkat siapa pun.'],['Setiap angka punya riwayat','Siapa mengubah apa, kapan, dan atas izin siapa. Finalisasi dan pembukaan ulang meninggalkan jejak yang tak bisa dihapus.'],['Ponsel penilai sudah cukup','Undangan, kode sesi, atau QR Code mengantar penilai langsung ke lembar nilainya. Tak ada aplikasi yang perlu dipasang.'],['Sinyal hilang, skor tetap utuh','Draf tersimpan setiap kali jari berhenti mengetik. Saat koneksi kembali, perubahan terkirim sekali, tidak berlipat.'],['Kerahasiaan yang bisa diatur','Tentukan siapa melihat apa: hanya admin, hasil sementara untuk penonton, atau baru dibuka setelah final.']],
+qs:[['Apa itu chooseX?','#hero'],['Apa manfaatnya?','#mengapa'],['Bagaimana cara kerjanya?','#cara-kerja'],['Siapa yang bisa menggunakannya?','#penggunaan'],['Mengapa perlu chooseX?','#fitur']],
+kHow:'Cara Kerja',hHow:'Dari rubrik ke ranking dalam empat gerakan',pHow:'Admin menata panggungnya sekali. Selebihnya, penilai cukup memegang ponsel, dan hasilnya menyusun dirinya sendiri.',
+steps:[['Buat Sesi','Tentukan objek, kriteria, bobot, dan aturan penilaian.','Sesi Baru'],['Undang Tim Penilai','Bagikan undangan, kode sesi, atau QR Code.','Undangan'],['Berikan Penilaian','Evaluator memberikan skor melalui smartphone.','Ponsel Penilai'],['Pantau Hasilnya','Lihat progres, hasil sementara, dan ranking melalui dashboard.','Dasbor Hasil']],
+sName:'Nama sesi',c1:'Prestasi akademik',c2:'Wawancara',c3:'Esai motivasi',totW:'Total bobot',codeL:'Kode sesi',codeExp:'Berlaku 48 jam, tetap wajib masuk akun',qrLabel:'QR Code sesi',
+inv:[['Dewi Lestari','Bergabung','ok'],['Bima Saputra','Bergabung','ok'],['Sinta Maharani','Terkirim','sent'],['Yoga Pranata','Menunggu','wait']],
+ph3:'Kandidat 3 dari 5',phSub:'Kandidat beasiswa',autosave:'Draf tersimpan otomatis',submit:'Kirim penilaian',
+kFeat:'Fitur',hFeat:'Dibangun untuk penilaian yang tak boleh keliru',pFeat:'Setiap fitur menjawab satu pertanyaan yang biasanya muncul setelah pengumuman: benarkah angkanya?',
+feat:[['Siklus sesi utuh','Draf, aktif, jeda, tutup, final. Setiap fase punya aturan mainnya sendiri.'],['Bobot yang wajib genap','Konfigurasi kriteria yang totalnya bukan tepat 100% ditolak sejak awal.'],['Agregasi yang jujur','Skor tiap penilai dihitung terpisah, lalu digabung dengan bobot setara.'],['Simpan tanpa diminta','Status simpan selalu jujur: menyimpan, tersimpan, atau menunggu sinyal.'],['Terkunci setelah final','Membuka ulang butuh izin dan meninggalkan catatan audit.'],['Jejak audit','Riwayat skor, izin, dan perubahan sesi yang bisa ditelusuri mundur.'],['Aturan saat seri','Peringkat bersama, pemecah seri per kriteria, atau putusan admin.'],['Laporan siap arsip','PDF dan Excel berisi skor, ranking, kriteria, dan progres.']],
+kUse:'Penggunaan',hUse:'Satu mesin penilaian, banyak panggung',pUse:'Di mana pun ada beberapa penilai, beberapa pilihan, dan rubrik yang jelas, chooseX menemukan tempatnya.',orbHint:'Gerakkan kursor di sekitar lingkaran',
+uc:[['Seleksi','Seleksi kandidat','Rekrutmen, beasiswa, atau penerimaan anggota. Setiap pewawancara menilai sendiri, tanpa terpengaruh suara paling keras di ruangan.'],['Proposal','Penilaian proposal','Hibah, dana riset, atau rencana bisnis ditimbang reviewer dengan rubrik yang sama, bukan dengan selera masing-masing.'],['Proyek','Evaluasi proyek','Demo day, tugas akhir, atau tinjauan kuartalan. Hasil kerja diukur dengan kriteria yang bisa diperlihatkan.'],['Lomba','Kompetisi dan perlombaan','Juri menilai dari kursinya, papan peringkat naik ke layar panggung saat itu juga.'],['Kinerja','Penilaian kinerja','Atasan dan rekan sejawat memberi nilai dengan bobot yang disepakati sejak awal, bukan dirundingkan belakangan.'],['Putusan','Pengambilan keputusan bersama','Memilih vendor, produk, atau lokasi bersama tim, dengan angka yang bisa dibela di depan siapa saja.']],
+u1s:'Seleksi kandidat',u4s:'Kompetisi',u5s:'Penilaian kinerja',
+hLive:'Biarkan layar besar yang mengumumkan',pLive:'Mode presentasi menampilkan ranking dan progres di proyektor ruang rapat, diperbarui tanpa ada yang menyentuh laptop. Tampilannya menyesuaikan diri di layar mana pun.',
+devs:['Proyektor','Laptop','Ponsel'],lfeat:['Judul sesi','Status penilaian live','Tabel ranking','Skor kandidat','Progres pengiriman','Waktu pembaruan terakhir','Penanda sementara atau final'],
+lNote:'Nama penilai dan nilai per penilai tidak pernah naik ke layar presentasi.',presMeta:(a,b)=>`${a} dari ${b} lembar nilai`,presUpd:'Diperbarui 3 detik lalu',
+hCta:'Sesi pertama Anda tinggal beberapa menit lagi',pCta:'Susun rubrik, undang penilai, lalu saksikan ranking menyusun dirinya sendiri.',seeHow:'Lihat cara kerja',
+fDesc:'Platform penilaian kolaboratif real-time untuk seleksi, kompetisi, dan keputusan tim.',fProd:'Produk',fUse:'Penggunaan',fAcc:'Akun',fRights:'Seluruh hak dilindungi',fBy:'Developed by Aditya Subarna',typed:'Seleksi Beasiswa Prestasi 2027',title:'chooseX - Score Together. Decide with Confidence.'},
+en:{nFeat:'Features',nHow:'How It Works',nUse:'Use Cases',login:'Sign in',signup:'Sign up',menu:'Menu',toDash:'Open dashboard',
+opLabel:'chooseX opening',pSess:'New session',shim:'Gathering scores from 12 devices',bTitle:'Campus Innovation Grand Final',srvShort:'Calculated on the server',
+prompt:'Five finalists. Twelve evaluators. One decision to announce tonight.',
+capA:'Twelve points of view.',capB:'One ranking you can stand behind.',hint:'Scroll',skip:'Skip intro',bfa:(a,b)=>`${a} of ${b} evaluators have submitted`,
+h1a:'Every Evaluation.',h1b:'A Better Decision.',
+lead1:'chooseX is a collaborative evaluation platform that lets many evaluators score at the same time from their own devices.',
+lead2:'Manage any kind of evaluation object, follow results in real time, and make shared decisions in a more structured, transparent and confident way.',
+start:'Get Started',explore:'Explore chooseX',
+tr1:'criteria weights must add up exactly, no more and no less',tr2b:'Zero tallying',tr2:'no more copying scores into spreadsheets',tr3b:'One number',tr3:'identical on phones, dashboard and projector',
+pvLabel:'chooseX dashboard preview',fDash:'Results Dashboard',pvTitle:'Merit Scholarship Selection 2027',pvSub:'12 evaluators, 5 candidates, 3 criteria',prov:'Provisional',rankT:'Candidate ranking',score:'Score',chartT:'Score chart',of100:'100-point scale',progT:'Evaluator progress',
+asg:(a,b)=>`${a} of ${b} score sheets complete`,upd:s=>s<2?'Updated just now':`Updated ${s} seconds ago`,srvCalc:'Calculated on the server, rounded to 2 decimals',
+flT:'Raka Pratama just submitted',flS:'Nadia Putri, all three criteria filled',flOk:'Reached the server, the ranking moved',
+kWhy:'Why chooseX',hWhy:'Manual tallying is where good decisions slip',pWhy:'Scattered score sheets, a spreadsheet formula overwritten by accident, an evaluator who skipped one candidate. Mistakes that small are enough to flip a ranking. chooseX closes those gaps one by one.',
+why:[['A ranking that moves with the room','The moment an evaluator hits submit, the dashboard changes. No pause while someone finishes adding up.'],['One scale for everyone','Rubric, scale and weights are the same for every evaluator. Weighted maths runs on the server, out of reach of any device.'],['Every number has a history','Who changed what, when, and with whose permission. Finalizing and reopening leave a trail that cannot be erased.'],['A phone is all it takes','An invitation, session code or QR Code takes evaluators straight to their score sheet. Nothing to install.'],['Signal drops, scores survive','Drafts save whenever a finger stops typing. When the connection returns, changes go through once, never twice.'],['Confidentiality on your terms','Decide who sees what: admins only, provisional results for the audience, or nothing until final.']],
+qs:[['What is chooseX?','#hero'],['What are the benefits?','#mengapa'],['How does it work?','#cara-kerja'],['Who can use it?','#penggunaan'],['Why choose chooseX?','#fitur']],
+kHow:'How It Works',hHow:'From rubric to ranking in four moves',pHow:'The admin sets the stage once. After that, evaluators only need their phones, and the result assembles itself.',
+steps:[['Create a Session','Define objects, criteria, weights and evaluation rules.','New Session'],['Invite Your Evaluators','Share an invitation, session code or QR Code.','Invitations'],['Submit Scores','Evaluators score from their smartphones.','Evaluator Phone'],['Follow the Results','See progress, provisional results and rankings on the dashboard.','Results Dashboard']],
+sName:'Session name',c1:'Academic achievement',c2:'Interview',c3:'Motivation essay',totW:'Total weight',codeL:'Session code',codeExp:'Valid for 48 hours, sign-in still required',qrLabel:'Session QR Code',
+inv:[['Dewi Lestari','Joined','ok'],['Bima Saputra','Joined','ok'],['Sinta Maharani','Sent','sent'],['Yoga Pranata','Pending','wait']],
+ph3:'Candidate 3 of 5',phSub:'Scholarship candidate',autosave:'Draft saved automatically',submit:'Submit evaluation',
+kFeat:'Features',hFeat:'Built for evaluations that cannot be wrong',pFeat:'Every feature answers the question that usually comes after the announcement: are the numbers right?',
+feat:[['Full session lifecycle','Draft, active, paused, closed, final. Each phase has its own rules.'],['Weights that must add up','Criteria that do not total exactly 100% are rejected from the start.'],['Honest aggregation','Each evaluator is scored separately, then combined with equal weight.'],['Saves without asking','The save status never lies: saving, saved, or waiting for signal.'],['Locked once final','Reopening needs permission and leaves an audit record.'],['Audit trail','A traceable history of scores, permissions and session changes.'],['Tie rules','Shared ranks, criterion tie breakers, or an admin ruling.'],['Archive-ready reports','PDF and Excel with scores, rankings, criteria and progress.']],
+kUse:'Use Cases',hUse:'One scoring engine, many stages',pUse:'Wherever there are several evaluators, several options and a clear rubric, chooseX finds its place.',orbHint:'Move your cursor around the circles',
+uc:[['Hiring','Candidate selection','Recruitment, scholarships or membership intake. Each interviewer scores alone, unswayed by the loudest voice in the room.'],['Proposals','Proposal review','Grants, research funding or business plans weighed against one rubric, not personal taste.'],['Projects','Project evaluation','Demo days, final projects or quarterly reviews, measured against criteria you can show.'],['Contests','Competitions and contests','Judges score from their seats and the leaderboard goes up on the stage screen instantly.'],['Reviews','Performance reviews','Managers and peers score with weights agreed up front, not negotiated afterwards.'],['Decisions','Group decision making','Choose a vendor, product or location as a team, with numbers you can defend to anyone.']],
+u1s:'Candidate selection',u4s:'Competitions',u5s:'Performance reviews',
+hLive:'Let the big screen make the announcement',pLive:'Presentation mode puts rankings and progress on the meeting-room projector, updating without anyone touching a laptop. It adapts to any screen.',
+devs:['Projector','Laptop','Phone'],lfeat:['Session title','Live evaluation status','Ranking table','Candidate scores','Submission progress','Last updated time','Provisional or final marker'],
+lNote:'Evaluator names and per-evaluator scores never reach the presentation screen.',presMeta:(a,b)=>`${a} of ${b} score sheets`,presUpd:'Updated 3 seconds ago',
+hCta:'Your first session is minutes away',pCta:'Build the rubric, invite your evaluators, then watch the ranking assemble itself.',seeHow:'See how it works',
+fDesc:'A real-time collaborative evaluation platform for selection, competitions and team decisions.',fProd:'Product',fUse:'Use Cases',fAcc:'Account',fRights:'All rights reserved',fBy:'Developed by Aditya Subarna',typed:'Merit Scholarship Selection 2027',title:'chooseX - Score Together. Decide with Confidence.'}
+};
+let lang='id';try{lang=localStorage.getItem('choosex-lang')==='en'?'en':'id'}catch(e){}
+const L=k=>T[lang][k];
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=n=>n.toFixed(2).replace('.',lang==='en'?'.':',');
+const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2);
+const XM='<span class="xm" aria-hidden="true"></span>';
+
+/* ---------- Data ---------- */
+const C=[{n:'Nadia Putri',s:87.42},{n:'Arif Hidayat',s:85.10},{n:'Larasati Wibowo',s:83.75},{n:'Fajar Nugroho',s:80.36},{n:'Citra Anggraini',s:78.90}];
+let evDone=9,asgDone=41,lastUpd=Date.now();
+
+function rankHTML(list,el){
+  const sorted=[...list].sort((a,b)=>b.s-a.s);
+  if(!el.children.length){el.innerHTML=list.map((c,i)=>`<div class="row" data-k="${i}"><span class="pos"></span><span class="av">${ini(c.n)}</span><span class="nm">${c.n}</span><span class="sc"></span></div>`).join('')}
+  sorted.forEach((c,pos)=>{const r=el.querySelector(`[data-k="${list.indexOf(c)}"]`);r.style.transform=`translateY(${pos*46}px)`;r.classList.toggle('top',pos===0);r.querySelector('.pos').textContent=pos+1;const sc=r.querySelector('.sc');const v=fmt(c.s);if(sc.textContent&&sc.textContent!==v&&c.flash){sc.classList.add('up');setTimeout(()=>sc.classList.remove('up'),1200)}sc.textContent=v});
+}
+function bars(){
+  const top=Math.max(...C.map(c=>c.s));
+  $('bars').innerHTML=C.map(c=>`<div class="${c.s===top?'top':''}"><i style="height:${Math.max(8,(c.s-60)/40*100)}%"></i><small>${ini(c.n)}</small></div>`).join('');
+}
+function prog(){
+  $('evDone').innerHTML=`${evDone}<small>/12</small>`;
+  $('ticks').innerHTML=Array.from({length:12},(_,i)=>`<i class="${i<evDone?'on':''}"></i>`).join('');
+  $('asgDone').textContent=L('asg')(asgDone,60);
+}
+function upd(){$('upd').textContent=L('upd')(Math.round((Date.now()-lastUpd)/1000))}
+function tick(){
+  const c=C[Math.floor(Math.random()*C.length)];
+  C.forEach(x=>x.flash=false);c.flash=true;
+  c.s=Math.min(96,c.s+Math.random()*1.6-.35);
+  if(asgDone<60){asgDone++;if(asgDone%5===0&&evDone<12)evDone++}else{asgDone=41;evDone=9}
+  lastUpd=Date.now();rankHTML(C,$('rank'));bars();prog();upd();
+}
+
+/* ---------- Opener (scroll-driven) ---------- */
+const EV=[['Dewi Lestari',88],['Bima Saputra',91],['Sinta Maharani',84],['Yoga Pranata',79],['Raka Pratama',93],['Intan Permata',86],['Galih Ramadhan',82],['Maya Kusuma',90],['Hendra Wijaya',77],['Putri Ayu',89],['Rizky Fauzan',85],['Tari Anjani',92]];
+const FIN=[['Tim Arunika',91.34],['Tim Sagara',89.07],['Tim Kalandra',86.52],['Tim Nirwana',84.18],['Tim Basudewa',80.75]];
+let tiles=[],opW=0,opH=0,mob=false,typedOnce=false,tEl=null;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const seg=(p,a,b)=>clamp((p-a)/(b-a),0,1);
+const ease=t=>1-Math.pow(1-t,3);
+function reel(n){return String(n).split('').map(d=>`<span><b data-d="${d}">${'0123456789'.split('').map(x=>`<i>${x}</i>`).join('')}</b></span>`).join('')}
+function buildOpener(){
+  mob=innerWidth<760;const N=mob?8:12;
+  $('tiles').innerHTML=EV.slice(0,N).map(e=>`<div class="etile"><span class="av">${ini(e[0])}</span><span><small>${e[0].split(' ')[0]}</small><span class="reel">${reel(e[1])}</span></span></div>`).join('');
+  tiles=[...$('tiles').children].map((el,i)=>({el,i,shown:false}));
+  $('brows').innerHTML=FIN.map((f,i)=>`<div class="brow ${i===0?'top':''}"><span class="p">${i+1}</span><span class="av">${f[0].split(' ')[1].slice(0,2).toUpperCase()}</span><span class="nm">${f[0]}</span><b>${fmt(f[1])}</b></div>`).join('');
+  layoutOpener();
+}
+function layoutOpener(){
+  opW=innerWidth;opH=innerHeight;const N=tiles.length;
+  const rx=mob?opW*.36:Math.min(opW*.4,600),ry=mob?opH*.36:Math.min(opH*.34,300);
+  tiles.forEach(t=>{const a=t.i/N*Math.PI*2-Math.PI/2+(mob?Math.PI/N:0);t.x=Math.cos(a)*rx;t.y=Math.sin(a)*ry;t.sx=Math.cos(a)*rx*2.1;t.sy=Math.sin(a)*ry*2.1});
+  $('wires').setAttribute('viewBox',`0 0 ${opW} ${opH}`);
+  $('wires').innerHTML=tiles.map(t=>{const x=opW/2+t.x,y=opH/2+t.y,cx=opW/2,cy=opH/2;return `<path d="M${x} ${y} Q ${(x+cx)/2+t.y*.18} ${(y+cy)/2-t.x*.18} ${cx} ${cy}"/>`}).join('');
+  opScroll();
+}
+function typePrompt(){
+  if(typedOnce){$('ptyped').textContent=L('prompt');return}
+  typedOnce=true;const txt=L('prompt');let n=0;
+  if(RM){$('ptyped').textContent=txt;$('shim').classList.add('on');return}
+  clearInterval(tEl);tEl=setInterval(()=>{n++;$('ptyped').textContent=L('prompt').slice(0,n);if(n>=L('prompt').length){clearInterval(tEl);$('shim').classList.add('on')}},38);
+}
+let raf=0;
+function opScroll(){
+  const op=$('opener');const r=op.getBoundingClientRect();
+  const p=RM?1:clamp(-r.top/Math.max(1,op.offsetHeight-innerHeight),0,1);
+  $('nav').classList.toggle('over',r.bottom>70);
+  $('hint').style.opacity=1-seg(p,0,.06);
+  const w=seg(p,0,.3);$('wordmark').style.opacity=.9*(1-w)+.1;$('wordmark').style.transform=`translate(-50%,-50%) scale(${1+.18*w})`;
+  const pr=ease(seg(p,.26,.42));$('prompt').style.opacity=1-pr;$('prompt').style.transform=`translate(-50%,calc(-50% - ${pr*60}px)) scale(${1-.12*pr})`;
+  tiles.forEach(t=>{const k=ease(seg(p,.05+t.i*.013,.3+t.i*.013));const fade=1-(mob?.85:.45)*seg(p,.5,.7);
+    const x=t.sx+(t.x-t.sx)*k,y=t.sy+(t.y-t.sy)*k;t.el.style.transform=`translate(${x}px,${y}px) scale(${.7+.3*k})`;t.el.style.opacity=k*fade;
+    if(k>.96&&!t.shown){t.shown=true;t.el.classList.add('hit');setTimeout(()=>t.el.classList.remove('hit'),900);t.el.querySelectorAll('.reel b').forEach((b,j)=>{b.style.transitionDelay=j*.12+'s';b.style.transform=`translateY(-${b.dataset.d*22}px)`})}
+    if(k<.5&&t.shown){t.shown=false;t.el.querySelectorAll('.reel b').forEach(b=>b.style.transform='')}});
+  $('wires').style.opacity=seg(p,.3,.46)*(1-.6*seg(p,.8,1));
+  const b=ease(seg(p,.42,.6));$('board').style.opacity=b;$('board').style.transform=`translate(-50%,-50%) scale(${.86+.14*b})`;
+  $('board').classList.toggle('lit',b>.9);
+  [...$('brows').children].forEach((row,i)=>row.classList.toggle('in',p>.5+i*.035));
+  const sent=Math.round(seg(p,.1,.62)*12);$('bfa').textContent=L('bfa')(sent,12);
+  const c=ease(seg(p,.72,.86));$('caption').style.opacity=c;$('caption').style.transform=`translateY(${(1-c)*24}px)`;
+}
+addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;opScroll()})},{passive:true});
+
+/* ---------- Static lists ---------- */
+function lists(){
+  $('why').innerHTML=L('why').map(w=>`<div class="wcard rv">${XM}<h3>${w[0]}</h3><p>${w[1]}</p></div>`).join('');
+  $('qs').innerHTML=L('qs').map(q=>`<a href="${q[1]}"><span>${XM}${q[0]}</span></a>`).join('');
+  $('feat').innerHTML=L('feat').map(f=>`<div class="fc">${XM}<h3>${f[0]}</h3><p>${f[1]}</p></div>`).join('');
+  $('steps').innerHTML=L('steps').map((s,i)=>`<button class="step" role="tab" aria-selected="${i===step}" data-s="${i}"><span class="seq" aria-hidden="true">${[0,1,2,3].map(k=>`<i class="${k<=i?'on':''}"></i>`).join('')}</span><span><h3>${s[0]}</h3><p>${s[1]}</p></span><span class="prog"></span></button>`).join('');
+  $('steps').querySelectorAll('.step').forEach(b=>b.addEventListener('click',()=>{go(+b.dataset.s)}));
+  $('invl').innerHTML=L('inv').map((v,i)=>`<div style="transition-delay:${.15+i*.12}s"><span>${v[0]}</span><em class="st-${v[2]}">${v[1]}</em></div>`).join('');
+  $('ucd').innerHTML=L('uc').map((u,i)=>`<button class="ucitem" type="button" data-u="${i}">${XM}<span><h3>${u[1]}</h3><p>${u[2]}</p></span></button>`).join('');
+  $('ucd').querySelectorAll('.ucitem').forEach(b=>{b.addEventListener('click',()=>selUC(+b.dataset.u,true));b.addEventListener('mouseenter',()=>selUC(+b.dataset.u,true))});
+  $('lfeat').innerHTML=L('lfeat').map(f=>`<span>${f}</span>`).join('');
+  orbSats();live();
+}
+
+/* ---------- How it works ---------- */
+let step=0,stepTimer=null,typeTimer=null;
+function go(i){
+  step=i;
+  $('steps').querySelectorAll('.step').forEach((b,j)=>{b.setAttribute('aria-selected',String(j===i));const p=b.querySelector('.prog');p.style.animation='none';p.offsetWidth;p.style.animation=''});
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',+p.dataset.p===i));
+  const s=L('steps')[i];$('stageName').textContent=s[2];$('stageSz').textContent=i===2?'390':'1200';
+  const panel=document.querySelector(`.panel[data-p="${i}"]`);
+  panel.querySelectorAll('[data-w]').forEach(e=>{e.style.width='0'});
+  setTimeout(()=>panel.querySelectorAll('[data-w]').forEach((e,k)=>setTimeout(()=>e.style.width=e.dataset.w+'%',k*180)),i===0?900:200);
+  clearInterval(typeTimer);
+  if(i===0){const txt=L('typed');let n=0;$('typed').textContent='';if(RM){$('typed').textContent=txt}else typeTimer=setInterval(()=>{n++;$('typed').textContent=txt.slice(0,n);if(n>=txt.length)clearInterval(typeTimer)},45)}
+  if(i===3){const box=$('rank2');box.innerHTML='';const tmp=C.map(c=>({n:c.n,s:c.s}));rankHTML(tmp,box)}
+  clearTimeout(stepTimer);if(!RM)stepTimer=setTimeout(()=>go((step+1)%4),5000);
+}
+$('stage').addEventListener('mouseenter',()=>{clearTimeout(stepTimer);$('steps').classList.add('paused')});
+$('stage').addEventListener('mouseleave',()=>{$('steps').classList.remove('paused');clearTimeout(stepTimer);if(!RM)stepTimer=setTimeout(()=>go((step+1)%4),2500)});
+
+function qr(){
+  const N=21;let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  const fin=(r,c)=>{for(const[R,Cc]of[[0,0],[0,14],[14,0]]){if(r>=R&&r<R+7&&c>=Cc&&c<Cc+7){const y=r-R,x=c-Cc;return(y===0||y===6||x===0||x===6||(y>=2&&y<=4&&x>=2&&x<=4))?1:0}}return-1};
+  let h='';for(let r=0;r<N;r++)for(let c=0;c<N;c++){let f=fin(r,c);if(f===-1){const sep=(r<8&&c<8)||(r<8&&c>12)||(r>12&&c<8);f=sep?0:(rnd()>.52?1:0)}h+=`<i class="${f?'':'o'}"></i>`}
+  $('qr').innerHTML=h;
+}
+
+/* ---------- Orb (interaction from recording 2) ---------- */
+const card=$('orbcard'),orb=$('orb');let sats=[],ucSel=0;
+const S={x:0,y:0,vx:0,vy:0,tx:0,ty:0};let cx=0,cy=0,R=0,u=1,ptr=null;
+function orbSats(){
+  card.querySelectorAll('.sat').forEach(e=>e.remove());
+  sats=L('uc').map((d,i)=>{const b=document.createElement('button');b.type='button';b.className='sat';b.textContent=d[0];b.setAttribute('aria-label',d[1]);
+    b.addEventListener('mouseenter',()=>selUC(i));b.addEventListener('focus',()=>selUC(i));b.addEventListener('click',()=>selUC(i));
+    card.insertBefore(b,orb);return{el:b,i,x:0,y:0,vx:0,vy:0}});
+  layout();selUC(ucSel);
+}
+function layout(){
+  const W=card.clientWidth;u=Math.min(1,W/540);card.style.setProperty('--u',u);cx=W/2;cy=W/2;R=118*u;
+  if(!S.x){S.x=cx;S.y=cy}
+  sats.forEach(s=>{const a=(-120+s.i*60)*Math.PI/180;s.hx=cx+Math.cos(a)*R;s.hy=cy+Math.sin(a)*R;if(!s.x){s.x=s.hx;s.y=s.hy}});
+}
+function selUC(i,fromList){
+  ucSel=i;sats.forEach(s=>s.el.classList.toggle('on',s.i===i));
+  $('ucd').querySelectorAll('.ucitem').forEach((b,j)=>b.classList.toggle('on',j===i));
+  if(fromList||!ptr){const s=sats[i];if(s){S.tx=cx+(s.hx-cx)*.32;S.ty=cy+(s.hy-cy)*.32}}
+}
+card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect();ptr={x:e.clientX-r.left,y:e.clientY-r.top}});
+card.addEventListener('pointerleave',()=>{ptr=null;S.tx=cx;S.ty=cy});
+function frame(){
+  if(ptr){const dx=ptr.x-cx,dy=ptr.y-cy,d=Math.hypot(dx,dy)||1,m=Math.min(d*.38,62*u);S.tx=cx+dx/d*m;S.ty=cy+dy/d*m}
+  else if(!S.tx){S.tx=cx;S.ty=cy}
+  S.vx=(S.vx+(S.tx-S.x)*.09)*.78;S.vy=(S.vy+(S.ty-S.y)*.09)*.78;S.x+=S.vx;S.y+=S.vy;
+  const os=124*u,ss=88*u,minD=(os+ss)/2+6*u;
+  sats.forEach(s=>{let fx=(s.hx-s.x)*.08,fy=(s.hy-s.y)*.08;const dx=s.x-S.x,dy=s.y-S.y,d=Math.hypot(dx,dy)||1;
+    if(d<minD){const p=(minD-d)*.35;fx+=dx/d*p;fy+=dy/d*p}
+    if(ptr){const px=s.x-ptr.x,py=s.y-ptr.y,pd=Math.hypot(px,py)||1;if(pd<ss*.9){const p=(ss*.9-pd)*.04;fx-=px/pd*p;fy-=py/pd*p}}
+    s.vx=(s.vx+fx)*.8;s.vy=(s.vy+fy)*.8;s.x+=s.vx;s.y+=s.vy;s.el.style.transform=`translate(${s.x-ss/2}px,${s.y-ss/2}px)`});
+  orb.style.transform=`translate(${S.x-os/2}px,${S.y-os/2}px)`;
+  const gx=50+(S.x-cx)/(62*u||1)*22,gy=50+(S.y-cy)/(62*u||1)*22;orb.style.setProperty('--gx',gx+'%');orb.style.setProperty('--gy',gy+'%');
+  requestAnimationFrame(frame);
+}
+let rzT=0;addEventListener('resize',()=>{layout();S.tx=cx;S.ty=cy;clearTimeout(rzT);rzT=setTimeout(()=>{if((innerWidth<760)!==mob)buildOpener();else layoutOpener()},120)});
+
+/* ---------- Live devices ---------- */
+let liveShown=false;
+function live(){
+  const sorted=[...C].sort((a,b)=>b.s-a.s);const sz=['1920','1280','390'];
+  const pres=k=>`<div class="pres"><h4>${L('pvTitle')}<span class="live">LIVE</span><span class="prov">${L('prov')}</span></h4>
+   ${sorted.slice(0,k).map((c,i)=>`<div class="prow ${i===0?'top':''}"><span class="p">${i+1}</span><span>${c.n}</span><b>${fmt(c.s)}</b><span class="bar"><i style="width:${(c.s-50)*2}%"></i></span></div>`).join('')}
+   <div class="meta"><span>${L('presMeta')(asgDone,60)}</span><span>${L('presUpd')}</span></div></div>`;
+  $('livewrap').innerHTML=L('devs').map((d,i)=>`<div class="frame dev d${i+1}"><div class="fbar"><span class="grip"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>${d}</b><span class="sz">${sz[i]}</span>${i<2?'<span class="plus"></span>':''}</div>${pres([5,4,3][i])}</div>`).join('');
+  if(liveShown)showLive(true);
+}
+function showLive(now){liveShown=true;document.querySelectorAll('.dev').forEach((d,i)=>{const g=()=>{d.classList.add('in');setTimeout(()=>d.classList.add('lit'),400)};now||RM?g():setTimeout(g,i*350)})}
+
+/* ---------- Language ---------- */
+function apply(){
+  document.documentElement.lang=lang;document.title=L('title');
+  document.querySelectorAll('[data-i]').forEach(e=>{const v=L(e.dataset.i);if(typeof v==='string')e.textContent=v});
+  document.querySelectorAll('[data-ia]').forEach(e=>e.setAttribute('aria-label',L(e.dataset.ia)));
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===lang)));
+  lists();$('rank').innerHTML='';rankHTML(C,$('rank'));prog();upd();go(step);buildOpener();typePrompt();observe();
+}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{if(lang===b.dataset.l)return;lang=b.dataset.l;try{localStorage.setItem('choosex-lang',lang)}catch(e){}apply()}));
+$('menuBtn').addEventListener('click',()=>{const o=$('links').classList.toggle('open');$('menuBtn').setAttribute('aria-expanded',String(o))});
+$('links').addEventListener('click',e=>{if(e.target.tagName==='A'){$('links').classList.remove('open');$('menuBtn').setAttribute('aria-expanded','false')}});
+
+/* ---------- Reveal ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;
+  if(t.id==='livewrap'){showLive()}else{t.classList.add('in');if(t.classList.contains('frame'))setTimeout(()=>t.classList.add('lit'),500);t.querySelectorAll('.frame').forEach(f=>setTimeout(()=>f.classList.add('lit'),600))}
+  io.unobserve(t)}),{threshold:.15});
+function observe(){document.querySelectorAll('.rv:not(.in)').forEach(e=>io.observe(e));if(!liveShown)io.observe($('livewrap'))}
+
+qr();bars();apply();requestAnimationFrame(frame);
+if(!RM)setInterval(tick,2600);setInterval(upd,1000);
+</script>
+</body>
+</html>

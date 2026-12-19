@@ -1,0 +1,429 @@
+/* chooseX: halaman menu. Dirender di #v-page dengan rute hash (#sesi, #kandidat, #tim, #hasil, #laporan, #audit, #pengaturan).
+   Memakai state dan helper dari index.html lewat window.CX. Pola komponen mengikuti Arc UI (filter toolbar, sortable table,
+   avatar group, tabs, switch, timeline, progress) dan Bencho (stepper, chip legenda, toast dengan aksi). */
+{
+const X=window.CX,$=id=>document.getElementById(id),esc=X.esc;
+const host=$('v-page'),dash=$('v-beranda');
+
+/* ---------- Kamus / dictionary ---------- */
+const P={
+id:{
+ sesiT:'Sesi Penilaian',sesiP:'Kelola sesi, kode masuk, dan status penilaian',
+ kandT:'Kandidat & Objek',kandP:'Semua orang, perusahaan, proyek, atau produk yang dinilai',
+ timT:t=>`Tim ${t}`,timP:'Undang penilai, pantau status undangan, dan atur sebutannya',
+ hasilT:'Hasil Penilaian',hasilP:'Peringkat berbobot yang dihitung di server dari skor yang sah',
+ lapT:'Laporan',lapP:'Buat laporan PDF atau Excel berisi skor, peringkat, kriteria, dan progres',
+ audT:'Audit',audP:'Jejak perubahan skor, pengajuan, izin, sesi, dan finalisasi',
+ setT:'Pengaturan',setP:'Atur organisasi, aturan penilaian, keamanan, dan notifikasi',
+ search:'Cari',all:'Semua',allS:'Semua sesi',results:n=>`${n} hasil`,
+ thCode:'Kode sesi',thEval:'Penilai',thAct:'Aksi',detail:'Detail',codeB:'Kode & QR',activate:'Aktifkan',pauseB:'Jeda',locked:'Terkunci',
+ emptyT:'Tidak ada yang cocok',emptyP:'Ubah kata kunci atau filter untuk melihat data lain',
+ codeT:'Kode Sesi',validUntil:'Berlaku sampai',status:'Status',active:'Aktif',revoked:'Dicabut',copy:'Salin kode',revoke:'Cabut & buat baru',
+ qrNote:'QR hanya membuka halaman masuk. Penilai tetap harus login dan terdaftar di sesi ini',copied:'Kode disalin',copyFail:'Tidak bisa menyalin otomatis, salin manual kodenya',
+ revokedT:'Kode lama dicabut',revokedD:c=>`Kode baru ${c} berlaku 24 jam`,activated:'Sesi diaktifkan',paused:'Sesi dijeda',qrFail:'QR belum bisa dimuat, periksa koneksi internet',
+ evalBy:(a,b)=>`Dinilai ${a} dari ${b} penilai`,type:'Jenis',
+ titleLbl:'Sebutan penilai',titleHint:'Sebutan hanya mengubah label di seluruh aplikasi, tidak mengubah hak akses',customT:'Sebutan kustom',
+ invite:t=>`Undang ${t}`,stTotal:t=>`Total ${t}`,stAcc:'Undangan diterima',stSent:'Menunggu jawaban',stExp:'Kedaluwarsa',
+ liveNow:'Sedang menilai sekarang',liveP:n=>`${n} orang aktif dalam 10 menit terakhir`,
+ thPerson:'Nama',thSess:'Sesi',thInv:'Undangan',thProg2:'Tugas selesai',acc:'Diterima',sent:'Terkirim',exp:'Kedaluwarsa',
+ resend:'Kirim ulang',copyLink:'Salin tautan',resent:'Undangan dikirim ulang',linkCopied:'Tautan undangan disalin',
+ invT:t=>`Undang ${t} Baru`,email:'Email',name:'Nama (opsional)',method:'Cara undang',viaLink:'Tautan',viaEmail:'Email',
+ eEmail:'Masukkan email yang valid',eSess:'Pilih minimal satu sesi',eDup:'Email ini sudah diundang ke sesi tersebut',
+ invited:'Undangan dibuat',invitedD:(e,m)=>m==='link'?`Tautan untuk ${e} siap dibagikan`:`Email undangan dikirim ke ${e}`,send:'Kirim undangan',
+ session:'Sesi',prov:'Hasil sementara',fin:'Hasil final',visibility:'Visibilitas hasil',vPriv:'Privat',vLive:'Langsung',vFinal:'Final saja',
+ vPrivD:'Hanya admin dan pengguna berwenang',vLiveD:'Hasil sementara terlihat oleh viewer yang diizinkan',vFinalD:'Hasil dipublikasikan setelah finalisasi',
+ present:'Mode presentasi',thRank:'Peringkat',thCand:'Kandidat',thScore:'Skor berbobot',thCrit:'Per kriteria',thSub:'Pengajuan',
+ tieNote:'Seri, dipisah kriteria berbobot tertinggi',sharedRank:'Peringkat bersama',
+ rulesT:'Aturan perhitungan',
+ rule1:'Skor tiap penilai dihitung berbobot: jumlah (skor kriteria x bobot) dibagi 100. Total bobot wajib 100%',
+ rule2:'Skor akhir adalah rata-rata skor berbobot dari penilai yang sudah mengajukan, dengan bobot penilai sama',
+ rule3:'Dibulatkan 2 desimal. Skor sama mendapat peringkat bersama, lalu dipisah oleh kriteria berbobot tertinggi',
+ rule4:'Penilaian yang belum lengkap tidak dihitung sebagai final',
+ noCand:'Belum ada kandidat di sesi ini',lastUpd:'Terakhir diperbarui',progressL:'Progres pengajuan',exit:'Keluar',
+ confid:'Identitas dan skor tiap penilai tidak ditampilkan',
+ repNew:'Buat laporan baru',fmt:'Format',include:'Isi laporan',iScore:'Skor',iRank:'Peringkat',iCrit:'Kriteria & bobot',iProg:'Progres penilaian',iAudit:'Ringkasan audit',
+ gen:'Buat laporan',genning:'Membuat laporan',history:'Riwayat laporan',dl:'Unduh',eInc:'Pilih minimal satu isi laporan',
+ repDone:'Laporan siap',pdfLater:'File PDF akan dibuat oleh server pada tahap backend',dlFail:'Unduhan diblokir di pratinjau ini. Buka file index.html di komputer untuk mengunduh',
+ repEmpty:'Belum ada laporan',repEmptyP:'Laporan yang kamu buat akan muncul di sini',
+ tScore:'Skor',tSubmit:'Pengajuan',tPerm:'Izin',tSession:'Sesi',tFinal:'Finalisasi',today:'Hari ini',yesterday:'Kemarin',
+ tabGen:'Umum',tabScore:'Penilaian',tabSec:'Keamanan',tabNotif:'Notifikasi',save:'Simpan perubahan',reset:'Kembalikan',savedS:'Pengaturan disimpan',resetS:'Pengaturan dikembalikan',
+ sOrg:'Nama organisasi',sOrgD:'Tampil di laporan dan mode presentasi',sLang:'Bahasa antarmuka',sLangD:'Bisa juga diganti dari tombol ID / EN di kanan atas',
+ sTz:'Zona waktu',sTzD:'Dipakai untuk tenggat dan riwayat',
+ sScale:'Skala skor maksimum',sScaleD:'Skor di luar 0 sampai batas ini ditolak',sDec:'Desimal pembulatan',sDecD:'Jumlah angka di belakang koma pada skor akhir',
+ sTie:'Aturan peringkat seri',sTieD:'Cara memisahkan kandidat dengan skor sama',tie1:'Peringkat bersama',tie2:'Kriteria berbobot tertinggi',tie3:'Keputusan manual admin',
+ sVis:'Visibilitas default',sVisD:'Dipakai saat membuat sesi baru',sAuto:'Simpan otomatis draf',sAutoD:'Draf penilai disimpan tiap beberapa detik',
+ sLogin:'Wajib login untuk QR',sLoginD:'QR sesi tidak pernah melewati autentikasi',sExp:'Masa berlaku kode sesi (jam)',sExpD:'Kode otomatis kedaluwarsa setelah waktu ini',
+ s2fa:'Verifikasi dua langkah untuk admin',s2faD:'Wajib kode tambahan saat admin masuk',sReopen:'Buka ulang butuh alasan',sReopenD:'Alasan dicatat di audit setiap kali penilaian dibuka ulang',
+ nSubmit:'Penilaian diajukan',nSubmitD:'Kabari admin saat penilai mengajukan skor',nDue:'Tenggat mendekat',nDueD:'Pengingat 24 jam sebelum tenggat sesi',
+ nInv:'Undangan diterima',nInvD:'Kabari saat penilai menerima undangan',nSync:'Gagal sinkron',nSyncD:'Kabari saat skor penilai tertunda karena offline',
+ dec:'Kurangi',inc:'Tambah'
+},
+en:{
+ sesiT:'Evaluation Sessions',sesiP:'Manage sessions, join codes, and evaluation status',
+ kandT:'Candidates & Objects',kandP:'Every person, company, project, or product being evaluated',
+ timT:t=>`${t} Team`,timP:'Invite evaluators, track invitation status, and set their title',
+ hasilT:'Results',hasilP:'Weighted rankings calculated on the server from valid scores',
+ lapT:'Reports',lapP:'Create PDF or Excel reports with scores, rankings, criteria, and progress',
+ audT:'Audit',audP:'Trail of score changes, submissions, permissions, sessions, and finalization',
+ setT:'Settings',setP:'Configure organization, scoring rules, security, and notifications',
+ search:'Search',all:'All',allS:'All sessions',results:n=>`${n} results`,
+ thCode:'Session code',thEval:'Evaluators',thAct:'Actions',detail:'Details',codeB:'Code & QR',activate:'Activate',pauseB:'Pause',locked:'Locked',
+ emptyT:'Nothing matches',emptyP:'Change the keyword or filter to see other data',
+ codeT:'Session Code',validUntil:'Valid until',status:'Status',active:'Active',revoked:'Revoked',copy:'Copy code',revoke:'Revoke and renew',
+ qrNote:'The QR only opens the sign-in page. Evaluators must still sign in and be assigned to this session',copied:'Code copied',copyFail:'Could not copy automatically, copy the code manually',
+ revokedT:'Old code revoked',revokedD:c=>`New code ${c} is valid for 24 hours`,activated:'Session activated',paused:'Session paused',qrFail:'The QR could not load, check your internet connection',
+ evalBy:(a,b)=>`Scored by ${a} of ${b} evaluators`,type:'Type',
+ titleLbl:'Evaluator title',titleHint:'The title only changes labels across the app, not permissions',customT:'Custom title',
+ invite:t=>`Invite ${t}`,stTotal:t=>`Total ${t}s`,stAcc:'Invitations accepted',stSent:'Awaiting reply',stExp:'Expired',
+ liveNow:'Scoring right now',liveP:n=>`${n} people active in the last 10 minutes`,
+ thPerson:'Name',thSess:'Sessions',thInv:'Invitation',thProg2:'Tasks done',acc:'Accepted',sent:'Sent',exp:'Expired',
+ resend:'Resend',copyLink:'Copy link',resent:'Invitation resent',linkCopied:'Invitation link copied',
+ invT:t=>`Invite New ${t}`,email:'Email',name:'Name (optional)',method:'Invite by',viaLink:'Link',viaEmail:'Email',
+ eEmail:'Enter a valid email',eSess:'Choose at least one session',eDup:'This email is already invited to that session',
+ invited:'Invitation created',invitedD:(e,m)=>m==='link'?`A link for ${e} is ready to share`:`Invitation email sent to ${e}`,send:'Send invitation',
+ session:'Session',prov:'Provisional results',fin:'Final results',visibility:'Result visibility',vPriv:'Private',vLive:'Live',vFinal:'Final only',
+ vPrivD:'Only admins and authorized users',vLiveD:'Provisional results visible to permitted viewers',vFinalD:'Results published after finalization',
+ present:'Presentation mode',thRank:'Rank',thCand:'Candidate',thScore:'Weighted score',thCrit:'Per criterion',thSub:'Submissions',
+ tieNote:'Tied, separated by the highest-weight criterion',sharedRank:'Shared rank',
+ rulesT:'Calculation rules',
+ rule1:'Each evaluator score is weighted: the sum of (criterion score x weight) divided by 100. Weights must total 100%',
+ rule2:'The final score averages the weighted scores of evaluators who submitted, with equal evaluator weights',
+ rule3:'Rounded to 2 decimals. Equal scores share a rank, then are separated by the highest-weight criterion',
+ rule4:'Incomplete evaluations are never treated as final',
+ noCand:'No candidates in this session yet',lastUpd:'Last updated',progressL:'Submission progress',exit:'Exit',
+ confid:'Individual evaluator identities and scores are not shown',
+ repNew:'Create a new report',fmt:'Format',include:'Report contents',iScore:'Scores',iRank:'Rankings',iCrit:'Criteria & weights',iProg:'Evaluation progress',iAudit:'Audit summary',
+ gen:'Create report',genning:'Creating report',history:'Report history',dl:'Download',eInc:'Choose at least one content item',
+ repDone:'Report ready',pdfLater:'PDF files will be created by the server in the backend phase',dlFail:'Downloads are blocked in this preview. Open index.html on your computer to download',
+ repEmpty:'No reports yet',repEmptyP:'Reports you create will show up here',
+ tScore:'Score',tSubmit:'Submission',tPerm:'Permission',tSession:'Session',tFinal:'Finalization',today:'Today',yesterday:'Yesterday',
+ tabGen:'General',tabScore:'Scoring',tabSec:'Security',tabNotif:'Notifications',save:'Save changes',reset:'Restore',savedS:'Settings saved',resetS:'Settings restored',
+ sOrg:'Organization name',sOrgD:'Shown on reports and presentation mode',sLang:'Interface language',sLangD:'You can also switch with the ID / EN button at the top right',
+ sTz:'Time zone',sTzD:'Used for deadlines and history',
+ sScale:'Maximum score',sScaleD:'Scores outside 0 to this limit are rejected',sDec:'Rounding decimals',sDecD:'Digits after the decimal point in final scores',
+ sTie:'Tie ranking rule',sTieD:'How candidates with equal scores are separated',tie1:'Shared rank',tie2:'Highest-weight criterion',tie3:'Manual admin decision',
+ sVis:'Default visibility',sVisD:'Used when creating a new session',sAuto:'Auto save drafts',sAutoD:'Evaluator drafts are saved every few seconds',
+ sLogin:'Require sign-in for QR',sLoginD:'Session QR codes never bypass authentication',sExp:'Session code validity (hours)',sExpD:'Codes expire automatically after this time',
+ s2fa:'Two-step verification for admins',s2faD:'Require an extra code when admins sign in',sReopen:'Reopening requires a reason',sReopenD:'The reason is logged in the audit trail every time an evaluation is reopened',
+ nSubmit:'Evaluation submitted',nSubmitD:'Notify admins when an evaluator submits scores',nDue:'Deadline approaching',nDueD:'Reminder 24 hours before a session deadline',
+ nInv:'Invitation accepted',nInvD:'Notify when an evaluator accepts an invitation',nSync:'Sync failed',nSyncD:'Notify when evaluator scores are pending due to offline use',
+ dec:'Decrease',inc:'Increase'
+}};
+const t=k=>{const d=P[X.lang]||P.id;return k in d?d[k]:X.L(k)};
+const store={get(k,d){try{const v=localStorage.getItem('choosex-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('choosex-'+k,JSON.stringify(v))}catch(e){}}};
+const toast=X.toast,nfx=(v,d=2)=>v.toLocaleString(X.lang==='en'?'en-GB':'id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+const seed=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);return((h^=h>>>16)>>>0)/4294967296}};
+const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const mkCode=r=>'CX-'+Array.from({length:6},()=>ABC[Math.floor(r()*ABC.length)]).join('');
+const rndCode=()=>{const a=new Uint32Array(6);crypto.getRandomValues(a);return 'CX-'+[...a].map(v=>ABC[v%ABC.length]).join('')};
+const titleNow=()=>{const tt=store.get('title','Evaluator');return tt==='custom'?(store.get('titleCustom','')||'Evaluator'):tt};
+const copy=async(txt,ok)=>{try{await navigator.clipboard.writeText(txt);toast({type:'success',title:ok,desc:txt})}catch(e){toast({type:'error',title:t('copyFail'),desc:txt})}};
+const head=(title,desc,btns='')=>`<section class="phead"><div><h1>${title}</h1><p>${desc}</p></div><div class="acts2">${btns}</div></section>`;
+const empty=()=>`<div class="empty"><b>${t('emptyT')}</b>${t('emptyP')}</div>`;
+const sortTh=(key,label,st)=>`<th${st.k===key?` aria-sort="${st.d>0?'ascending':'descending'}"`:''}><button type="button" class="sort" data-sort="${key}">${label}<span class="ar" aria-hidden="true">${st.k===key?(st.d>0?'\u25B2':'\u25BC'):''}</span></button></th>`;
+const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const S={sesi:{q:'',f:'all',sort:{k:'due',d:1}},kand:{q:'',s:'all',ty:'all'},tim:{q:'',f:'all'},hasil:{s:0},aud:{q:'',f:'all'},set:{tab:'gen'},lapFmt:'pdf'};
+
+/* ---------- Data tambahan / extra sample data ---------- */
+const meta=new Map();
+const sMeta=x=>{if(!meta.has(x.n)){const r=seed(x.n);meta.set(x.n,{code:mkCode(r),exp:new Date(Date.now()+(6+Math.floor(r()*18))*36e5),ev:4+Math.floor(r()*6),vis:'live'})}return meta.get(x.n)};
+const EV=store.get('evaluators',null)||[
+ ['Raka Pratama','raka.pratama@contoh.co.id',[0,4],'acc',22,26],['Dewi Lestari','dewi.lestari@contoh.co.id',[1],'acc',18,20],
+ ['Arif Santoso','arif.santoso@contoh.co.id',[2,3],'acc',15,22],['Maya Putri','maya.putri@contoh.co.id',[0],'acc',12,12],
+ ['Yoga Firmansyah','yoga.f@contoh.co.id',[3],'sent',0,8],['Intan Permata','intan.permata@contoh.co.id',[1,2],'acc',9,16],
+ ['Bima Saputra','bima.saputra@contoh.co.id',[4],'acc',10,10],['Citra Wulandari','citra.w@contoh.co.id',[0,1],'sent',0,14],
+ ['Hendra Gunawan','hendra.g@contoh.co.id',[2],'exp',0,6],['Laras Ayuningtyas','laras.a@contoh.co.id',[3,4],'acc',7,15]
+].map(([n,e,ss,st,d,tot])=>({n,e,ss,st,d,tot}));
+const saveEV=()=>store.set('evaluators',EV);
+const AUD=[
+ [0,'09:42','RP','Raka Pratama','score','Seleksi Vendor Logistik',{id:'mengubah skor PT Sinar Logistik',en:'changed the score for PT Sinar Logistik'},{id:'Kualitas layanan 82 \u2192 86',en:'Service quality 82 \u2192 86'}],
+ [0,'09:40','RP','Raka Pratama','submit','Seleksi Vendor Logistik',{id:'mengajukan penilaian Lintas Kargo Nusantara',en:'submitted the evaluation for Lintas Kargo Nusantara'},{id:'Skor berbobot 81,70',en:'Weighted score 81.70'}],
+ [0,'09:15','NP','Nara Putri','session','Audit Layanan Cabang',{id:'mengaktifkan sesi',en:'activated the session'},{id:'Status Draf \u2192 Aktif',en:'Status Draft \u2192 Active'}],
+ [0,'08:57','NP','Nara Putri','perm','Rekrutmen Analis Data',{id:'menambahkan 3 penilai',en:'added 3 evaluators'},{id:'Dewi Lestari, Intan Permata, Citra Wulandari',en:'Dewi Lestari, Intan Permata, Citra Wulandari'}],
+ [0,'08:30','AS','Arif Santoso','final','Promosi Supervisor Area',{id:'membuka ulang penilaian Bagas Prasetyo',en:'reopened the evaluation for Bagas Prasetyo'},{id:'Alasan: salah input skor kepemimpinan',en:'Reason: wrong leadership score entered'}],
+ [1,'16:20','DL','Dewi Lestari','submit','Rekrutmen Analis Data',{id:'mengajukan penilaian Maya Anindita',en:'submitted the evaluation for Maya Anindita'},{id:'Skor berbobot 79,30',en:'Weighted score 79.30'}],
+ [1,'14:05','NP','Nara Putri','session','Seleksi Vendor Logistik',{id:'mengubah bobot kriteria',en:'changed the criteria weights'},{id:'Harga penawaran 30% \u2192 25%, Kualitas layanan 30% \u2192 35%',en:'Bid price 30% \u2192 25%, Service quality 30% \u2192 35%'}],
+ [1,'11:48','NP','Nara Putri','perm','Audit Layanan Cabang',{id:'mencabut kode sesi lama',en:'revoked the old session code'},{id:'Kode baru dibuat, berlaku 24 jam',en:'New code created, valid for 24 hours'}],
+ [1,'10:02','BS','Bima Saputra','score','Kompetisi Inovasi Produk',{id:'menyimpan draf penilaian',en:'saved an evaluation draft'},{id:'Disimpan otomatis',en:'Saved automatically'}],
+ [3,'15:30','NP','Nara Putri','final','Kompetisi Inovasi Produk',{id:'menutup pengajuan sesi',en:'closed session submissions'},{id:'20 dari 20 penilaian lengkap',en:'20 of 20 evaluations complete'}],
+ [3,'09:12','NP','Nara Putri','session','Kompetisi Inovasi Produk',{id:'membuat sesi baru',en:'created a new session'},{id:'Sebutan penilai: Juri',en:'Evaluator title: Judge'}]
+];
+const REP=store.get('reports',[]);
+
+/* ---------- Halaman: Sesi Penilaian ---------- */
+function pSesi(){
+ const st=S.sesi,all=X.sesi.map((x,i)=>({...x,i,m:sMeta(x)}));
+ const cnt=k=>k==='all'?all.length:all.filter(x=>x.s===k).length;
+ let rows=all.filter(x=>(st.f==='all'||x.s===st.f)&&x.n.toLowerCase().includes(st.q.toLowerCase()));
+ const so={name:x=>x.n.toLowerCase(),status:x=>x.s,prog:x=>x.t?x.d/x.t:0,due:x=>x.due||'9999',ev:x=>x.m.ev};
+ rows.sort((a,b)=>{const A=so[st.sort.k](a),B=so[st.sort.k](b);return(A>B?1:A<B?-1:0)*st.sort.d});
+ host.innerHTML=head(t('sesiT'),t('sesiP'),`<button class="btn" data-act="new">${X.L('newS')}</button>`)+
+ `<section class="card"><div class="toolbar"><input type="search" id="sq" placeholder="${t('search')}" value="${esc(st.q)}" aria-label="${t('search')}">
+  <div class="fchips" role="group">${['all','on','draft','pause','final'].map(k=>`<button type="button" class="fchip" data-f="${k}" aria-pressed="${st.f===k}">${k==='all'?t('all'):X.L(k)}<span class="n">${cnt(k)}</span></button>`).join('')}</div>
+  <span class="tmeta">${t('results')(rows.length)}</span></div>
+  ${rows.length?`<div class="tscroll"><table class="tbl"><thead><tr>${sortTh('name',X.L('thName'),st.sort)}${sortTh('status',X.L('thStatus'),st.sort)}${sortTh('prog',X.L('thProg'),st.sort)}<th class="hide-sm">${t('thCode')}</th>${sortTh('ev',t('thEval'),st.sort)}${sortTh('due',X.L('thDue'),st.sort)}<th style="text-align:right">${t('thAct')}</th></tr></thead><tbody>
+  ${rows.map(x=>`<tr><td><b>${esc(x.n)}</b><small>${esc(X.L('c_'+x.k))}</small></td><td><span class="pill p-${x.s}">${X.L(x.s)}</span></td><td>${X.ticks(x.d,x.t,24)}</td>
+   <td class="hide-sm"><span class="code">${x.m.code}</span></td><td>${x.m.ev}</td><td class="due">${x.due?X.fD(parseD(x.due)):X.L('noDue')}</td>
+   <td><div class="rowbtns"><button class="mini" data-det="${x.i}">${t('detail')}</button><button class="mini" data-code="${x.i}">${t('codeB')}</button>${x.s==='final'?`<button class="mini" disabled>${t('locked')}</button>`:x.s==='on'?`<button class="mini" data-tg="${x.i}">${t('pauseB')}</button>`:`<button class="mini pri" data-tg="${x.i}">${t('activate')}</button>`}</div></td></tr>`).join('')}
+  </tbody></table></div>`:empty()}</section>`;
+ const q=$('sq');q.addEventListener('input',()=>{st.q=q.value;pSesi();const n=$('sq');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
+}
+let qrLib=null;
+const loadQR=()=>qrLib||(qrLib=new Promise((ok,no)=>{if(window.QRCode)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=ok;s.onerror=()=>{qrLib=null;no()};document.head.appendChild(s)}));
+const dlgCode=document.createElement('dialog');dlgCode.setAttribute('aria-labelledby','codeT');document.body.appendChild(dlgCode);
+function openCode(i){
+ const x=X.sesi[i],m=sMeta(x);
+ const paint=()=>{dlgCode.innerHTML=`<div class="mh"><div><h3 id="codeT">${t('codeT')}</h3><p class="hint" style="margin:2px 0 0">${esc(x.n)}</p></div><button type="button" class="pillbtn" data-x>${X.L('close')}</button></div>
+  <div class="mb"><div class="codebig">${m.code}</div><div class="qrbox" id="qr" role="img" aria-label="QR ${m.code}"></div><p class="hint" style="text-align:center;margin:0">${t('qrNote')}</p>
+  <dl class="kv"><dt>${t('status')}</dt><dd>${t('active')}</dd><dt>${t('validUntil')}</dt><dd>${X.fD(m.exp)} ${m.exp.toLocaleTimeString(X.lang==='en'?'en-GB':'id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':')}</dd></dl>
+  <div class="btnrow"><button type="button" class="btn" data-cp>${t('copy')}</button><button type="button" class="btn ghost" data-rv>${t('revoke')}</button></div></div>`;
+  dlgCode.querySelector('[data-x]').onclick=()=>dlgCode.close();
+  dlgCode.querySelector('[data-cp]').onclick=()=>copy(m.code,t('copied'));
+  dlgCode.querySelector('[data-rv]').onclick=()=>{m.code=rndCode();m.exp=new Date(Date.now()+store.get('settings',DEF).exp*36e5);paint();toast({type:'success',title:t('revokedT'),desc:t('revokedD')(m.code)});if(route()==='sesi')pSesi()};
+  loadQR().then(()=>{const b=$('qr');if(!b)return;b.innerHTML='';new QRCode(b,{text:'CHOOSEX:JOIN:'+m.code,width:192,height:192,colorDark:'#0a0d14',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}).catch(()=>{const b=$('qr');if(b){b.textContent=t('qrFail');b.style.cssText='color:#0a0d14;font-size:13px;text-align:center;padding:16px'}});
+ };
+ paint();dlgCode.showModal();
+}
+
+/* ---------- Halaman: Kandidat & Objek ---------- */
+function pKand(){
+ const st=S.kand,ss=X.sesi.map(x=>x.n);
+ const types=['person','company','project','product'];
+ const rows=X.cands.filter(c=>(st.s==='all'||c.s===st.s)&&(st.ty==='all'||c.t===st.ty)&&c.n.toLowerCase().includes(st.q.toLowerCase())).sort((a,b)=>(b.sc??-1)-(a.sc??-1));
+ host.innerHTML=head(t('kandT'),t('kandP'),`<button class="btn" data-act="addc">${X.L('addC')}</button>`)+
+ `<section class="card"><div class="toolbar"><input type="search" id="kq" placeholder="${t('search')}" value="${esc(st.q)}" aria-label="${t('search')}">
+  <select id="ks" aria-label="${t('session')}"><option value="all">${t('allS')}</option>${ss.map(n=>`<option${st.s===n?' selected':''}>${esc(n)}</option>`).join('')}</select>
+  <div class="fchips" role="group" aria-label="${t('type')}">${['all',...types].map(k=>`<button type="button" class="fchip" data-ty="${k}" aria-pressed="${st.ty===k}">${k==='all'?t('all'):X.L('t_'+k)}</button>`).join('')}</div>
+  <span class="tmeta">${t('results')(rows.length)}</span></div>
+  ${rows.length?`<div class="cgrid" id="kgrid" style="padding-top:16px">${rows.map(c=>{const r=seed(c.n+'ev'),tot=4+Math.floor(r()*5),a=c.sc==null?Math.floor(r()*2):tot-Math.floor(r()*2);
+   return `<div class="ctile"><label>${X.ppHTML(c,1)}</label><div class="cinfo"><b>${esc(c.n)}</b><small>${X.L('t_'+c.t)}</small><small>${esc(c.s)}</small></div>
+   <div class="sc">${c.sc!=null?`<b>${nfx(c.sc,1)}</b><small>${X.L('prov')}</small>`:`<small>${X.L('noScore')}</small>`}<span class="rank" style="background:none;color:var(--mute);font-weight:500">${t('evalBy')(a,tot)}</span></div></div>`}).join('')}</div>`:empty()}</section>`;
+ const q=$('kq');q.addEventListener('input',()=>{st.q=q.value;pKand();const n=$('kq');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
+ $('ks').addEventListener('change',e=>{st.s=e.target.value;pKand()});
+ const g=$('kgrid');if(g)g.addEventListener('change',async e=>{const inp=e.target.closest('input[data-c]');if(!inp)return;const c=X.cands.find(x=>x.id===+inp.dataset.c);
+  try{c.img=await X.readPhoto(inp.files[0]);X.redraw();pKand();toast({type:'success',title:X.L('photoOk'),desc:c.n})}catch(m){if(m)toast({type:'error',title:m,desc:c.n})}});
+}
+
+/* ---------- Halaman: Tim Penilai ---------- */
+const TITLES=['Evaluator','Asesor','Panelis','Rater','Reviewer','Juri'];
+const titleLbl=k=>X.lang==='en'?({Asesor:'Assessor',Panelis:'Panelist',Juri:'Judge'}[k]||k):k;
+const curTitle=()=>{const k=store.get('title','Evaluator');return k==='custom'?(store.get('titleCustom','')||'Evaluator'):titleLbl(k)};
+function pTim(){
+ const st=S.tim,T0=curTitle(),k=store.get('title','Evaluator');
+ const cnt=s=>s==='all'?EV.length:EV.filter(e=>e.st===s).length;
+ const rows=EV.map((e,i)=>({...e,i})).filter(e=>(st.f==='all'||e.st===st.f)&&(e.n+e.e).toLowerCase().includes(st.q.toLowerCase()));
+ const live=EV.filter(e=>e.st==='acc'&&e.d<e.tot);
+ host.innerHTML=head(t('timT')(T0),t('timP'),`<button class="btn" data-act="inv">${t('invite')(T0)}</button>`)+
+ `<section class="strip">${[[t('stTotal')(T0),EV.length],[t('stAcc'),cnt('acc')],[t('stSent'),cnt('sent')],[t('stExp'),cnt('exp')]].map(([l,n])=>`<div class="card stat"><div class="lbl">${l}</div><div class="num">${String(n).padStart(2,'0')}</div></div>`).join('')}</section>
+ <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+  <section class="card"><div class="ph"><div><h2>${t('titleLbl')}</h2><p>${t('titleHint')}</p></div></div>
+   <div style="padding:0 20px 18px;display:grid;gap:12px"><div class="titles" role="group" aria-label="${t('titleLbl')}">${[...TITLES,'custom'].map(x=>`<button type="button" class="fchip" data-title="${x}" aria-pressed="${k===x}">${x==='custom'?X.L('custom'):titleLbl(x)}</button>`).join('')}</div>
+   ${k==='custom'?`<label><span>${t('customT')}</span><input id="tcust" maxlength="30" value="${esc(store.get('titleCustom',''))}" placeholder="${X.L('phCustom')}"></label>`:''}</div></section>
+  <section class="card"><div class="ph"><div><h2>${t('liveNow')}</h2><p>${t('liveP')(live.length)}</p></div></div>
+   <div class="live"><div class="agroup">${live.slice(0,5).map(e=>`<span class="avatar" title="${esc(e.n)}" style="background:${X.hueOf(e.n)};color:#fff">${esc(X.initials(e.n))}</span>`).join('')}${live.length>5?`<span class="avatar more">+${live.length-5}</span>`:''}</div>
+   <small>${live.slice(0,3).map(e=>esc(e.n)).join(', ')}${live.length>3?` +${live.length-3}`:''}</small></div></section>
+ </div>
+ <section class="card"><div class="toolbar"><input type="search" id="tq" placeholder="${t('search')}" value="${esc(st.q)}" aria-label="${t('search')}">
+  <div class="fchips" role="group">${['all','acc','sent','exp'].map(s=>`<button type="button" class="fchip" data-tf="${s}" aria-pressed="${st.f===s}">${s==='all'?t('all'):t(s)}<span class="n">${cnt(s)}</span></button>`).join('')}</div>
+  <span class="tmeta">${t('results')(rows.length)}</span></div>
+  ${rows.length?`<div class="tscroll"><table class="tbl"><thead><tr><th>${t('thPerson')}</th><th class="hide-sm">${t('thSess')}</th><th>${t('thInv')}</th><th class="hide-sm">${t('thProg2')}</th><th style="text-align:right">${t('thAct')}</th></tr></thead><tbody>
+  ${rows.map(e=>`<tr><td><div class="person"><span class="avatar" style="background:${X.hueOf(e.n)};color:#fff">${esc(X.initials(e.n))}</span><div><b>${esc(e.n)}</b><small>${esc(e.e)}</small></div></div></td>
+   <td class="hide-sm"><div class="schips">${e.ss.map(s=>X.sesi[s]?`<span class="schip">${esc(X.sesi[s].n)}</span>`:'').join('')}</div></td>
+   <td><span class="pill p-${e.st}">${t(e.st)}</span></td><td class="hide-sm">${X.ticks(e.d,e.tot,20)}</td>
+   <td><div class="rowbtns">${e.st!=='acc'?`<button class="mini" data-copyl="${e.i}">${t('copyLink')}</button><button class="mini pri" data-resend="${e.i}">${t('resend')}</button>`:''}</div></td></tr>`).join('')}
+  </tbody></table></div>`:empty()}</section>`;
+ const q=$('tq');q.addEventListener('input',()=>{st.q=q.value;pTim();const n=$('tq');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
+ const tc=$('tcust');if(tc)tc.addEventListener('change',()=>{store.set('titleCustom',tc.value.trim());pTim()});
+}
+const invLink=e=>location.href.split('#')[0]+'#undangan-'+seed(e.e+e.st)().toString(36).slice(2,10).toUpperCase();
+const dlgInv=document.createElement('dialog');dlgInv.setAttribute('aria-labelledby','invT');document.body.appendChild(dlgInv);
+function openInv(){
+ let m='link';const T0=curTitle();
+ dlgInv.innerHTML=`<form novalidate><div class="mh"><h3 id="invT">${t('invT')(T0)}</h3><button type="button" class="pillbtn" data-x>${X.L('close')}</button></div>
+  <div class="mb"><label><span>${t('email')}</span><input id="ie" type="email" autocomplete="off" placeholder="nama@contoh.co.id"></label>
+  <label><span>${t('name')}</span><input id="in" maxlength="60" autocomplete="off"></label>
+  <div><span class="hint" style="display:block;margin-bottom:6px;color:#c3cad8;font-weight:500;font-size:13px">${t('session')}</span><div class="checks">${X.sesi.map((x,i)=>x.s==='final'?'':`<label class="check"><input type="checkbox" value="${i}">${esc(x.n)}</label>`).join('')}</div></div>
+  <div><span class="hint" style="display:block;margin-bottom:6px;color:#c3cad8;font-weight:500;font-size:13px">${t('method')}</span><div class="seg" role="group"><button type="button" data-m="link" aria-pressed="true">${t('viaLink')}</button><button type="button" data-m="email" aria-pressed="false">${t('viaEmail')}</button></div></div>
+  <p class="err" id="ierr" role="alert"></p></div>
+  <div class="mf"><button type="button" class="btn ghost" data-x>${X.L('cancel')}</button><button class="btn" type="submit">${t('send')}</button></div></form>`;
+ dlgInv.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>dlgInv.close());
+ dlgInv.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{m=b.dataset.m;dlgInv.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+ dlgInv.querySelector('form').onsubmit=ev=>{ev.preventDefault();const e=$('ie').value.trim().toLowerCase(),ss=[...dlgInv.querySelectorAll('.checks input:checked')].map(c=>+c.value);
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)){$('ierr').textContent=t('eEmail');$('ie').focus();return}
+  if(!ss.length){$('ierr').textContent=t('eSess');return}
+  const ex=EV.find(x=>x.e===e);if(ex&&ss.every(s=>ex.ss.includes(s))){$('ierr').textContent=t('eDup');return}
+  const nm=$('in').value.trim()||e.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+  if(ex){ex.ss=[...new Set([...ex.ss,...ss])];ex.tot+=ss.length*4}else EV.unshift({n:nm,e,ss,st:'sent',d:0,tot:ss.length*4});
+  saveEV();dlgInv.close();pTim();
+  const row=EV.find(x=>x.e===e);toast({type:'success',title:t('invited'),desc:t('invitedD')(e,m),action:m==='link'?{label:t('copyLink'),run:()=>copy(invLink(row),t('linkCopied'))}:null,ms:8000})};
+ dlgInv.showModal();$('ie').focus();
+}
+
+/* ---------- Halaman: Hasil Penilaian ---------- */
+const critScores=c=>{const r=seed(c.n+'crit');return X.W.map(()=>Math.max(40,Math.min(100,Math.round((c.sc??70)+(r()-.5)*16))))};
+function rankList(sn){
+ const list=X.cands.filter(c=>c.s===sn&&c.sc!=null).map(c=>{const cs=critScores(c);const w=Math.round(cs.reduce((a,v,i)=>a+v*X.W[i],0)/100*100)/100;return{c,cs,w}});
+ const top=X.W.indexOf(Math.max(...X.W));
+ list.sort((a,b)=>b.w-a.w||b.cs[top]-a.cs[top]);
+ list.forEach((x,i)=>{const p=list[i-1];x.r=p&&p.w===x.w?p.r:i+1;x.tie=!!(p&&p.w===x.w)||!!(list[i+1]&&list[i+1].w===x.w)});
+ return list;
+}
+function pHasil(){
+ const ses=X.sesi[S.hasil.s]||X.sesi[0];if(!ses){host.innerHTML='';return}
+ const m=sMeta(ses),fin=ses.s==='final',list=rankList(ses.n),max=Math.max(...list.map(x=>x.w),100),N=X.L('w');
+ host.innerHTML=head(t('hasilT'),t('hasilP'),`<button class="btn ghost" data-act="editw">${X.L('setW')}</button><button class="btn" data-act="present">${t('present')}</button>`)+
+ `<section class="card"><div class="toolbar"><select id="hs" aria-label="${t('session')}">${X.sesi.map((x,i)=>`<option value="${i}"${i===S.hasil.s?' selected':''}>${esc(x.n)}</option>`).join('')}</select>
+  <span class="${fin?'badge-final':'badge-prov'}">${fin?t('fin'):t('prov')}</span>
+  <span class="tmeta">${t('progressL')}: ${ses.d}/${ses.t}</span></div>
+  <div class="ph" style="padding-bottom:6px"><div><h2>${t('visibility')}</h2><p>${t(m.vis==='priv'?'vPrivD':m.vis==='live'?'vLiveD':'vFinalD')}</p></div>
+  <div class="seg" role="group" aria-label="${t('visibility')}">${['priv','live','final'].map(v=>`<button type="button" data-vis="${v}" aria-pressed="${m.vis===v}">${t(v==='priv'?'vPriv':v==='live'?'vLive':'vFinal')}</button>`).join('')}</div></div>
+  ${list.length?`<div class="tscroll"><table class="tbl ranks"><thead><tr><th>${t('thRank')}</th><th>${t('thCand')}</th><th>${t('thScore')}</th><th class="hide-sm">${t('thCrit')}</th><th class="hide-sm">${t('thSub')}</th></tr></thead><tbody>
+  ${list.map(x=>{const r=seed(x.c.n+'ev'),tot=4+Math.floor(r()*5);return `<tr><td><div class="rk${x.r===1?' top':''}">${x.tie?'='+x.r:x.r}</div></td>
+   <td><div class="person">${X.ppHTML(x.c,0)}<div><b>${esc(x.c.n)}</b><small>${X.L('t_'+x.c.t)}</small>${x.tie?`<small class="tie">${t('tieNote')}</small>`:''}</div></div></td>
+   <td><span class="wscore">${nfx(x.w)}</span></td>
+   <td class="hide-sm"><div class="crit" role="img" aria-label="${x.cs.map((v,i)=>`${N[i]} ${v}`).join(', ')}">${x.cs.map((v,i)=>`<i title="${N[i]} ${v}" style="height:${v*.3}px;background:${X.WC[i]}"></i>`).join('')}</div></td>
+   <td class="hide-sm">${X.ticks(tot-(fin?0:Math.floor(r()*2)),tot,16)}</td></tr>`}).join('')}</tbody></table></div>
+  <div class="chips" style="padding:0 20px 16px">${N.map((n,i)=>`<span class="chip"><i style="background:${X.WC[i]}"></i>${n} ${X.W[i]}%</span>`).join('')}</div>`:`<div class="empty"><b>${t('noCand')}</b></div>`}
+ </section>
+ <section class="card"><div class="ph"><h2>${t('rulesT')}</h2></div><div class="rules">${['rule1','rule2','rule3','rule4'].map(k=>`<p>${t(k)}</p>`).join('')}</div></section>`;
+ $('hs').addEventListener('change',e=>{S.hasil.s=+e.target.value;pHasil()});
+}
+const pres=document.createElement('div');pres.className='present';pres.hidden=true;pres.setAttribute('role','dialog');pres.setAttribute('aria-modal','true');document.body.appendChild(pres);
+function openPresent(){
+ const ses=X.sesi[S.hasil.s]||X.sesi[0],fin=ses.s==='final',list=rankList(ses.n),max=Math.max(...list.map(x=>x.w),1),org=store.get('settings',DEF).org;
+ const now=new Date().toLocaleTimeString(X.lang==='en'?'en-GB':'id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':');
+ pres.innerHTML=`<div class="top"><img src="assets/logo-icon.png" alt=""><div><small style="color:#7d889c">${esc(org)}</small><h2>${esc(ses.n)}</h2></div>
+  <div class="meta"><span class="${fin?'badge-final':'badge-prov'}">${fin?t('fin'):t('prov')}</span><span>${t('progressL')} ${ses.d}/${ses.t}</span><button type="button" class="pillbtn" data-x>${t('exit')}</button></div></div>
+  <div class="rows">${list.slice(0,8).map(x=>`<div class="row"><span class="n">${x.tie?'='+x.r:x.r}</span>${X.ppHTML(x.c,0)}<div><b>${esc(x.c.n)}</b><div class="barp"><i style="width:${(x.w/max*100).toFixed(1)}%"></i></div></div><span class="s">${nfx(x.w)}</span></div>`).join('')||`<div class="empty"><b>${t('noCand')}</b></div>`}</div>
+  <div class="foot"><span>${t('lastUpd')} ${now}</span><span>${t('confid')}</span><span>chooseX</span></div>`;
+ pres.hidden=false;pres.querySelector('[data-x]').onclick=closePresent;pres.querySelector('[data-x]').focus();
+ try{pres.requestFullscreen&&pres.requestFullscreen().catch(()=>{})}catch(e){}
+}
+function closePresent(){pres.hidden=true;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!pres.hidden)closePresent()});
+
+/* ---------- Halaman: Laporan ---------- */
+function pLap(){
+ const inc=store.get('repInc',['score','rank','crit','prog']);
+ host.innerHTML=head(t('lapT'),t('lapP'))+
+ `<div class="grid2"><section class="card"><div class="ph"><h2>${t('repNew')}</h2></div><form class="rform" id="rf" novalidate>
+  <label><span>${t('session')}</span><select id="rs">${X.sesi.map((x,i)=>`<option value="${i}">${esc(x.n)}</option>`).join('')}</select></label>
+  <div><span class="hint" style="display:block;margin-bottom:6px;color:#c3cad8;font-weight:500;font-size:13px">${t('fmt')}</span><div class="seg" role="group" aria-label="${t('fmt')}"><button type="button" data-fmt="pdf" aria-pressed="${S.lapFmt==='pdf'}">PDF</button><button type="button" data-fmt="xls" aria-pressed="${S.lapFmt==='xls'}">Excel</button></div></div>
+  <div><span class="hint" style="display:block;margin-bottom:6px;color:#c3cad8;font-weight:500;font-size:13px">${t('include')}</span><div class="checks">${[['score','iScore'],['rank','iRank'],['crit','iCrit'],['prog','iProg'],['audit','iAudit']].map(([k,l])=>`<label class="check"><input type="checkbox" value="${k}"${inc.includes(k)?' checked':''}>${t(l)}</label>`).join('')}</div></div>
+  <div id="rprog" hidden><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="${t('genning')}"><i></i></div><small class="hint">${t('genning')}</small></div>
+  <p class="err" id="rerr" role="alert"></p>
+  <div><button class="btn" type="submit">${t('gen')}</button></div></form></section>
+ <section class="card"><div class="ph"><h2>${t('history')}</h2></div>${REP.length?`<ul class="rlist">${REP.map((r,i)=>`<li><span class="fmt ${r.f}">${r.f==='pdf'?'PDF':'XLSX'}</span><div><b>${esc(r.n)}</b><small>${X.fD(new Date(r.at))}, ${r.inc.map(k=>t({score:'iScore',rank:'iRank',crit:'iCrit',prog:'iProg',audit:'iAudit'}[k])).join(', ')}</small></div><button class="mini" data-dl="${i}">${t('dl')}</button></li>`).join('')}</ul>`:`<div class="empty"><b>${t('repEmpty')}</b>${t('repEmptyP')}</div>`}</section></div>`;
+ $('rf').addEventListener('submit',e=>{e.preventDefault();const sel=[...document.querySelectorAll('#rf .checks input:checked')].map(c=>c.value);
+  if(!sel.length){$('rerr').textContent=t('eInc');return}$('rerr').textContent='';store.set('repInc',sel);
+  const si=+$('rs').value,bar=document.querySelector('#rprog i'),pb=document.querySelector('#rprog .progress');$('rprog').hidden=false;let p=0;
+  const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;
+  const tm=setInterval(()=>{p+=8+Math.random()*14;if(p>=100){p=100;clearInterval(tm);
+   REP.unshift({n:`${X.sesi[si].n} ${new Date().toLocaleDateString('en-CA')}`,s:si,f:S.lapFmt,inc:sel,at:Date.now()});REP.splice(12);store.set('reports',REP);
+   toast({type:'success',title:t('repDone'),desc:REP[0].n});pLap();return}
+   bar.style.width=p+'%';pb.setAttribute('aria-valuenow',Math.round(p))},120)});
+}
+function download(i){
+ const r=REP[i];if(r.f==='pdf'){toast({title:t('pdfLater'),desc:r.n});return}
+ const ses=X.sesi[r.s]||X.sesi[0],list=rankList(ses.n),N=X.L('w');
+ const rows=[[t('thRank'),t('thCand'),X.L('cType'),t('thScore'),...N.map((n,i)=>`${n} (${X.W[i]}%)`)]];
+ list.forEach(x=>rows.push([x.tie?'='+x.r:x.r,x.c.n,X.L('t_'+x.c.t),x.w.toFixed(2),...x.cs]));
+ if(r.inc.includes('prog'))rows.push([],[t('progressL'),`${ses.d}/${ses.t}`]);
+ const csv='\uFEFF'+rows.map(rw=>rw.map(v=>{const s=String(v);return /[",;\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s}).join(';')).join('\r\n');
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=r.n.replace(/[^\w\- ]+/g,'').trim()+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+  if(false)toast({title:t('dlFail')})}catch(e){toast({type:'error',title:t('dlFail')})}
+}
+
+/* ---------- Halaman: Audit ---------- */
+function pAud(){
+ const st=S.aud,types=['score','submit','perm','session','final'],tl={score:'tScore',submit:'tSubmit',perm:'tPerm',session:'tSession',final:'tFinal'};
+ const rows=AUD.filter(a=>(st.f==='all'||a[4]===st.f)&&(a[3]+a[5]+a[6][X.lang]+a[7][X.lang]).toLowerCase().includes(st.q.toLowerCase()));
+ const days=[...new Set(rows.map(a=>a[0]))];
+ const dayLbl=d=>d===0?t('today'):d===1?t('yesterday'):X.fD(new Date(Date.now()-d*864e5));
+ host.innerHTML=head(t('audT'),t('audP'))+
+ `<section class="card"><div class="toolbar"><input type="search" id="aq" placeholder="${t('search')}" value="${esc(st.q)}" aria-label="${t('search')}">
+  <div class="fchips" role="group">${['all',...types].map(k=>`<button type="button" class="fchip" data-af="${k}" aria-pressed="${st.f===k}">${k==='all'?t('all'):t(tl[k])}<span class="n">${k==='all'?AUD.length:AUD.filter(a=>a[4]===k).length}</span></button>`).join('')}</div>
+  <span class="tmeta">${t('results')(rows.length)}</span></div>
+  ${rows.length?days.map(d=>`<div class="tday"><h3>${dayLbl(d)}</h3><ol class="tl">${rows.filter(a=>a[0]===d).map(a=>`<li><span class="avatar" style="background:${X.hueOf(a[3])};color:#fff">${a[2]}</span><div><p><b>${esc(a[3])}</b> ${esc(a[6][X.lang])}<span class="ttag tg-${a[4]}">${t(tl[a[4]])}</span></p><div class="det">${esc(a[5])}</div><div class="det">${esc(a[7][X.lang])}</div></div><time>${a[1]}</time></li>`).join('')}</ol></div>`).join(''):empty()}
+ </section>`;
+ const q=$('aq');q.addEventListener('input',()=>{st.q=q.value;pAud();const n=$('aq');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
+}
+
+/* ---------- Halaman: Pengaturan ---------- */
+const DEF={org:'Tim Operasional',tz:'Asia/Jakarta',scale:100,dec:2,tie:'tie2',vis:'live',auto:true,login:true,exp:24,tfa:true,reopen:true,nSubmit:true,nDue:true,nInv:false,nSync:true};
+let SET={...DEF,...store.get('settings',{})};
+const sw=(k)=>`<button type="button" class="switch" role="switch" data-sw="${k}" aria-checked="${!!SET[k]}" aria-label="${t('s'+k[0].toUpperCase()+k.slice(1))||k}"></button>`;
+const stepper=(k,min,max)=>`<span class="stepper"><button type="button" data-st="${k}" data-d="-1" aria-label="${t('dec')}">\u2212</button><input type="number" id="set-${k}" min="${min}" max="${max}" value="${SET[k]}" inputmode="numeric" data-sti="${k}"><button type="button" data-st="${k}" data-d="1" aria-label="${t('inc')}">+</button></span>`;
+const srow=(l,d,ctl)=>`<div class="srow"><div><b>${t(l)}</b><small>${t(d)}</small></div><div>${ctl}</div></div>`;
+const LIM={scale:[10,1000],dec:[0,3],exp:[1,168]};
+function pSet(){
+ const tab=S.set.tab,tabs=[['gen','tabGen'],['score','tabScore'],['sec','tabSec'],['notif','tabNotif']];
+ const body={
+  gen:srow('sOrg','sOrgD',`<input id="set-org" maxlength="60" value="${esc(SET.org)}">`)+
+   srow('sLang','sLangD',`<div class="seg" role="group"><button type="button" data-lang2="id" aria-pressed="${X.lang==='id'}">Indonesia</button><button type="button" data-lang2="en" aria-pressed="${X.lang==='en'}">English</button></div>`)+
+   srow('sTz','sTzD',`<select id="set-tz">${['Asia/Jakarta','Asia/Makassar','Asia/Jayapura'].map(z=>`<option${SET.tz===z?' selected':''}>${z}</option>`).join('')}</select>`),
+  score:srow('sScale','sScaleD',stepper('scale',10,1000))+srow('sDec','sDecD',stepper('dec',0,3))+
+   srow('sTie','sTieD',`<select id="set-tie">${['tie1','tie2','tie3'].map(v=>`<option value="${v}"${SET.tie===v?' selected':''}>${t(v)}</option>`).join('')}</select>`)+
+   srow('sVis','sVisD',`<select id="set-vis">${[['priv','vPriv'],['live','vLive'],['final','vFinal']].map(([v,l])=>`<option value="${v}"${SET.vis===v?' selected':''}>${t(l)}</option>`).join('')}</select>`)+
+   srow('sAuto','sAutoD',sw('auto')),
+  sec:srow('sLogin','sLoginD',sw('login'))+srow('sExp','sExpD',stepper('exp',1,168))+srow('s2fa','s2faD',sw('tfa'))+srow('sReopen','sReopenD',sw('reopen')),
+  notif:srow('nSubmit','nSubmitD',sw('nSubmit'))+srow('nDue','nDueD',sw('nDue'))+srow('nInv','nInvD',sw('nInv'))+srow('nSync','nSyncD',sw('nSync'))
+ };
+ host.innerHTML=head(t('setT'),t('setP'))+
+ `<section class="card"><div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" id="tab-${k}" aria-controls="panel" aria-selected="${tab===k}" tabindex="${tab===k?0:-1}" data-tab="${k}">${t(l)}</button>`).join('')}</div>
+  <div class="spanel" id="panel" role="tabpanel" aria-labelledby="tab-${tab}">${body[tab]}</div>
+  <div class="sfoot"><button type="button" class="btn ghost" data-act="sreset">${t('reset')}</button><button type="button" class="btn" data-act="ssave">${t('save')}</button></div></section>`;
+ const bind=(id,k,num)=>{const el=$(id);if(el)el.addEventListener('change',()=>{SET[k]=num?+el.value:el.value})};
+ bind('set-org','org');bind('set-tz','tz');bind('set-tie','tie');bind('set-vis','vis');
+ host.querySelectorAll('[data-sti]').forEach(el=>el.addEventListener('change',()=>{const k=el.dataset.sti,[a,b]=LIM[k];const v=Math.max(a,Math.min(b,parseInt(el.value,10)||a));SET[k]=v;el.value=v}));
+}
+const tabKeys=['gen','score','sec','notif'];
+
+/* ---------- Router + event delegation ---------- */
+const PAGES={sesi:[pSesi,'sesiT'],kandidat:[pKand,'kandT'],tim:[pTim,null],hasil:[pHasil,'hasilT'],laporan:[pLap,'lapT'],audit:[pAud,'audT'],pengaturan:[pSet,'setT']};
+const route=()=>{const h=location.hash.slice(1);return PAGES[h]?h:'beranda'};
+function render(){
+ const r=route(),menu=X.L('menu'),idx=['beranda',...Object.keys(PAGES)].indexOf(r);
+ document.querySelectorAll('#nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+r;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ $('crumbB').textContent=menu[idx]||menu[0];
+ document.title='chooseX - '+(r==='beranda'?X.L('title'):menu[idx]);
+ dash.hidden=r!=='beranda';host.hidden=r==='beranda';
+ if(r!=='beranda')PAGES[r][0]();
+}
+let lastR=route();
+addEventListener('hashchange',()=>{const r=route();render();if(r!==lastR){scrollTo(0,0);lastR=r;document.getElementById('app').classList.remove('open')}});
+host.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.act==='new')X.newSession();
+ else if(d.act==='addc')X.addCand();
+ else if(d.act==='inv')openInv();
+ else if(d.act==='present')openPresent();
+ else if(d.act==='editw')X.editW();
+ else if(d.act==='ssave'){const o=$('set-org');if(o)SET.org=o.value.trim()||DEF.org;store.set('settings',SET);toast({type:'success',title:t('savedS')})}
+ else if(d.act==='sreset'){SET={...DEF};store.set('settings',SET);pSet();toast({title:t('resetS')})}
+ else if(d.f){S.sesi.f=d.f;pSesi()}
+ else if(d.sort){const s=S.sesi.sort;s.d=s.k===d.sort?-s.d:1;s.k=d.sort;pSesi()}
+ else if(d.det)X.openS(+d.det);
+ else if(d.code)openCode(+d.code);
+ else if(d.tg){const x=X.sesi[+d.tg];x.s=x.s==='on'?'pause':'on';X.redraw();pSesi();toast({type:'success',title:t(x.s==='on'?'activated':'paused'),desc:x.n})}
+ else if(d.ty){S.kand.ty=d.ty;pKand()}
+ else if(d.title){store.set('title',d.title);pTim()}
+ else if(d.tf){S.tim.f=d.tf;pTim()}
+ else if(d.resend){const ev=EV[+d.resend];ev.st='sent';saveEV();pTim();toast({type:'success',title:t('resent'),desc:ev.e})}
+ else if(d.copyl)copy(invLink(EV[+d.copyl]),t('linkCopied'));
+ else if(d.vis){sMeta(X.sesi[S.hasil.s]).vis=d.vis;pHasil()}
+ else if(d.fmt){S.lapFmt=d.fmt;host.querySelectorAll('[data-fmt]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}
+ else if(d.dl)download(+d.dl);
+ else if(d.af){S.aud.f=d.af;pAud()}
+ else if(d.tab){S.set.tab=d.tab;pSet();$('tab-'+d.tab).focus()}
+ else if(d.lang2){const l=document.querySelector(`.lang button[data-l="${d.lang2}"]`);if(l)l.click()}
+ else if(d.sw){SET[d.sw]=!SET[d.sw];b.setAttribute('aria-checked',String(SET[d.sw]))}
+ else if(d.st){const k=d.st,[a,c]=LIM[k];SET[k]=Math.max(a,Math.min(c,SET[k]+(+d.d)*(e.shiftKey?5:1)));$('set-'+k).value=SET[k]}
+});
+host.addEventListener('keydown',e=>{const tb=e.target.closest('[role=tab]');if(!tb)return;const i=tabKeys.indexOf(tb.dataset.tab);let n=null;
+ if(e.key==='ArrowRight')n=(i+1)%4;else if(e.key==='ArrowLeft')n=(i+3)%4;else if(e.key==='Home')n=0;else if(e.key==='End')n=3;
+ if(n!=null){e.preventDefault();S.set.tab=tabKeys[n];pSet();$('tab-'+tabKeys[n]).focus()}});
+['dlg','dlgC','dlgS','dlgW'].forEach(id=>{const d=$(id);if(d)d.addEventListener('close',()=>{if(route()!=='beranda')render()})});
+window.CXpages={render};
+render();
+}
