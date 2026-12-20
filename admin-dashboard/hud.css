@@ -1,0 +1,109 @@
+/* chooseX HUD: gaya dari video referensi (garis progres, garis kontur, sudut HUD, balon chat, ticker live) */
+
+/* Garis progres saat pindah halaman */
+.hudbar{position:fixed;left:0;top:0;height:2px;width:100%;z-index:60;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);opacity:0;background:linear-gradient(90deg,#2f6bff,#9cc0ff);box-shadow:0 0 12px rgba(77,134,255,.9)}
+.hudbar.go{opacity:1;transform:scaleX(1);transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.hudbar.done{opacity:0;transition:opacity .4s .1s}
+
+/* Garis kontur bergerak di latar */
+.hudlines{position:fixed;top:0;bottom:0;left:264px;right:0;width:calc(100% - 264px);height:100%;z-index:0;pointer-events:none;opacity:.9}
+@media(max-width:900px){.hudlines{left:0;width:100%}}
+
+/* Menu samping: kapsul bergaris HUD */
+nav a{border:1px solid transparent}
+nav a:hover{border-color:rgba(143,180,255,.18)}
+.navpill::before{content:"";position:absolute;left:-1px;top:10px;bottom:10px;width:3px;border-radius:2px;background:#8fb4ff;box-shadow:0 0 12px rgba(143,180,255,.9)}
+
+/* Sudut HUD pada kartu */
+.card,.stat{position:relative}
+.card::after,.stat::after{content:"";position:absolute;inset:-5px;pointer-events:none;opacity:.28;transition:opacity .35s,inset .35s;
+  background:
+    linear-gradient(#8fb4ff,#8fb4ff) left top/14px 1.5px no-repeat,linear-gradient(#8fb4ff,#8fb4ff) left top/1.5px 14px no-repeat,
+    linear-gradient(#8fb4ff,#8fb4ff) right top/14px 1.5px no-repeat,linear-gradient(#8fb4ff,#8fb4ff) right top/1.5px 14px no-repeat,
+    linear-gradient(#8fb4ff,#8fb4ff) left bottom/14px 1.5px no-repeat,linear-gradient(#8fb4ff,#8fb4ff) left bottom/1.5px 14px no-repeat,
+    linear-gradient(#8fb4ff,#8fb4ff) right bottom/14px 1.5px no-repeat,linear-gradient(#8fb4ff,#8fb4ff) right bottom/1.5px 14px no-repeat}
+.card:hover::after,.stat:hover::after{opacity:.85;inset:-8px}
+
+/* Judul halaman muncul per kata */
+.hw{display:inline-block;opacity:0;filter:blur(10px);transform:translateY(12px);animation:hwIn .8s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes hwIn{to{opacity:1;filter:none;transform:none}}
+
+/* Tombol utama dengan kilau */
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);transition:left .7s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.btn:hover::after{left:120%}
+
+/* Toast seperti balon chat */
+.toast{border-radius:18px 18px 18px 6px;background:linear-gradient(160deg,rgba(40,52,90,.75),rgba(14,20,40,.9));border:1px solid rgba(140,175,255,.45);box-shadow:0 0 0 1px rgba(77,134,255,.15),0 18px 50px rgba(0,0,0,.55),0 0 40px rgba(47,107,255,.25);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+@media(min-width:901px){.toasts{bottom:56px}}
+
+/* Ticker live di bawah */
+.hudtick{position:fixed;left:264px;right:0;bottom:0;height:36px;z-index:14;display:flex;align-items:center;overflow:hidden;background:rgba(6,9,18,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid rgba(77,134,255,.25)}
+.hudtick .lv{flex:none;height:100%;display:flex;align-items:center;gap:8px;padding:0 16px;font:600 11px/1 Inter,sans-serif;letter-spacing:.12em;color:#fff;background:#0a1128;position:relative;border-right:1px solid rgba(77,134,255,.25);z-index:1}
+.hudtick .lv b{background:#e23b4e;border-radius:5px;padding:3px 7px;font-weight:600}
+.hudtick .tr{display:flex;flex:none;width:max-content;animation:hudMq 60s linear infinite}
+.hudtick:hover .tr{animation-play-state:paused}
+.hudtick .it{display:flex;flex:none;align-items:center;gap:10px;padding:0 22px;white-space:nowrap;font-size:12.5px;color:#9fb0d0}
+.hudtick .it b{color:#e6edff;font-weight:600}
+.hudtick .it em{font-style:normal;font-family:var(--display,Oswald),sans-serif;color:#8fb4ff;letter-spacing:.04em}
+.hudtick .sp{width:22px;height:1px;background:linear-gradient(90deg,transparent,#4d86ff,transparent);transform:rotate(-30deg);flex:none}
+@keyframes hudMq{to{transform:translateX(-50%)}}
+@media(min-width:901px){.content{padding-bottom:84px}}
+@media(max-width:900px){.hudtick{display:none}}
+
+/* Cincin HUD bersegmen */
+.hring{position:absolute;right:22px;top:50%;width:86px;height:86px;transform:translateY(-50%);pointer-events:none}
+.hring svg{width:100%;height:100%;overflow:visible}
+.hring .seg0{stroke:rgba(143,180,255,.16)}
+.hring .seg1{stroke:#6f9cff;filter:drop-shadow(0 0 4px rgba(77,134,255,.9))}
+.hring .rot{transform-origin:50% 50%;animation:hrRot 18s linear infinite}
+.hring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display,Oswald),sans-serif;font-weight:500;font-size:19px;color:#fff}
+@keyframes hrRot{to{transform:rotate(360deg)}}
+.stat.has-ring{padding-right:120px}
+@media(max-width:600px){.hring{display:none}.stat.has-ring{padding-right:16px}}
+
+/* Cincin dekoratif di hero */
+.hero .horb{position:absolute;right:220px;top:50%;width:220px;height:220px;transform:translateY(-50%);pointer-events:none;opacity:.7}
+.hero .horb i{position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(143,180,255,.35);animation:hrRot 30s linear infinite}
+.hero .horb i:nth-child(2){inset:26px;border-style:solid;border-color:transparent;border-top-color:rgba(143,180,255,.7);border-right-color:rgba(143,180,255,.25);animation-duration:8s;animation-direction:reverse}
+.hero .horb i:nth-child(3){inset:56px;border:1px dashed rgba(143,180,255,.25);animation-duration:20s}
+@media(max-width:1180px){.hero .horb{right:-40px;opacity:.45}}
+
+/* Garis bawah angka statistik yang berjalan */
+.stat .num{position:relative}
+.stat .hline{display:block;height:2px;border-radius:1px;background:rgba(143,180,255,.14);overflow:hidden;margin:2px 0 10px}
+.stat .hline i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f6bff,#9cc0ff);box-shadow:0 0 8px rgba(77,134,255,.8);transition:width 1.2s cubic-bezier(.22,1,.36,1)}
+
+/* Baris tabel: sapuan cahaya saat disorot */
+.tbl tbody tr{position:relative;transition:background .3s}
+.tbl tbody tr:hover{background:linear-gradient(90deg,rgba(47,107,255,.10),rgba(47,107,255,.02) 60%,transparent)}
+.tbl tbody tr:hover td:first-child{box-shadow:inset 2px 0 0 #6f9cff}
+
+/* Kartu kandidat: miring 3D mengikuti kursor */
+.ctile{transform-style:preserve-3d;will-change:transform}
+.ctile.tilt{transition:transform .12s linear,border-color .3s}
+.ctile:hover{border-color:rgba(143,180,255,.45)}
+
+/* Hasil: baris naik bergantian, bar kriteria tersusun keping demi keping */
+.hud-rise{animation:hudRise .7s cubic-bezier(.22,1,.36,1) both}
+@keyframes hudRise{from{opacity:0;transform:translateY(16px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.crit i{transition:transform .7s cubic-bezier(.34,1.56,.64,1),opacity .5s}
+.crit.apart i{opacity:0}
+.rk.top{text-shadow:0 0 18px rgba(143,180,255,.8)}
+
+/* Audit: denyut cahaya berjalan di garis waktu */
+.tl{position:relative}
+.tl::after{content:"";position:absolute;left:-2px;top:0;width:2px;height:90px;background:linear-gradient(180deg,transparent,#9cc0ff,transparent);box-shadow:0 0 10px rgba(143,180,255,.9);animation:tlRun 5s linear infinite;pointer-events:none}
+@keyframes tlRun{from{top:-90px}to{top:100%}}
+
+/* Pengaturan: indikator tab yang meluncur */
+.tabs{position:relative}
+.tabs button[aria-selected=true]{border-bottom-color:transparent!important}
+.tabpill{position:absolute;bottom:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,#2f6bff,#9cc0ff);box-shadow:0 0 10px rgba(77,134,255,.9);transition:transform .45s cubic-bezier(.34,1.56,.64,1),width .45s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+
+/* Laporan: pilihan format seperti kartu HUD */
+.check{transition:border-color .25s,box-shadow .25s}
+.check:has(input:checked){border-color:rgba(143,180,255,.55);box-shadow:0 0 16px rgba(47,107,255,.25)}
+
+@media(prefers-reduced-motion:reduce){.hudtick .tr{animation-duration:200s}.tl::after,.hring .rot,.hero .horb i{animation:none}}
+.hudtick .it .o{color:#6f86b3}
