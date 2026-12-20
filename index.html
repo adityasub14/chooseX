@@ -684,6 +684,36 @@ h2{font-size:clamp(26px,3.2vw,40px)}
   .links.open{display:flex;flex-direction:column;position:absolute;top:68px;left:0;right:0;background:#05070c;border-bottom:1px solid var(--line);padding:12px 20px;gap:8px}
   .links.open a{padding:10px 16px}
 }
+
+/* ===== Category menu ===== */
+.catbar{position:relative;z-index:6;margin-bottom:18px;display:flex}
+.catbtn{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.03);border:1px solid rgba(143,180,255,.3);border-radius:14px;padding:10px 16px 10px 14px;text-align:left;transition:border-color .25s,background .25s;min-width:260px}
+.catbtn:hover,.catbtn[aria-expanded=true]{border-color:rgba(143,180,255,.7);background:rgba(47,107,255,.1)}
+.catbtn .hb{width:18px;display:grid;gap:4px;flex:none}
+.catbtn .hb i{display:block;height:2px;border-radius:1px;background:#cfe0ff;transition:transform .3s,opacity .3s}
+.catbtn[aria-expanded=true] .hb i:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.catbtn[aria-expanded=true] .hb i:nth-child(2){opacity:0}
+.catbtn[aria-expanded=true] .hb i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.catbtn .cl small{display:block;font-size:11px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.catbtn .cl b{display:block;font-size:15px;font-weight:600;color:#fff}
+.catbtn em{margin-left:auto;font-style:normal;font-size:12px;color:var(--blue3);border:1px solid rgba(143,180,255,.3);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.catpanel{position:absolute;left:0;top:calc(100% + 10px);width:min(760px,calc(100vw - 48px));background:rgba(8,12,24,.97);border:1px solid rgba(143,180,255,.35);border-radius:18px;box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 40px rgba(47,107,255,.2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:18px;animation:cpin .25s cubic-bezier(.2,.8,.2,1)}
+.catpanel[hidden]{display:none}
+@keyframes cpin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.catgroups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.catg small,.catmodes small{display:block;font-size:11px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.catg div{display:flex;flex-wrap:wrap;gap:6px}
+.catg button{background:transparent;font-size:13px;font-weight:500;color:#c3cad8;border:1px solid var(--line2);border-radius:999px;padding:6px 12px;transition:all .2s}
+.catg button:hover{border-color:rgba(143,180,255,.6);color:#fff}
+.catg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.catmodes{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+@media (max-width:760px){
+  .catbtn{width:100%;min-width:0}
+  .catpanel{width:100%;max-height:70vh;overflow:auto}
+  .catgroups{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .modes{flex-direction:column}
+}
+@media (min-width:761px) and (max-width:1100px){.catgroups{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -759,11 +789,16 @@ h2{font-size:clamp(26px,3.2vw,40px)}
       <h2 data-i="hArena"></h2>
       <p data-i="pArena"></p>
     </div>
-    <div class="actl rv">
-      <div class="acts" id="acts" role="group"></div>
-      <div class="modes" id="modes" role="group">
-        <button type="button" data-m="1" aria-pressed="true"><b>1</b><span><strong data-i="mSolo"></strong><span data-i="mSoloS"></span></span></button>
-        <button type="button" data-m="4" aria-pressed="false"><b>4</b><span><strong data-i="mFour"></strong><span data-i="mFourS"></span></span></button>
+    <div class="catbar rv" id="catbar">
+      <button class="catbtn" type="button" id="catbtn" aria-expanded="false" aria-controls="catpanel"><span class="hb" aria-hidden="true"><i></i><i></i><i></i></span><span class="cl"><small data-i="catL">Kategori</small><b id="catCur"></b></span><em id="catMode"></em></button>
+      <div class="catpanel" id="catpanel" hidden>
+        <div class="catgroups" id="catgroups"></div>
+        <div class="catmodes"><small data-i="modeL">Cara tampil</small>
+          <div class="modes" id="modes" role="group">
+            <button type="button" data-m="1" aria-pressed="true"><b>1</b><span><strong data-i="mSolo"></strong><span data-i="mSoloS"></span></span></button>
+            <button type="button" data-m="4" aria-pressed="false"><b>4</b><span><strong data-i="mFour"></strong><span data-i="mFourS"></span></span></button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="frame rv" id="astageF">
@@ -1036,25 +1071,33 @@ h2{font-size:clamp(26px,3.2vw,40px)}
 
 <script>
 const T={
-id:{nKenal:'Kenalan',nArena:'Di Lapangan',nFeat:'Fitur',nHow:'Cara Kerja',nUse:'Penggunaan',login:'Masuk',signup:'Daftar',menu:'Menu',toDash:'Buka dasbor demo',
+id:{nKenal:'Kenalan',nArena:'Simulasi',nFeat:'Fitur',nHow:'Cara Kerja',nUse:'Penggunaan',login:'Masuk',signup:'Daftar',menu:'Menu',toDash:'Buka dasbor demo',
 tag1:'Score Together',tag2:'Decide with Confidence',
 inLabel:'Kenalan dengan chooseX',inHint:'Gulir pelan',inH1a:'Nilai bersama',inH1b:'Lihat bersama',
 inHello:'Halo, aku pemandu chooseX, yuk kenalan dulu',
 inBeats:[
- ['Apa itu chooseX','Papan nilai bersama untuk sekolah','Guru, pelatih, dan panelis memberi nilai lewat ponsel masing-masing, lalu hasilnya terkumpul sendiri tanpa rekap manual','Juri cukup pegang ponsel, kertas nilai boleh istirahat'],
+ ['Apa itu chooseX','Papan nilai bersama untuk semua keperluan','Juri, pewawancara, dan panelis memberi nilai lewat ponsel masing-masing, lalu hasilnya terkumpul sendiri tanpa rekap manual','Juri cukup pegang ponsel, kertas nilai boleh istirahat'],
  ['Giliran tampil','Maju, tampil, langsung dapat nilai','Sendirian atau berempat sekaligus, nilai dari setiap panelis masuk detik itu juga tanpa antre rekap','Mau berempat sekaligus juga bisa, tinggal pilih pesertanya'],
- ['Kenapa penting','Semua orang melihat nilai yang sama','Begitu panelis menekan kirim, layar hasil di depan ikut berubah sehingga peserta, pembina, dan penonton melihat angka yang sesungguhnya','Tidak ada nilai titipan, semuanya tercatat dan terlihat'],
+ ['Kenapa penting','Semua orang melihat nilai yang sama','Begitu panelis menekan kirim, layar hasil di depan ikut berubah sehingga peserta, panitia, dan penonton melihat angka yang sesungguhnya','Tidak ada nilai titipan, semuanya tercatat dan terlihat'],
  ['Siap dicoba','Penilaian transparan mulai hari ini','Tanpa ruang untuk permainan orang dalam, tanpa menunggu pengumuman besok pagi','Ayo mulai, aku tunggu di dalam']],
 inStats:[['Panelis','5'],['Kriteria','4'],['Peserta','24']],inStep:'Peserta maju',inShot:'Layar hasil',inReady:'Hasil siap diumumkan',inStart:'Daftar gratis',inSee:'Lihat di lapangan',
-tick:[['Seleksi Paskibra','Laras Ayu','88,40'],['Pramuka Penggalang','Regu Elang','91,25'],['Lomba PMR','Tim Melati','86,70'],['Ujian Praktik Lari','Bayu Saputra','84,10'],['Lomba Pidato','Nadia Putri','89,95'],['Seleksi Paskibra','Dimas Arya','87,05']],
-kArena:'Di lapangan',hArena:'Dari lapangan upacara sampai aula sekolah',pArena:'Pilih kegiatannya, pilih cara pesertanya maju, lalu lihat bagaimana nilai dari setiap panelis langsung naik ke layar',
+tick:[['Pitching Startup','Lumbung Tani','88,40'],['Rekrutmen Analis Data','Sari Wulandari','91,25'],['Kejuaraan Pencak Silat','Raka Aditya','86,70'],['Seleksi Jabatan','Lina Marlina','84,10'],['Lomba Inovasi Daerah','Desa Sukamaju','89,95'],['Hackathon Kota','Tim Nebula','87,05']],
+kArena:'Simulasi live',hArena:'Satu papan nilai untuk semua keperluan',pArena:'Buka menu kategori, pilih kebutuhanmu, lalu lihat nilai setiap panelis langsung naik ke layar',
 acts:[
- {k:'pramuka',n:'Pramuka',c:['Tali temali','Semaphore','Kerja regu','Baris berbaris'],ppl:['Regu Elang','Regu Rajawali','Regu Kenari','Regu Merpati','Regu Melati','Regu Mawar','Regu Anggrek','Regu Kenanga']},
- {k:'pmr',n:'PMR',c:['Pertolongan pertama','Teknik tandu','Kecepatan','Ketepatan'],ppl:['Tim Melati','Tim Cempaka','Tim Teratai','Tim Dahlia','Tim Seroja','Tim Kamboja','Tim Bakung','Tim Lili']},
- {k:'olahraga',n:'Olahraga',c:['Teknik','Kecepatan','Ketahanan','Sportivitas'],ppl:['Bayu Saputra','Citra Wulan','Andi Pratama','Rina Kartika','Yoga Fadli','Maya Sari','Hendra Putra','Intan Nur']},
- {k:'seni',n:'Seni dan Lomba',c:['Penguasaan materi','Ekspresi','Kreativitas','Penampilan'],ppl:['Nadia Putri','Arif Hidayat','Larasati W','Fajar Nugroho','Citra Anggi','Rizky Fauzan','Putri Ayu','Galih R']},
- {k:'akademik',n:'Lomba Akademik',c:['Ketepatan jawaban','Penalaran','Kecepatan','Presentasi'],ppl:['Aisyah Putri','Rafi Pratama','Nabila Sari','Kevin Wijaya','Dinda Ayu','Farhan Maulana','Keisha Rahma','Bagas Aditya']},
- {k:'paskibra',n:'Paskibra',c:['Sikap sempurna','Langkah tegap','Kekompakan','Ketegasan'],ppl:['Laras Ayu','Dimas Arya','Salsa Bila','Reza Fahmi','Tiara Putri','Gilang Ramadhan','Ayu Lestari','Fikri Hakim']}],
+ {g:'biz',k:'rekrut',n:'Rekrutmen karyawan',c:['Kompetensi teknis','Komunikasi','Pemecahan masalah','Kecocokan budaya'],ppl:['Dimas Pratama','Sari Wulandari','Andre Kusuma','Nadia Rahma','Bayu Saputra','Citra Lestari','Fajar Nugroho','Intan Permata']},
+ {g:'biz',k:'kinerja',n:'Penilaian kinerja',c:['Pencapaian target','Kualitas kerja','Kolaborasi','Inisiatif'],ppl:['Rina Kartika','Hendra Wijaya','Maya Sari','Yoga Pranata','Dewi Lestari','Arif Hidayat','Putri Ayu','Galih Ramadhan']},
+ {g:'startup',k:'pitch',n:'Pitching startup',c:['Masalah dan solusi','Model bisnis','Kekuatan tim','Traksi'],ppl:['Lumbung Tani','Kirimin','Sehatku','Belajarin','Pasar Rakyat','Rumah Rapi','Dompet Hijau','Antar Jemput']},
+ {g:'startup',k:'hackathon',n:'Hackathon dan demo day',c:['Inovasi','Kualitas teknis','Dampak','Presentasi'],ppl:['Tim Nebula','Tim Orbit','Tim Kode Kopi','Tim Aurora','Tim Pixel','Tim Arunika','Tim Sagara','Tim Kalandra']},
+ {g:'gov',k:'jabatan',n:'Seleksi jabatan',c:['Kompetensi manajerial','Integritas','Wawasan kebijakan','Presentasi'],ppl:['Bambang Sutrisno','Lina Marlina','Rudi Hartono','Wulan Sari','Agus Salim','Ratna Dewi','Teguh Santoso','Yuni Astuti']},
+ {g:'gov',k:'inovasi',n:'Lomba inovasi daerah',c:['Kebaruan','Manfaat publik','Keberlanjutan','Kemudahan ditiru'],ppl:['Desa Sukamaju','Desa Mekarsari','Desa Sidomulyo','Desa Tanjung','Desa Cibodas','Desa Karangsari','Desa Pagerwangi','Desa Sindang']},
+ {g:'sport',k:'silat',n:'Pencak silat',c:['Teknik','Kekuatan','Kecepatan','Penghayatan'],ppl:['Raka Aditya','Salsa Bila','Fikri Hakim','Tiara Putri','Reza Fahmi','Ayu Lestari','Gilang Ramadhan','Laras Ayu']},
+ {g:'sport',k:'senam',n:'Senam',c:['Tingkat kesulitan','Eksekusi','Artistik','Pendaratan'],ppl:['Kirana Dewi','Alya Putri','Bima Saputra','Nayla Sari','Rafa Pratama','Keisha Rahma','Dafa Maulana','Zahra Ayu']},
+ {g:'edu',k:'akademik',n:'Lomba akademik',c:['Ketepatan jawaban','Penalaran','Kecepatan','Presentasi'],ppl:['Aisyah Putri','Rafi Pratama','Nabila Sari','Kevin Wijaya','Dinda Ayu','Farhan Maulana','Keisha Rahma','Bagas Aditya']},
+ {g:'edu',k:'pramuka',n:'Pramuka',c:['Tali temali','Semaphore','Kerja regu','Baris berbaris'],ppl:['Regu Elang','Regu Rajawali','Regu Kenari','Regu Merpati','Regu Melati','Regu Mawar','Regu Anggrek','Regu Kenanga']},
+ {g:'edu',k:'pmr',n:'PMR',c:['Pertolongan pertama','Teknik tandu','Kecepatan','Ketepatan'],ppl:['Tim Melati','Tim Cempaka','Tim Teratai','Tim Dahlia','Tim Seroja','Tim Kamboja','Tim Bakung','Tim Lili']},
+ {g:'edu',k:'seni',n:'Seni dan pentas',c:['Penguasaan materi','Ekspresi','Kreativitas','Penampilan'],ppl:['Nadia Putri','Arif Hidayat','Larasati W','Fajar Nugroho','Citra Anggi','Rizky Fauzan','Putri Ayu','Galih R']},
+ {g:'edu',k:'paskibra',n:'Paskibra',c:['Sikap sempurna','Langkah tegap','Kekompakan','Ketegasan'],ppl:['Laras Ayu','Dimas Arya','Salsa Bila','Reza Fahmi','Tiara Putri','Gilang Ramadhan','Ayu Lestari','Fikri Hakim']}],
+catG:{biz:'Perusahaan',startup:'Startup',gov:'Instansi pemerintah',sport:'Cabang olahraga',edu:'Pendidikan'},catL:'Kategori',modeL:'Cara tampil',catOpen:'Pilih kategori',
 mSolo:'Satu per satu',mFour:'Berempat',mSoloS:'peserta maju bergantian',mFourS:'peserta dinilai sekaligus',
 aField:'Lapangan',aTurn:'Giliran',aPanel:'Panelis',aScreen:'Layar hasil',aCrit:'Kriteria dan bobot',aWait:'menilai',aEmpty:'Menunggu nilai pertama dari panelis',aSent:'terkirim',aAvg:'Rata-rata panelis',aLive:'Semua panelis menilai sendiri, layar hanya menampilkan hasil gabungan',
 kSplit:'Dulu dan sekarang',hSplit:'Rekap di balik meja atau angka di depan semua orang',pSplit:'Geser garis di tengah untuk membandingkan',
@@ -1073,7 +1116,7 @@ asg:(a,b)=>`${a} dari ${b} lembar nilai rampung`,upd:s=>s<2?'Diperbarui barusan'
 flT:'Raka Pratama baru saja mengirim',flS:'Nadia Putri, tiga kriteria terisi',flOk:'Masuk ke server, ranking ikut bergeser',
 kWhy:'Mengapa chooseX',hWhy:'Rekap manual adalah tempat keputusan baik tergelincir',pWhy:'Kertas skor yang tercecer, rumus spreadsheet yang tak sengaja tertimpa, penilai yang terlewat satu peserta, kekeliruan sekecil itu cukup untuk membalik ranking dan chooseX menutup celahnya satu per satu',
 why:[['Ranking yang bergerak bersama ruangan','Begitu penilai menekan kirim, angka di layar ikut berubah tanpa jeda menunggu seseorang selesai menjumlah'],['Satu timbangan untuk semua','Rubrik, skala, dan bobot berlaku sama bagi setiap penilai, dan perhitungan berbobot terjadi di server di luar jangkauan perangkat siapa pun'],['Setiap angka punya riwayat','Siapa mengubah apa, kapan, dan atas izin siapa, termasuk finalisasi dan pembukaan ulang yang meninggalkan jejak permanen'],['Ponsel penilai sudah cukup','Undangan, kode sesi, atau QR Code mengantar penilai langsung ke lembar nilainya tanpa aplikasi yang perlu dipasang'],['Sinyal hilang, skor tetap utuh','Draf tersimpan setiap kali jari berhenti mengetik, dan saat koneksi kembali perubahan terkirim sekali, tidak berlipat'],['Kerahasiaan yang bisa diatur','Tentukan siapa melihat apa, hanya admin, hasil sementara untuk penonton, atau baru dibuka setelah final']],
-qs:[['Apa itu chooseX?','#kenal'],['Dipakai di mana saja?','#lapangan'],['Bagaimana cara kerjanya?','#cara-kerja'],['Kenapa lebih transparan?','#transparan'],['Fitur apa saja?','#fitur']],
+qs:[['Apa itu chooseX?','#kenal'],['Bisa untuk apa saja?','#lapangan'],['Bagaimana cara kerjanya?','#cara-kerja'],['Kenapa lebih transparan?','#transparan'],['Fitur apa saja?','#fitur']],
 kHow:'Cara Kerja',hHow:'Dari rubrik ke ranking dalam empat gerakan',pHow:'Admin menata panggungnya sekali, selebihnya penilai cukup memegang ponsel dan hasilnya menyusun dirinya sendiri',
 steps:[['Buat Sesi','Tentukan peserta, kriteria, bobot, dan aturan penilaian','Sesi Baru'],['Undang Tim Penilai','Bagikan undangan, kode sesi, atau QR Code','Undangan'],['Berikan Penilaian','Penilai memberikan skor dari ponsel masing-masing','Ponsel Penilai'],['Pantau Hasilnya','Lihat progres, hasil sementara, dan ranking di dasbor','Dasbor Hasil']],
 sName:'Nama sesi',c1:'Prestasi akademik',c2:'Wawancara',c3:'Esai motivasi',totW:'Total bobot',codeL:'Kode sesi',codeExp:'Berlaku 48 jam, tetap wajib masuk akun',qrLabel:'QR Code sesi',
@@ -1082,32 +1125,40 @@ ph3:'Kandidat 3 dari 5',phSub:'Kandidat beasiswa',autosave:'Draf tersimpan otoma
 kFeat:'Fitur',hFeat:'Dibangun untuk penilaian yang tak boleh keliru',pFeat:'Setiap fitur menjawab satu pertanyaan yang biasanya muncul setelah pengumuman, benarkah angkanya?',
 feat:[['Siklus sesi utuh','Draf, aktif, jeda, tutup, final, dan setiap fase punya aturan mainnya sendiri'],['Bobot yang wajib genap','Konfigurasi kriteria yang totalnya bukan tepat 100% ditolak sejak awal'],['Agregasi yang jujur','Skor tiap penilai dihitung terpisah, lalu digabung dengan bobot setara'],['Simpan tanpa diminta','Status simpan selalu jujur, menyimpan, tersimpan, atau menunggu sinyal'],['Terkunci setelah final','Membuka ulang butuh izin dan meninggalkan catatan audit'],['Jejak audit','Riwayat skor, izin, dan perubahan sesi yang bisa ditelusuri mundur'],['Aturan saat seri','Peringkat bersama, pemecah seri per kriteria, atau putusan admin'],['Laporan siap arsip','PDF dan Excel berisi skor, ranking, kriteria, dan progres']],
 kUse:'Penggunaan',hUse:'Satu mesin penilaian, banyak panggung',pUse:'Di mana pun ada beberapa penilai, beberapa peserta, dan rubrik yang jelas, chooseX menemukan tempatnya',orbHint:'Gerakkan kursor di sekitar lingkaran',
-uc:[['Ekskul','Seleksi ekstrakurikuler','Pramuka, Paskibra, PMR, atau pecinta alam, setiap pembina dan senior menilai sendiri tanpa terpengaruh suara paling keras'],['Olahraga','Ujian praktik olahraga','Guru PJOK mencatat teknik, kecepatan, dan sikap peserta langsung dari ponsel di pinggir lapangan'],['Lomba','Lomba dan pentas sekolah','Juri menilai dari kursinya, papan peringkat naik ke layar aula saat itu juga'],['Seleksi','Seleksi siswa dan beasiswa','Penerimaan anggota OSIS, duta sekolah, atau beasiswa ditimbang dengan rubrik yang sama'],['Proyek','Presentasi dan proyek','Tugas akhir, karya ilmiah, atau pameran proyek diukur dengan kriteria yang bisa diperlihatkan'],['Putusan','Keputusan bersama','Memilih tim inti, tema acara, atau vendor bersama, dengan angka yang bisa dibela di depan siapa saja']],
-u1s:'Seleksi ekstrakurikuler',u4s:'Lomba sekolah',u5s:'Ujian praktik',
-hLive:'Biarkan layar besar yang mengumumkan',pLive:'Mode presentasi menampilkan ranking dan progres di proyektor aula atau ruang rapat, diperbarui tanpa ada yang menyentuh laptop dan menyesuaikan diri di layar mana pun',
+uc:[['Kantor','Rekrutmen dan kinerja','Setiap pewawancara dan atasan menilai sendiri dengan bobot yang disepakati sejak awal, tanpa terpengaruh suara paling keras'],['Startup','Pitching dan demo day','Juri investor menilai dari kursinya, papan peringkat naik ke layar panggung saat itu juga'],['Instansi','Seleksi dan penghargaan','Seleksi jabatan, lomba inovasi, atau penghargaan daerah ditimbang dengan rubrik yang sama dan jejak yang bisa diaudit'],['Olahraga','Pertandingan dan kejuaraan','Cabang yang dinilai juri seperti pencak silat, senam, atau karate mendapat skor gabungan yang langsung tampil'],['Pendidikan','Sekolah dan kampus','Lomba, seleksi ekstrakurikuler, ujian praktik, sampai seleksi beasiswa memakai papan nilai yang sama'],['Putusan','Keputusan bersama','Memilih vendor, produk, atau lokasi bersama tim, dengan angka yang bisa dibela di depan siapa saja']],
+u1s:'Perusahaan dan startup',u4s:'Instansi pemerintah',u5s:'Olahraga dan pendidikan',
+hLive:'Biarkan layar besar yang mengumumkan',pLive:'Mode presentasi menampilkan ranking dan progres di proyektor ruang rapat atau aula, diperbarui tanpa ada yang menyentuh laptop dan menyesuaikan diri di layar mana pun',
 devs:['Proyektor','Laptop','Ponsel'],lfeat:['Judul sesi','Status penilaian live','Tabel ranking','Skor peserta','Progres pengiriman','Waktu pembaruan terakhir','Penanda sementara atau final'],
 lNote:'Nama penilai dan nilai per penilai tidak pernah naik ke layar presentasi',presMeta:(a,b)=>`${a} dari ${b} lembar nilai`,presUpd:'Diperbarui 3 detik lalu',
 hCta:'Sesi pertama Anda tinggal beberapa menit lagi',pCta:'Susun rubrik, undang panelis, lalu saksikan ranking menyusun dirinya sendiri di depan semua orang',seeHow:'Lihat cara kerja',
-fDesc:'Platform penilaian kolaboratif real-time untuk sekolah, ekstrakurikuler, lomba, dan keputusan tim',fProd:'Produk',fUse:'Penggunaan',fAcc:'Akun',fRights:'Seluruh hak dilindungi',fBy:'Developed by Aditya Subarna',typed:'Seleksi Beasiswa Prestasi 2027',title:'chooseX - Score Together, Decide with Confidence'},
-en:{nKenal:'Meet',nArena:'In the Field',nFeat:'Features',nHow:'How It Works',nUse:'Use Cases',login:'Sign in',signup:'Sign up',menu:'Menu',toDash:'Open demo dashboard',
+fDesc:'Platform penilaian kolaboratif real-time untuk perusahaan, startup, instansi, olahraga, pendidikan, dan keputusan tim',fProd:'Produk',fUse:'Penggunaan',fAcc:'Akun',fRights:'Seluruh hak dilindungi',fBy:'Developed by Aditya Subarna',typed:'Seleksi Beasiswa Prestasi 2027',title:'chooseX - Score Together, Decide with Confidence'},
+en:{nKenal:'Meet',nArena:'Simulation',nFeat:'Features',nHow:'How It Works',nUse:'Use Cases',login:'Sign in',signup:'Sign up',menu:'Menu',toDash:'Open demo dashboard',
 tag1:'Score Together',tag2:'Decide with Confidence',
 inLabel:'Meet chooseX',inHint:'Scroll slowly',inH1a:'Score together',inH1b:'See together',
 inHello:'Hi, I am your chooseX guide, let me show you around',
 inBeats:[
- ['What is chooseX','A shared scoreboard for schools','Teachers, coaches and panelists score from their own phones, and the results add themselves up with no manual tallying','Judges only need a phone, the score sheets can rest'],
+ ['What is chooseX','A shared scoreboard for every need','Judges, interviewers and panelists score from their own phones, and the results add themselves up with no manual tallying','Judges only need a phone, the score sheets can rest'],
  ['Your turn on stage','Step up, perform, get scored instantly','Solo or four at once, every panelist score lands that very second with no tally queue','Four at once works too, just pick the participants'],
- ['Why it matters','Everyone sees the same numbers','The moment a panelist hits submit, the results screen up front changes so participants, coaches and the audience see the real numbers','No favours, everything is recorded and visible'],
+ ['Why it matters','Everyone sees the same numbers','The moment a panelist hits submit, the results screen up front changes so participants, organisers and the audience see the real numbers','No favours, everything is recorded and visible'],
  ['Ready to try','Transparent scoring starting today','No room for insider games, no waiting for tomorrow morning\'s announcement','Come on in, I will be waiting inside']],
 inStats:[['Panelists','5'],['Criteria','4'],['Participants','24']],inStep:'Up next',inShot:'Results screen',inReady:'Results ready to announce',inStart:'Sign up free',inSee:'See it in the field',
-tick:[['Flag Team Selection','Laras Ayu','88,40'],['Scout Patrol Contest','Eagle Patrol','91,25'],['Youth Red Cross','Team Melati','86,70'],['PE Sprint Test','Bayu Saputra','84,10'],['Speech Contest','Nadia Putri','89,95'],['Flag Team Selection','Dimas Arya','87,05']],
-kArena:'In the field',hArena:'From the parade ground to the school hall',pArena:'Pick the activity, pick how participants come forward, then watch every panelist\'s score land on the screen',
+tick:[['Startup Pitching','Lumbung Tani','88,40'],['Data Analyst Hiring','Sari Wulandari','91,25'],['Pencak Silat Championship','Raka Aditya','86,70'],['Leadership Selection','Lina Marlina','84,10'],['Regional Innovation Awards','Sukamaju Village','89,95'],['City Hackathon','Team Nebula','87,05']],
+kArena:'Live simulation',hArena:'One scoreboard for every need',pArena:'Open the category menu, pick your use, then watch every panelist score land on the screen',
 acts:[
- {k:'pramuka',n:'Scouts',c:['Knot tying','Semaphore','Teamwork','Drill'],ppl:['Eagle Patrol','Hawk Patrol','Canary Patrol','Dove Patrol','Jasmine Patrol','Rose Patrol','Orchid Patrol','Ylang Patrol']},
- {k:'pmr',n:'Red Cross',c:['First aid','Stretcher technique','Speed','Accuracy'],ppl:['Team Melati','Team Cempaka','Team Teratai','Team Dahlia','Team Seroja','Team Kamboja','Team Bakung','Team Lili']},
- {k:'olahraga',n:'Sports',c:['Technique','Speed','Endurance','Sportsmanship'],ppl:['Bayu Saputra','Citra Wulan','Andi Pratama','Rina Kartika','Yoga Fadli','Maya Sari','Hendra Putra','Intan Nur']},
- {k:'seni',n:'Arts and Contests',c:['Mastery','Expression','Creativity','Performance'],ppl:['Nadia Putri','Arif Hidayat','Larasati W','Fajar Nugroho','Citra Anggi','Rizky Fauzan','Putri Ayu','Galih R']},
- {k:'akademik',n:'Academic Contests',c:['Answer accuracy','Reasoning','Speed','Presentation'],ppl:['Aisyah Putri','Rafi Pratama','Nabila Sari','Kevin Wijaya','Dinda Ayu','Farhan Maulana','Keisha Rahma','Bagas Aditya']},
- {k:'paskibra',n:'Flag Team',c:['Posture','Marching step','Cohesion','Command clarity'],ppl:['Laras Ayu','Dimas Arya','Salsa Bila','Reza Fahmi','Tiara Putri','Gilang Ramadhan','Ayu Lestari','Fikri Hakim']}],
+ {g:'biz',k:'rekrut',n:'Hiring',c:['Technical skill','Communication','Problem solving','Culture fit'],ppl:['Dimas Pratama','Sari Wulandari','Andre Kusuma','Nadia Rahma','Bayu Saputra','Citra Lestari','Fajar Nugroho','Intan Permata']},
+ {g:'biz',k:'kinerja',n:'Performance review',c:['Targets met','Work quality','Collaboration','Initiative'],ppl:['Rina Kartika','Hendra Wijaya','Maya Sari','Yoga Pranata','Dewi Lestari','Arif Hidayat','Putri Ayu','Galih Ramadhan']},
+ {g:'startup',k:'pitch',n:'Startup pitching',c:['Problem and solution','Business model','Team strength','Traction'],ppl:['Lumbung Tani','Kirimin','Sehatku','Belajarin','Pasar Rakyat','Rumah Rapi','Dompet Hijau','Antar Jemput']},
+ {g:'startup',k:'hackathon',n:'Hackathon and demo day',c:['Innovation','Technical quality','Impact','Presentation'],ppl:['Team Nebula','Team Orbit','Team Kode Kopi','Team Aurora','Team Pixel','Team Arunika','Team Sagara','Team Kalandra']},
+ {g:'gov',k:'jabatan',n:'Leadership selection',c:['Managerial skill','Integrity','Policy insight','Presentation'],ppl:['Bambang Sutrisno','Lina Marlina','Rudi Hartono','Wulan Sari','Agus Salim','Ratna Dewi','Teguh Santoso','Yuni Astuti']},
+ {g:'gov',k:'inovasi',n:'Regional innovation awards',c:['Novelty','Public benefit','Sustainability','Replicability'],ppl:['Sukamaju Village','Mekarsari Village','Sidomulyo Village','Tanjung Village','Cibodas Village','Karangsari Village','Pagerwangi Village','Sindang Village']},
+ {g:'sport',k:'silat',n:'Pencak silat',c:['Technique','Power','Speed','Expression'],ppl:['Raka Aditya','Salsa Bila','Fikri Hakim','Tiara Putri','Reza Fahmi','Ayu Lestari','Gilang Ramadhan','Laras Ayu']},
+ {g:'sport',k:'senam',n:'Gymnastics',c:['Difficulty','Execution','Artistry','Landing'],ppl:['Kirana Dewi','Alya Putri','Bima Saputra','Nayla Sari','Rafa Pratama','Keisha Rahma','Dafa Maulana','Zahra Ayu']},
+ {g:'edu',k:'akademik',n:'Academic contests',c:['Answer accuracy','Reasoning','Speed','Presentation'],ppl:['Aisyah Putri','Rafi Pratama','Nabila Sari','Kevin Wijaya','Dinda Ayu','Farhan Maulana','Keisha Rahma','Bagas Aditya']},
+ {g:'edu',k:'pramuka',n:'Scouts',c:['Knot tying','Semaphore','Teamwork','Drill'],ppl:['Eagle Patrol','Hawk Patrol','Canary Patrol','Dove Patrol','Jasmine Patrol','Rose Patrol','Orchid Patrol','Ylang Patrol']},
+ {g:'edu',k:'pmr',n:'Youth Red Cross',c:['First aid','Stretcher technique','Speed','Accuracy'],ppl:['Team Melati','Team Cempaka','Team Teratai','Team Dahlia','Team Seroja','Team Kamboja','Team Bakung','Team Lili']},
+ {g:'edu',k:'seni',n:'Arts and performance',c:['Mastery','Expression','Creativity','Performance'],ppl:['Nadia Putri','Arif Hidayat','Larasati W','Fajar Nugroho','Citra Anggi','Rizky Fauzan','Putri Ayu','Galih R']},
+ {g:'edu',k:'paskibra',n:'Flag team',c:['Posture','Marching step','Cohesion','Command clarity'],ppl:['Laras Ayu','Dimas Arya','Salsa Bila','Reza Fahmi','Tiara Putri','Gilang Ramadhan','Ayu Lestari','Fikri Hakim']}],
+catG:{biz:'Companies',startup:'Startups',gov:'Government',sport:'Sports',edu:'Education'},catL:'Category',modeL:'How they perform',catOpen:'Choose a category',
 mSolo:'One by one',mFour:'Four at once',mSoloS:'participant at a time',mFourS:'participants scored together',
 aField:'Field',aTurn:'On stage',aPanel:'Panelists',aScreen:'Results screen',aCrit:'Criteria and weights',aWait:'scoring',aEmpty:'Waiting for the first panelist scores',aSent:'sent',aAvg:'Panelist average',aLive:'Each panelist scores alone, the screen only shows the combined result',
 kSplit:'Then and now',hSplit:'A tally behind the desk or numbers in front of everyone',pSplit:'Drag the line in the middle to compare',
@@ -1135,13 +1186,13 @@ ph3:'Candidate 3 of 5',phSub:'Scholarship candidate',autosave:'Draft saved autom
 kFeat:'Features',hFeat:'Built for evaluations that cannot be wrong',pFeat:'Every feature answers the question that usually comes after the announcement, are the numbers right?',
 feat:[['Full session lifecycle','Draft, active, paused, closed, final, and each phase has its own rules'],['Weights that must add up','Criteria that do not total exactly 100% are rejected from the start'],['Honest aggregation','Each evaluator\'s weighted score is calculated separately, then averaged with equal weight'],['Saves without asking','The save status never lies, saving, saved, or waiting for signal'],['Locked once final','Reopening needs permission and leaves an audit record'],['Audit trail','A traceable history of scores, permissions and session changes'],['Tie rules','Shared ranks, criterion tie breakers, or an admin ruling'],['Archive-ready reports','PDF and Excel with scores, rankings, criteria and progress']],
 kUse:'Use Cases',hUse:'One scoring engine, many stages',pUse:'Wherever there are several evaluators, several participants and a clear rubric, chooseX finds its place',orbHint:'Move your cursor around the circles',
-uc:[['Clubs','Extracurricular selection','Scouts, flag team, youth Red Cross or hiking club, every coach and senior scores alone, unswayed by the loudest voice'],['Sports','PE practical tests','PE teachers record technique, speed and attitude straight from a phone at the edge of the field'],['Contests','School contests and shows','Judges score from their seats and the leaderboard goes up on the hall screen instantly'],['Selection','Student and scholarship selection','Student council, school ambassadors or scholarships weighed against one rubric'],['Projects','Presentations and projects','Final projects, science papers or project fairs measured against criteria you can show'],['Decisions','Group decisions','Choose a core team, an event theme or a vendor together, with numbers you can defend to anyone']],
-u1s:'Extracurricular selection',u4s:'School contests',u5s:'Practical tests',
+uc:[['Office','Hiring and reviews','Every interviewer and manager scores alone with weights agreed up front, unswayed by the loudest voice'],['Startup','Pitching and demo days','Investor judges score from their seats and the leaderboard goes up on the stage screen instantly'],['Gov','Selection and awards','Leadership selection, innovation contests or regional awards weighed against one rubric with an auditable trail'],['Sports','Matches and championships','Judged sports like pencak silat, gymnastics or karate get combined scores on screen right away'],['Schools','Schools and campuses','Contests, club selection, practical tests and scholarships share the same scoreboard'],['Decisions','Group decisions','Choose a vendor, product or location as a team, with numbers you can defend to anyone']],
+u1s:'Companies and startups',u4s:'Government',u5s:'Sports and education',
 hLive:'Let the big screen make the announcement',pLive:'Presentation mode puts rankings and progress on the hall or meeting-room projector, updating without anyone touching a laptop and adapting to any screen',
 devs:['Projector','Laptop','Phone'],lfeat:['Session title','Live evaluation status','Ranking table','Participant scores','Submission progress','Last updated time','Provisional or final marker'],
 lNote:'Evaluator names and per-evaluator scores never reach the presentation screen',presMeta:(a,b)=>`${a} of ${b} score sheets`,presUpd:'Updated 3 seconds ago',
 hCta:'Your first session is minutes away',pCta:'Build the rubric, invite your panelists, then watch the ranking assemble itself in front of everyone',seeHow:'See how it works',
-fDesc:'A real-time collaborative evaluation platform for schools, clubs, contests and team decisions',fProd:'Product',fUse:'Use Cases',fAcc:'Account',fRights:'All rights reserved',fBy:'Developed by Aditya Subarna',typed:'Merit Scholarship Selection 2027',title:'chooseX - Score Together, Decide with Confidence'}
+fDesc:'A real-time collaborative evaluation platform for companies, startups, government, sports, education and team decisions',fProd:'Product',fUse:'Use Cases',fAcc:'Account',fRights:'All rights reserved',fBy:'Developed by Aditya Subarna',typed:'Merit Scholarship Selection 2027',title:'chooseX - Score Together, Decide with Confidence'}
 };
 let lang='id';try{lang=localStorage.getItem('choosex-lang')==='en'?'en':'id'}catch(e){}
 const L=k=>T[lang][k];
@@ -1323,7 +1374,7 @@ function showLive(now){liveShown=true;document.querySelectorAll('.dev').forEach(
 
 
 /* ---------- Intro: moving cartoon card ---------- */
-const GIANT={id:['SEKOLAH','MAJU','TERBUKA','SIAP'],en:['SCHOOLS','STEP UP','OPEN','READY']};
+const GIANT={id:['BERSAMA','MAJU','TERBUKA','SIAP'],en:['TOGETHER','STEP UP','OPEN','READY']};
 let inBeat=-2,inTyped=null,inPtr={x:0,y:0,tx:0,ty:0},inP=0;
 const PP4=[['Laras','LA'],['Dimas','DA'],['Salsa','SB'],['Reza','RF']];
 function buildIntro(){
@@ -1382,24 +1433,29 @@ function buildTicker(){
 }
 
 /* ---------- Arena ---------- */
-const ACC={akademik:'#22b8cf',paskibra:'#e8444d',pramuka:'#c99a3b',pmr:'#ff5f7e',olahraga:'#22c55e',seni:'#8b5cff'};
+const ACC={rekrut:'#2f6bff',kinerja:'#2f6bff',pitch:'#8b5cff',hackathon:'#8b5cff',jabatan:'#14b8a6',inovasi:'#14b8a6',silat:'#22c55e',senam:'#22c55e',akademik:'#22b8cf',paskibra:'#e8444d',pramuka:'#c99a3b',pmr:'#ff5f7e',seni:'#a855f7'};
 const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
 const PNL=['Bu Rina','Pak Joko','Kak Dewi','Pak Hadi','Bu Sari'];
 const WTS=[30,30,20,20];
-const A={act:0,mode:1,idx:0,res:[],tm:[],vis:false,run:false,talent:{}};
+const A={act:2,mode:1,idx:0,res:[],tm:[],vis:false,run:false,talent:{}};
 const ini2=n=>{const w=n.split(' ');return(w.length>1?w[0][0]+w[1][0]:n.slice(0,2)).toUpperCase()};
 function arenaBuild(){
-  const acts=L('acts');
-  $('acts').innerHTML=acts.map((a,i)=>`<button type="button" data-a="${i}" aria-pressed="${i===A.act}">${a.n}</button>`).join('');
-  $('acts').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(A.act===+b.dataset.a)return;A.act=+b.dataset.a;arenaReset(true)}));
-  $('modes').querySelectorAll('button').forEach(b=>{b.onclick=()=>{if(A.mode===+b.dataset.m)return;A.mode=+b.dataset.m;arenaReset(false)}});
+  const acts=L('acts'),G=L('catG');
+  $('catgroups').innerHTML=Object.keys(G).map(g=>`<div class="catg"><small>${G[g]}</small><div>${acts.map((a,i)=>a.g===g?`<button type="button" data-a="${i}" aria-pressed="${i===A.act}">${a.n}</button>`:'').join('')}</div></div>`).join('');
+  $('catgroups').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{catClose();if(A.act===+b.dataset.a)return;A.act=+b.dataset.a;arenaReset(true)}));
+  $('modes').querySelectorAll('button').forEach(b=>{b.onclick=()=>{catClose();if(A.mode===+b.dataset.m)return;A.mode=+b.dataset.m;arenaReset(false)}});
   arenaReset(false,true);
 }
+function catClose(){$('catpanel').hidden=true;$('catbtn').setAttribute('aria-expanded','false')}
+$('catbtn').addEventListener('click',e=>{e.stopPropagation();const o=$('catpanel').hidden;$('catpanel').hidden=!o;$('catbtn').setAttribute('aria-expanded',String(o))});
+document.addEventListener('click',e=>{if(!$('catbar').contains(e.target))catClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('catpanel').hidden){catClose();$('catbtn').focus()}});
 function arenaReset(swapWord,first){
   A.tm.forEach(clearTimeout);A.tm=[];A.idx=0;A.res=[];A.run=false;
   const act=L('acts')[A.act],c=ACC[act.k],sec=$('lapangan');
   sec.style.setProperty('--acc',c);sec.style.setProperty('--acc-g',hexA(c,.45));sec.style.setProperty('--acc-s',hexA(c,.32));sec.style.setProperty('--acc-l',hexA(c,.2));
-  $('acts').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===A.act)));
+  $('catgroups').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.a===A.act)));
+  $('catCur').textContent=act.n;$('catMode').textContent=A.mode===1?L('mSolo'):L('mFour');
   $('modes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===A.mode)));
   $('aTitle').textContent=act.n;$('aSz').textContent=A.mode===1?L('mSolo'):L('mFour');
   $('acrit').innerHTML=act.c.map((k,i)=>`<span>${k}<b>${WTS[i]}%</b></span>`).join('');
