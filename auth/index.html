@@ -69,6 +69,8 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .hdr .cut{position:absolute;left:-2px;right:-2px;top:auto;bottom:-1px;height:46px}
 
 .body{flex:1;display:flex;flex-direction:column;padding:8px 26px 26px}
+.soon{border:1px solid rgba(143,180,255,.35);background:rgba(47,107,255,.12);border-radius:12px;padding:9px 13px;font-size:12px;line-height:1.4;color:#c9d6f5}
+.soon b{display:block;font-size:14px;font-weight:600;color:#fff}
 .fld{position:relative;margin-top:18px}
 .fld label{display:block;font-size:11px;color:var(--mute);font-weight:500;margin-bottom:2px;transition:color .2s}
 .fld input{width:100%;background:none;border:0;border-bottom:1px solid var(--line2);color:var(--ink);font:inherit;font-size:15px;padding:6px 0 9px;outline:none;transition:border-color .25s}
@@ -195,6 +197,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
     <section class="view" id="v-login" aria-labelledby="t-login">
       <div class="hdr" data-wave></div>
       <form class="body" id="f-login" novalidate>
+        <div class="soon" role="note"><b data-i="soonT">Segera hadir</b><span data-i="soonS">Akun belum bisa dibuat, halaman ini masih contoh</span></div>
         <div class="fld" data-f="email"><label for="li-email" data-i="email">Email</label><input id="li-email" type="email" autocomplete="email" inputmode="email" data-ip="emailPh"><span class="bar"></span><div class="msg"></div></div>
         <div class="fld pw" data-f="pw"><label for="li-pw" data-i="pw">Kata sandi</label><input id="li-pw" type="password" autocomplete="current-password" data-ip="pwPh"><button type="button" class="eye" data-eye="li-pw" data-i="show">Lihat</button><span class="bar"></span><div class="msg"></div></div>
         <button type="button" class="forgot" data-go="forgot" data-i="forgot">Lupa kata sandi?</button>
@@ -209,6 +212,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
     <section class="view" id="v-register" aria-labelledby="t-register">
       <div class="hdr sm" data-wave></div>
       <form class="body" id="f-register" novalidate>
+        <div class="soon" role="note"><b data-i="soonT">Segera hadir</b><span data-i="soonS">Akun belum bisa dibuat, halaman ini masih contoh</span></div>
         <div class="fld" data-f="name"><label for="rg-name" data-i="name">Nama lengkap</label><input id="rg-name" type="text" autocomplete="name" data-ip="namePh"><span class="bar"></span><div class="msg"></div></div>
         <div class="fld" data-f="email"><label for="rg-email" data-i="email">Email</label><input id="rg-email" type="email" autocomplete="email" inputmode="email" data-ip="emailPh"><span class="bar"></span><div class="msg"></div></div>
         <div class="fld pw" data-f="pw"><label for="rg-pw" data-i="pw">Kata sandi</label><input id="rg-pw" type="password" autocomplete="new-password" data-ip="pwNewPh"><button type="button" class="eye" data-eye="rg-pw" data-i="show">Lihat</button><span class="bar"></span><div class="msg"></div></div>
@@ -290,7 +294,7 @@ const AUTH={
 
 /* ============================================================ */
 const T={
-id:{title:'Masuk ke chooseX',asA:'Satu akun',asB:'untuk semua sesi penilaian',asP:'Admin dan guru menyiapkan sesi, panelis tinggal masuk lalu menilai dari ponsel masing-masing',
+id:{title:'Masuk ke chooseX',soonT:'Segera hadir',soonS:'Akun belum bisa dibuat, halaman ini masih contoh',asA:'Satu akun',asB:'untuk semua sesi penilaian',asP:'Admin dan guru menyiapkan sesi, panelis tinggal masuk lalu menilai dari ponsel masing-masing',
 bub:{login:'Masuk dulu ya, panelis lain sudah menunggu',register:'Daftar sebentar saja, sesi pertamamu menunggu',forgot:'Tenang, kita buat kata sandi baru',otp:'Cek email kamu, kodenya 6 digit',ok:'Mantap, kamu sudah terverifikasi'},
 hLogin:['Selamat Datang Kembali','Lanjutkan penilaian dari tempat terakhir'],hRegister:['Buat Akun Baru','Mulai sesi penilaian pertamamu'],hForgot:['Lupa Kata Sandi','Kami kirim kode ke email kamu'],hNewpw:['Kata Sandi Baru','Gunakan minimal 8 karakter'],
 email:'Email',emailPh:'Alamat email kamu',pw:'Kata sandi',pwPh:'Masukkan kata sandi',pwNewPh:'Minimal 8 karakter',show:'Lihat',hide:'Tutup',forgot:'Lupa kata sandi?',loginBtn:'Masuk',or:'atau lanjut dengan',newHere:'Belum punya akun?',signup:'Daftar',
@@ -301,7 +305,7 @@ resendIn:s=>`Kirim ulang kode dalam ${s} dtk`,resend:'Kirim ulang kode',resent:'
 toDash:'Lanjut ke dasbor',toNewpw:'Buat kata sandi baru',toLogin:'Kembali ke halaman masuk',pwSaved:'Kata sandi baru tersimpan, silakan masuk',
 eEmail:'Format email belum benar',eReq:'Wajib diisi',ePw:'Minimal 8 karakter',eMatch:'Kata sandi belum sama',
 str:['','Lemah','Cukup','Kuat','Sangat kuat'],oauth:'Login Google dan Microsoft aktif setelah server terhubung'},
-en:{title:'Sign in to chooseX',asA:'One account',asB:'for every scoring session',asP:'Admins and teachers set up sessions, panelists just sign in and score from their own phones',
+en:{title:'Sign in to chooseX',soonT:'Coming soon',soonS:'Accounts are not open yet, this page is a preview',asA:'One account',asB:'for every scoring session',asP:'Admins and teachers set up sessions, panelists just sign in and score from their own phones',
 bub:{login:'Sign in first, the other panelists are waiting',register:'Quick sign up, your first session is waiting',forgot:'No worries, let us set a new password',otp:'Check your email, the code has 6 digits',ok:'Nice, you are verified'},
 hLogin:['Welcome Back','Pick up right where you left off'],hRegister:['Create an Account','Start your first scoring session'],hForgot:['Forgot Password','We will send a code to your email'],hNewpw:['New Password','Use at least 8 characters'],
 email:'Email',emailPh:'Your email address',pw:'Password',pwPh:'Enter your password',pwNewPh:'At least 8 characters',show:'Show',hide:'Hide',forgot:'Forgot password?',loginBtn:'Log in',or:'or continue with',newHere:'New here?',signup:'Sign up',
