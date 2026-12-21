@@ -2,7 +2,7 @@
    alur penilai, dan peta skor kriteria. Dimuat paling akhir. */
 
 /* ---------- Menu samping berkelompok ---------- */
-.gnav .navlbl{margin:30px 14px 10px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#56627a}
+.gnav .navlbl{margin:30px 14px 10px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#7a869c}
 .gnav .navlbl:first-of-type{margin-top:26px}
 .gnav a{gap:10px}
 .gnav a>span:first-child{flex:1}
@@ -38,7 +38,7 @@ aside .brand{padding-right:84px}
   border:1px solid var(--line2);transition:border-color .25s,background .25s,box-shadow .3s}
 .xsearch .box:focus-within{border-color:rgba(110,150,255,.55);background:rgba(47,107,255,.06);box-shadow:0 0 0 4px rgba(47,107,255,.12)}
 .xsearch input{flex:1;height:100%;border:0;background:none;outline:none;padding:0 12px 0 20px;font-size:13.5px;color:var(--ink)}
-.xsearch input::placeholder{color:#6d7890}
+.xsearch input::placeholder{color:#8792a8}
 .xsearch input::-webkit-search-cancel-button{display:none}
 .xsearch kbd{margin-right:8px;display:inline-grid;place-items:center;min-width:26px;height:24px;padding:0 7px;border-radius:7px;
   border:1px solid var(--line2);background:rgba(255,255,255,.04);font:600 11px/1 Inter,sans-serif;color:var(--mute)}
@@ -46,7 +46,7 @@ aside .brand{padding-right:84px}
   background:rgba(13,18,28,.96);backdrop-filter:blur(18px);border:1px solid var(--line2);box-shadow:0 30px 70px -20px rgba(0,0,0,.9);
   transform-origin:50% 0;animation:xpop .22s var(--ease)}
 @keyframes xpop{from{opacity:0;transform:translateY(-6px) scale(.98)}}
-.xsearch .grp{padding:10px 12px 4px;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#56627a}
+.xsearch .grp{padding:10px 12px 4px;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#7a869c}
 .xsearch .opt{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:12px;background:none;text-align:left;color:var(--ink)}
 .xsearch .opt div{flex:1;display:flex;flex-direction:column}
 .xsearch .opt b{font-weight:500;font-size:13.5px}
@@ -101,7 +101,7 @@ aside .brand{padding-right:84px}
 .xfilt{display:flex;flex-wrap:wrap;gap:8px;padding:14px 28px 0}
 .xfilt .chip{cursor:pointer;height:32px;transition:background .2s,color .2s,border-color .2s}
 .xfilt .chip[aria-pressed=true]{background:rgba(47,107,255,.16);border-color:rgba(110,150,255,.4);color:#fff}
-.xfilt .chip[aria-pressed=false]{color:#6d7890;background:none}
+.xfilt .chip[aria-pressed=false]{color:#8792a8;background:none}
 .grid2.one{grid-template-columns:minmax(0,1fr)}
 
 /* ---------- Saklar ---------- */
@@ -119,7 +119,7 @@ aside .brand{padding-right:84px}
 .fs .lb{font-size:12px;color:var(--mute);min-height:34px;line-height:1.35}
 .fs b{font-family:var(--display);font-weight:500;font-size:30px;line-height:1.1;margin-top:4px}
 .fs .lb+b{margin-top:6px}
-.fs small{font-size:12px;color:#6d7890}
+.fs small{font-size:12px;color:#8792a8}
 .fs small{min-height:36px}
 .fs .bar{position:relative;margin-top:auto;height:150px;border-radius:14px;overflow:hidden;
   background:repeating-linear-gradient(135deg,rgba(143,180,255,.1) 0 1.5px,transparent 1.5px 7px);box-shadow:inset 0 0 0 1px rgba(143,180,255,.12)}
@@ -136,14 +136,16 @@ aside .brand{padding-right:84px}
   background-position:calc(100% - 18px) 16px,calc(100% - 13px) 16px;background-size:5px 5px;background-repeat:no-repeat}
 .hwrap{overflow-x:auto;padding:0 28px 6px}
 .hm{display:grid;gap:6px;min-width:640px}
+.hm .hrw{display:contents}
+.hwrap:focus-visible{outline:2px solid var(--blue2);outline-offset:-2px;border-radius:12px}
 .hm .hh{font-size:11.5px;color:var(--mute);padding:0 4px 4px;display:flex;align-items:flex-end;line-height:1.3}
 .hm .hh.c{justify-content:center;text-align:center}
 .hm .rn{display:flex;flex-direction:column;justify-content:center;padding-right:8px;min-height:44px}
 .hm .rn b{font-weight:500;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hm .rn small{font-size:11.5px;color:#6d7890}
+.hm .rn small{font-size:11.5px;color:#8792a8}
 .hm .cl{display:grid;place-items:center;border-radius:10px;font-weight:600;font-size:13px;color:#fff;background:rgba(47,107,255,var(--a,.1));
   box-shadow:inset 0 0 0 1px rgba(143,180,255,calc(var(--a,.1)*.6));transition:transform .25s var(--spring),box-shadow .25s,opacity .25s}
-.hm .cl.na{background:repeating-linear-gradient(135deg,rgba(143,180,255,.08) 0 1.5px,transparent 1.5px 7px);color:#56627a;font-weight:500;font-size:12px}
+.hm .cl.na{background:repeating-linear-gradient(135deg,rgba(143,180,255,.08) 0 1.5px,transparent 1.5px 7px);color:#7a869c;font-weight:500;font-size:12px}
 .hm .cl.tot{background:none;box-shadow:inset 0 0 0 1px rgba(110,150,255,.35);font-family:var(--display);font-weight:500;font-size:16px}
 .hm:hover .cl:not(:hover){opacity:.72}
 .hm .cl:hover{transform:scale(1.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 8px 24px -8px rgba(47,107,255,.8);opacity:1}
@@ -172,11 +174,11 @@ aside .brand{padding-right:84px}
 .kbar{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
 .kbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#2f6bff,#7aa2ff)}
 .kc.lock .kbar i{background:linear-gradient(90deg,#1f9e5c,#2fd27a)}
-.km{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:#6d7890}
+.km{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:#8792a8}
 .kf{display:flex;flex-wrap:wrap;gap:6px;padding-top:4px;border-top:1px solid var(--line)}
 .kf .mini{height:30px;padding:0 10px;font-size:12px}
 .klock{margin-left:auto;align-self:center;font-size:11.5px;color:#7ff0b0}
-.kdrop{display:none;place-items:center;min-height:70px;border-radius:12px;border:1px dashed rgba(143,180,255,.25);color:#56627a;font-size:12px}
+.kdrop{display:none;place-items:center;min-height:70px;border-radius:12px;border:1px dashed rgba(143,180,255,.25);color:#7a869c;font-size:12px}
 .kl:not(:has(.kc)) .kdrop,.kcol.over .kdrop{display:grid}
 
 /* ---------- Ukuran layar ---------- */

@@ -99,8 +99,8 @@ const drawWeek=()=>{
   $('xWeek').innerHTML=`<div class="ph"><div><h2>${L('wkT')}</h2><p>${L(rng===7?'wkP':'wkP20')}</p></div>
     <div class="seg" role="group" aria-label="${L('range')}"><button type="button" data-g="7" aria-pressed="${rng===7}">${L('r7')}</button><button type="button" data-g="20" aria-pressed="${rng===20}">${L('r20')}</button></div></div>
   <div class="xbig"><b>${tot}</b><span class="trend${cls}">${ch?`<em>${Math.abs(ch)}%</em>`:''}${txt}</span></div>
-  <div class="pills${rng>7?' many':''}" style="grid-template-columns:repeat(${rng},minmax(0,1fr))" role="img" aria-label="${esc(L('wkA')+': '+wk.map((r,i)=>`${fd(r.d)} ${v[i]}`).join(', '))}">${wk.map((r,i)=>{const h=Math.max(v[i]/max*100,v[i]?8:0).toFixed(1);
-    return `<div class="pl${i===rng-1?' now':''}${i===peak?' peak':''}" tabindex="0" data-x="${i}" style="--h:${h}%" aria-label="${esc(fd(r.d))}: ${v[i]} ${L('scores')}"><span class="bub">${v[i]}${rng===7?' '+L('scores'):''}</span><div class="tr"><i style="--k:${rng>7?i/3:i}" data-h="${h}%"></i></div><span>${esc(lab(r,i))}</span></div>`}).join('')}</div>
+  <div class="pills${rng>7?' many':''}" style="grid-template-columns:repeat(${rng},minmax(0,1fr))" role="group" aria-label="${esc(L('wkA')+': '+wk.map((r,i)=>`${fd(r.d)} ${v[i]}`).join(', '))}">${wk.map((r,i)=>{const h=Math.max(v[i]/max*100,v[i]?8:0).toFixed(1);
+    return `<div role="img" class="pl${i===rng-1?' now':''}${i===peak?' peak':''}" tabindex="0" data-x="${i}" style="--h:${h}%" aria-label="${esc(fd(r.d))}: ${v[i]} ${L('scores')}"><span class="bub">${v[i]}${rng===7?' '+L('scores'):''}</span><div class="tr"><i style="--k:${rng>7?i/3:i}" data-h="${h}%"></i></div><span>${esc(lab(r,i))}</span></div>`}).join('')}</div>
   <p class="xtip" id="xTip" aria-live="polite">${L('hover')}</p>
   <div class="xfilt" role="group" aria-label="${L('filt')}">${ser.map(([k,n])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${!!on[k]}">${esc(n)}</button>`).join('')}</div>
   <div class="xfoot"><span><i style="background:#2f6bff"></i>${L('lgNow')}</span><span><i style="background:#2e4378"></i>${L(rng===7?'lgPast':'lgPast20')}</span><span><i class="hz"></i>${L(rng===7?'lgRoom':'lgRoom20')}</span></div>`;
@@ -138,11 +138,11 @@ const drawHeat=()=>{
   const cols=`grid-template-columns:minmax(150px,1.6fr) repeat(${w.length},minmax(64px,1fr)) minmax(80px,1fr)`;
   $('xHeat').innerHTML=`<div class="ph"><div><h2>${L('hmT')}</h2><p>${L('hmP')}</p></div>
     <select class="xsel" id="xHs" aria-label="${L('hmS')}">${S.map((x,i)=>`<option value="${i}"${i===hs?' selected':''}>${esc(x.n)}</option>`).join('')}</select></div>
-  <div class="hwrap">${cs.length?`<div class="hm" style="${cols}">
-    <div class="hh">${L('cand')}</div>${w.map((n,i)=>`<div class="hh c">${esc(n)} ${X.W[i]}%</div>`).join('')}<div class="hh c">${L('final')}</div>
-    ${cs.map(c=>`<div class="rn"><b title="${esc(c.n)}">${esc(c.n)}</b><small>${L('evd')(c.a)}</small></div>${
-      c.cr?c.cr.map((v,i)=>`<div class="cl" style="--a:${a(v)}" title="${esc(c.n)}, ${esc(w[i])}: ${v}">${v}</div>`).join('')+`<div class="cl tot">${num(c.sc)}</div>`
-          :w.map(()=>`<div class="cl na">${L('na')}</div>`).join('')+`<div class="cl na">${L('na')}</div>`}`).join('')}
+  <div class="hwrap" tabindex="0">${cs.length?`<div class="hm" style="${cols}" role="table" aria-label="${esc(L('hmT')+', '+S[hs].n)}">
+    <div class="hrw" role="row"><div class="hh" role="columnheader">${L('cand')}</div>${w.map((n,i)=>`<div class="hh c" role="columnheader">${esc(n)} ${X.W[i]}%</div>`).join('')}<div class="hh c" role="columnheader">${L('final')}</div></div>
+    ${cs.map(c=>`<div class="hrw" role="row"><div class="rn" role="rowheader"><b title="${esc(c.n)}">${esc(c.n)}</b><small>${L('evd')(c.a)}</small></div>${
+      c.cr?c.cr.map((v,i)=>`<div class="cl" role="cell" style="--a:${a(v)}" title="${esc(c.n)}, ${esc(w[i])}: ${v}">${v}</div>`).join('')+`<div class="cl tot" role="cell">${num(c.sc)}</div>`
+          :w.map(()=>`<div class="cl na" role="cell">${L('na')}</div>`).join('')+`<div class="cl na" role="cell">${L('na')}</div>`}</div>`).join('')}
   </div>`:`<p class="none" style="color:var(--mute);padding:8px 0 4px">${L('noC')}</p>`}</div>
   <div class="hscale" aria-hidden="true"><span>${L('lo')}${vs.length?' '+lo:''}</span><i></i><span>${L('hi')}${vs.length?' '+hi:''}</span></div>`;
   $('xHs').onchange=e=>{hs=+e.target.value;drawHeat()};
