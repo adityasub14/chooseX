@@ -20,7 +20,7 @@ id:{
  emptyT:'Tidak ada yang cocok',emptyP:'Ubah kata kunci atau filter untuk melihat data lain',
  codeT:'Kode Sesi',validUntil:'Berlaku sampai',status:'Status',active:'Aktif',revoked:'Dicabut',copy:'Salin kode',revoke:'Cabut & buat baru',
  qrNote:'QR hanya membuka halaman masuk. Penilai tetap harus login dan terdaftar di sesi ini',copied:'Kode disalin',copyFail:'Tidak bisa menyalin otomatis, salin manual kodenya',
- revokedT:'Kode lama dicabut',revokedD:c=>`Kode baru ${c} berlaku 24 jam`,activated:'Sesi diaktifkan',paused:'Sesi dijeda',qrFail:'QR belum bisa dimuat, periksa koneksi internet',
+ revokedT:'Kode lama dicabut',revokedD:c=>`Kode baru ${c} berlaku 24 jam`,activated:'Sesi diaktifkan',paused:'Sesi dijeda',vTable:'Tabel',vBoard:'Papan',vA:'Tampilan',boardA:'Papan status sesi, seret kartu untuk mengubah status',emptyCol:'Seret sesi ke sini',dueL:'Tenggat',evL:n=>`${n} penilai`,lockT:'Sesi final terkunci',lockD:'Membuka ulang butuh izin admin dan tercatat di audit',noDraft:'Sesi sudah punya pengajuan, jadi tidak bisa kembali ke draf',toDraft:'Sesi dikembalikan ke draf',finVia:'Finalisasi dilakukan dengan menggeser tombol di jendela detail',moveTo:'Pindahkan ke',finB:'Finalkan',qrFail:'QR belum bisa dimuat, periksa koneksi internet',
  evalBy:(a,b)=>`Dinilai ${a} dari ${b} penilai`,type:'Jenis',
  titleLbl:'Sebutan penilai',titleHint:'Sebutan hanya mengubah label di seluruh aplikasi, tidak mengubah hak akses',customT:'Sebutan kustom',
  invite:t=>`Undang ${t}`,stTotal:t=>`Total ${t}`,stAcc:'Undangan diterima',stSent:'Menunggu jawaban',stExp:'Kedaluwarsa',
@@ -71,7 +71,7 @@ en:{
  emptyT:'Nothing matches',emptyP:'Change the keyword or filter to see other data',
  codeT:'Session Code',validUntil:'Valid until',status:'Status',active:'Active',revoked:'Revoked',copy:'Copy code',revoke:'Revoke and renew',
  qrNote:'The QR only opens the sign-in page. Evaluators must still sign in and be assigned to this session',copied:'Code copied',copyFail:'Could not copy automatically, copy the code manually',
- revokedT:'Old code revoked',revokedD:c=>`New code ${c} is valid for 24 hours`,activated:'Session activated',paused:'Session paused',qrFail:'The QR could not load, check your internet connection',
+ revokedT:'Old code revoked',revokedD:c=>`New code ${c} is valid for 24 hours`,activated:'Session activated',paused:'Session paused',vTable:'Table',vBoard:'Board',vA:'View',boardA:'Session status board, drag a card to change its status',emptyCol:'Drag a session here',dueL:'Deadline',evL:n=>`${n} evaluators`,lockT:'Final sessions are locked',lockD:'Reopening needs admin permission and is recorded in the audit log',noDraft:'This session already has submissions, so it cannot go back to draft',toDraft:'Session moved back to draft',finVia:'Finalize by sliding the button in the detail window',moveTo:'Move to',finB:'Finalize',qrFail:'The QR could not load, check your internet connection',
  evalBy:(a,b)=>`Scored by ${a} of ${b} evaluators`,type:'Type',
  titleLbl:'Evaluator title',titleHint:'The title only changes labels across the app, not permissions',customT:'Custom title',
  invite:t=>`Invite ${t}`,stTotal:t=>`Total ${t}s`,stAcc:'Invitations accepted',stSent:'Awaiting reply',stExp:'Expired',
@@ -122,7 +122,7 @@ const head=(title,desc,btns='')=>`<section class="phead"><div><h1>${title}</h1><
 const empty=()=>`<div class="empty"><b>${t('emptyT')}</b>${t('emptyP')}</div>`;
 const sortTh=(key,label,st)=>`<th${st.k===key?` aria-sort="${st.d>0?'ascending':'descending'}"`:''}><button type="button" class="sort" data-sort="${key}">${label}<span class="ar" aria-hidden="true">${st.k===key?(st.d>0?'\u25B2':'\u25BC'):''}</span></button></th>`;
 const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-const S={sesi:{q:'',f:'all',sort:{k:'due',d:1}},kand:{q:'',s:'all',ty:'all'},tim:{q:'',f:'all'},hasil:{s:0},aud:{q:'',f:'all'},set:{tab:'gen'},lapFmt:'pdf'};
+const S={sesi:{q:'',f:'all',sort:{k:'due',d:1},v:'tabel'},kand:{q:'',s:'all',ty:'all'},tim:{q:'',f:'all'},hasil:{s:0},aud:{q:'',f:'all'},set:{tab:'gen'},lapFmt:'pdf'};
 
 /* ---------- Data tambahan / extra sample data ---------- */
 const meta=new Map();
@@ -154,15 +154,41 @@ function pSesi(){
  rows.sort((a,b)=>{const A=so[st.sort.k](a),B=so[st.sort.k](b);return(A>B?1:A<B?-1:0)*st.sort.d});
  host.innerHTML=head(t('sesiT'),t('sesiP'),`<button class="btn" data-act="new">${X.L('newS')}</button>`)+
  `<section class="card"><div class="toolbar"><input type="search" id="sq" placeholder="${t('search')}" value="${esc(st.q)}" aria-label="${t('search')}">
-  <div class="fchips" role="group">${['all','on','draft','pause','final'].map(k=>`<button type="button" class="fchip" data-f="${k}" aria-pressed="${st.f===k}">${k==='all'?t('all'):X.L(k)}<span class="n">${cnt(k)}</span></button>`).join('')}</div>
-  <span class="tmeta">${t('results')(rows.length)}</span></div>
-  ${rows.length?`<div class="tscroll"><table class="tbl"><thead><tr>${sortTh('name',X.L('thName'),st.sort)}${sortTh('status',X.L('thStatus'),st.sort)}${sortTh('prog',X.L('thProg'),st.sort)}<th class="hide-sm">${t('thCode')}</th>${sortTh('ev',t('thEval'),st.sort)}${sortTh('due',X.L('thDue'),st.sort)}<th style="text-align:right">${t('thAct')}</th></tr></thead><tbody>
+  ${st.v==='papan'?'':`<div class="fchips" role="group">${['all','on','draft','pause','final'].map(k=>`<button type="button" class="fchip" data-f="${k}" aria-pressed="${st.f===k}">${k==='all'?t('all'):X.L(k)}<span class="n">${cnt(k)}</span></button>`).join('')}</div>`}
+  <span class="tmeta">${t('results')(st.v==='papan'?all.filter(x=>x.n.toLowerCase().includes(st.q.toLowerCase())).length:rows.length)}</span>
+  <div class="seg" role="group" aria-label="${t('vA')}"><button type="button" data-sv="tabel" aria-pressed="${st.v!=='papan'}">${t('vTable')}</button><button type="button" data-sv="papan" aria-pressed="${st.v==='papan'}">${t('vBoard')}</button></div></div>
+  ${st.v==='papan'?board(all.filter(x=>x.n.toLowerCase().includes(st.q.toLowerCase()))):rows.length?`<div class="tscroll"><table class="tbl"><thead><tr>${sortTh('name',X.L('thName'),st.sort)}${sortTh('status',X.L('thStatus'),st.sort)}${sortTh('prog',X.L('thProg'),st.sort)}<th class="hide-sm">${t('thCode')}</th>${sortTh('ev',t('thEval'),st.sort)}${sortTh('due',X.L('thDue'),st.sort)}<th style="text-align:right">${t('thAct')}</th></tr></thead><tbody>
   ${rows.map(x=>`<tr><td><b>${esc(x.n)}</b><small>${esc(X.L('c_'+x.k))}</small></td><td><span class="pill p-${x.s}">${X.L(x.s)}</span></td><td>${X.ticks(x.d,x.t,24)}</td>
    <td class="hide-sm"><span class="code">${x.m.code}</span></td><td>${x.ev}</td><td class="due">${x.due?X.fD(parseD(x.due)):X.L('noDue')}</td>
    <td><div class="rowbtns"><button class="mini" data-det="${x.i}">${t('detail')}</button><button class="mini" data-code="${x.i}">${t('codeB')}</button>${x.s==='final'?`<button class="mini" disabled>${t('locked')}</button>`:x.s==='on'?`<button class="mini" data-tg="${x.i}">${t('pauseB')}</button>`:`<button class="mini pri" data-tg="${x.i}">${t('activate')}</button>`}</div></td></tr>`).join('')}
   </tbody></table></div>`:empty()}</section>`;
  const q=$('sq');q.addEventListener('input',()=>{st.q=q.value;pSesi();const n=$('sq');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
 }
+/* Papan status sesi (kanban): seret kartu antar kolom, atau pakai tombol Pindahkan ke */
+const COLS=['draft','on','pause','final'];
+const NEXT={draft:['on'],on:['pause','final'],pause:['on','final'],final:[]};
+function board(list){
+ return `<div class="kb" role="region" aria-label="${t('boardA')}">${COLS.map(k=>{const xs=list.filter(x=>x.s===k);
+  return `<div class="kcol" data-col="${k}"><div class="kh"><span class="pill p-${k}">${X.L(k)}</span><span class="kn">${xs.length}</span></div>
+  <div class="kl">${xs.map(x=>{const pc=x.t?Math.round(x.d/x.t*100):0;return `<article class="kc${k==='final'?' lock':''}" draggable="${k!=='final'}" data-ks="${x.i}" tabindex="0" aria-label="${esc(x.n)}, ${X.L(k)}">
+   <div class="kt"><span class="kcat">${esc(X.L('c_'+x.k))}</span><span class="code">${x.m.code}</span></div>
+   <b>${esc(x.n)}</b>
+   <div class="kp"><div class="kbar"><i style="width:${pc}%"></i></div><span>${x.d}/${x.t}</span></div>
+   <div class="km"><span>${t('evL')(x.ev)}</span><span>${t('dueL')} ${x.due?X.fS(parseD(x.due)):X.L('noDue')}</span></div>
+   <div class="kf"><button class="mini" data-det="${x.i}">${t('detail')}</button>${k==='final'?`<span class="klock">${t('locked')}</span>`:NEXT[k].map(n=>`<button class="mini${n==='on'?' pri':''}" data-mv="${x.i}" data-to="${n}" aria-label="${t('moveTo')} ${X.L(n)}">${t({on:'activate',pause:'pauseB',final:'finB'}[n])}</button>`).join('')}</div>
+  </article>`}).join('')}<div class="kdrop">${t('emptyCol')}</div></div></div>`}).join('')}</div>`;
+}
+const moveS=(i,to)=>{const x=X.sesi[i];if(!x||x.s===to)return;
+ if(x.s==='final'){toast({type:'error',title:t('lockT'),desc:t('lockD')});return}
+ if(to==='final'){X.openS(i);$('dlgS').addEventListener('close',()=>{X.redraw();if(route()==='sesi')pSesi()},{once:true});toast({title:t('finVia'),desc:x.n});return}
+ if(to==='draft'){if(x.d>0){toast({type:'error',title:t('noDraft'),desc:x.n});return}x.s='draft';X.redraw();pSesi();toast({type:'success',title:t('toDraft'),desc:x.n});return}
+ x.s=to;X.redraw();pSesi();toast({type:'success',title:t(to==='on'?'activated':'paused'),desc:x.n})};
+let dragI=null;
+host.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.kc[data-ks]');if(!c||c.classList.contains('lock'))return;dragI=+c.dataset.ks;c.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',String(dragI))}catch(_){}});
+host.addEventListener('dragend',()=>{dragI=null;host.querySelectorAll('.kc.drag,.kcol.over').forEach(n=>n.classList.remove('drag','over'))});
+host.addEventListener('dragover',e=>{const col=e.target.closest&&e.target.closest('.kcol');if(!col||dragI==null)return;e.preventDefault();host.querySelectorAll('.kcol.over').forEach(n=>n!==col&&n.classList.remove('over'));col.classList.add('over')});
+host.addEventListener('drop',e=>{const col=e.target.closest&&e.target.closest('.kcol');if(!col||dragI==null)return;e.preventDefault();const i=dragI;dragI=null;moveS(i,col.dataset.col)});
+
 let qrLib=null;
 const loadQR=()=>qrLib||(qrLib=new Promise((ok,no)=>{if(window.QRCode)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=ok;s.onerror=()=>{qrLib=null;no()};document.head.appendChild(s)}));
 const dlgCode=document.createElement('dialog');dlgCode.setAttribute('aria-labelledby','codeT');document.body.appendChild(dlgCode);
@@ -397,6 +423,8 @@ host.addEventListener('click',e=>{
  else if(d.act==='ssave'){const o=$('set-org');if(o)SET.org=o.value.trim()||DEF.org;store.set('settings',SET);X.redraw();toast({type:'success',title:t('savedS')})}
  else if(d.act==='sreset'){SET={...DEF};store.set('settings',SET);X.redraw();pSet();toast({title:t('resetS')})}
  else if(d.f){S.sesi.f=d.f;pSesi()}
+ else if(d.sv){S.sesi.v=d.sv;pSesi()}
+ else if(d.mv){moveS(+d.mv,d.to)}
  else if(d.sort){const s=S.sesi.sort;s.d=s.k===d.sort?-s.d:1;s.k=d.sort;pSesi()}
  else if(d.det)X.openS(+d.det);
  else if(d.code)openCode(+d.code);
