@@ -22,7 +22,7 @@ addEventListener('resize',placePill);
 /* Batang grafik tumbuh bergiliran */
 const stack=document.getElementById('stack');
 const stagger=()=>stack.querySelectorAll('.col').forEach((c,i)=>c.querySelectorAll('i').forEach(x=>x.style.setProperty('--c',i)));
-new MutationObserver(stagger).observe(stack,{childList:true});stagger();
+if(stack){new MutationObserver(stagger).observe(stack,{childList:true});stagger()}
 
 /* Angka menghitung naik */
 const countUp=el=>{

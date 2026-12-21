@@ -310,7 +310,7 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
         <section class="card" id="xFunnel"></section>
       </div>
 
-      <div class="grid2">
+      <div class="grid2 one">
         <section class="card">
           <div class="ph">
             <div><h2 data-i="activeS">Sesi Penilaian Aktif</h2><p id="sesiInfo"></p></div>
@@ -322,22 +322,6 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
           </table>
         </section>
 
-        <section class="card">
-          <div class="ph">
-            <h2 data-i="actChart">Aktivitas Penilaian</h2>
-            <div class="seg" role="group" data-ia="range" aria-label="Rentang">
-              <button type="button" data-r="hari" aria-pressed="true" data-i="day">Hari</button>
-              <button type="button" data-r="minggu" aria-pressed="false" data-i="week">Minggu</button>
-            </div>
-          </div>
-          <div class="chartbox">
-            <div class="big"><b id="tot">0</b><span id="totLbl">skor masuk</span></div>
-            <div class="stack" id="stack" role="img" aria-label="Grafik bar bertumpuk aktivitas penilaian" data-ia="aChart"></div>
-            <div class="axis"><span id="ax0"></span><span id="ax1"></span></div>
-            <div class="tip" id="tip" aria-live="polite"></div>
-            <div class="chips" id="legend"></div>
-          </div>
-        </section>
       </div>
 
 
@@ -548,7 +532,6 @@ const acts=[['RP','Raka Pratama','done','Seleksi Vendor Logistik','09:40'],['NP'
 const SERK=[['final',C.blue],['draf',C.violet],['revisi',C.orange],['tertunda',C.amber],['ditolak',C.red]];
 const on={final:1,draf:1,revisi:1,tertunda:1,ditolak:1};
 const W=[35,25,20,12,8],WC=[C.blue,C.violet,C.orange,C.amber,C.green];
-let mode='hari';
 
 const drawStatic=()=>{
   document.documentElement.lang=lang;
@@ -561,8 +544,7 @@ const drawStatic=()=>{
   {const R=(location.hash.slice(1)||'beranda'),a=i=>{const h=ROUTES[i];return `<a href="#${h}" data-r="${h}"${h===R?' class="on" aria-current="page"':''}><span>${L('menu')[i]}</span></a>`};
    $('nav').innerHTML=`<div class="navlbl">${L('grpMenu')}</div>${[0,1,2,3,4,5].map(a).join('')}<div class="navlbl">${L('grpGen')}</div>${[6,7].map(a).join('')}<a href="../index.html" class="out"><span>${L('logout')}</span></a>`}
   $('today').textContent=fD(today);
-  $('tip').textContent=L('tip');
-};
+  };
 const pad2=n=>String(n).padStart(2,'0');
 const drawStats=()=>{
   const act=sesi.filter(x=>x.s==='on'),wk=new Date(today);wk.setDate(wk.getDate()+7);
@@ -584,17 +566,6 @@ const build=m=>{const day=k=>{const d=new Date(today);d.setDate(today.getDate()-
   if(m==='hari')return Array.from({length:20},(_,k)=>day(k));
   return Array.from({length:12},(_,w)=>{const end=new Date(today);end.setDate(today.getDate()-(11-w)*7);const r={d:end};for(const key in DAYS)r[key]=0;
     for(let k=0;k<20;k++){const back=19-k,wk=11-Math.floor(back/7);if(wk===w)for(const key in DAYS)r[key]+=DAYS[key][k]||0}return r})};
-const drawLegend=()=>{$('legend').innerHTML=SERK.map(([k,c],i)=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${!!on[k]}"><i style="background:${c}"></i>${L('ser')[i]}</button>`).join('')};
-const drawChart=()=>{
-  const data=build(mode),keys=SERK.map((s,i)=>[s[0],s[1],L('ser')[i]]).filter(s=>on[s[0]]);
-  const sums=data.map(r=>keys.reduce((a,[k])=>a+r[k],0)),max=Math.max(...sums,1);
-  $('tot').textContent=new Intl.NumberFormat(loc(),{useGrouping:false}).format(sums.reduce((a,b)=>a+b,0));
-  $('totLbl').textContent=L(mode==='hari'?'totD':'totW');
-  $('stack').innerHTML=data.map((r,i)=>`<div class="col" tabindex="0" data-i2="${i}" aria-label="${fS(r.d)}: ${sums[i]} ${L('scores')}">${keys.filter(([k])=>r[k]>0).map(([k,c])=>`<i style="background:${c};flex:0 0 max(2px,calc(${(r[k]/max*100).toFixed(2)}% - 3px))"></i>`).join('')}</div>`).join('');
-  $('ax0').textContent=fS(data[0].d);$('ax1').textContent=fS(data[data.length-1].d);
-  const show=i=>{const r=data[i];$('tip').innerHTML=`<b>${fS(r.d)}</b>${keys.map(([k,,l])=>`${l} ${r[k]}`).join(', ')}`};
-  $('stack').querySelectorAll('.col').forEach(c=>{const i=+c.dataset.i2;c.addEventListener('mouseenter',()=>show(i));c.addEventListener('focus',()=>show(i))});
-};
 const drawW=()=>{const sum=W.reduce((a,b)=>a+b,0),n=L('w');
   $('wSum').textContent=sum+'%';$('wOk').textContent=sum===100?L('valid'):L('must');
   $('split').innerHTML=W.map((v,i)=>`<i style="background:${WC[i]};flex-grow:${v}" title="${n[i]} ${v}%"></i>`).join('');
@@ -697,11 +668,8 @@ knob.addEventListener('pointerup',up);knob.addEventListener('pointercancel',up);
 knob.addEventListener('keydown',e=>{if(knob.disabled)return;const v=+knob.getAttribute('aria-valuenow')/100;
   if(e.key==='ArrowRight'){e.preventDefault();const n=v+.25;if(n>=1)finish();else setPos(n)}else if(e.key==='ArrowLeft'||e.key==='Home'){e.preventDefault();setPos(0)}});
 
-const drawAll=()=>{drawStatic();drawStats();drawSesi();drawLegend();drawChart();drawW();drawCands();drawActs();window.CXpages&&window.CXpages.render();window.CXui&&window.CXui.render()};
+const drawAll=()=>{drawStatic();drawStats();drawSesi();drawW();drawCands();drawActs();window.CXpages&&window.CXpages.render();window.CXui&&window.CXui.render()};
 
-$('legend').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;
-  if(on[k]&&Object.values(on).filter(Boolean).length===1)return;on[k]=on[k]?0:1;b.setAttribute('aria-pressed',String(!!on[k]));drawChart()});
-document.querySelectorAll('.seg button[data-r]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.r;document.querySelectorAll('.seg button[data-r]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawChart()}));
 
 /* Toast stack */
 const toast=({type='info',title,desc='',action,ms=5000})=>{
@@ -752,7 +720,7 @@ form.addEventListener('submit',e=>{
 
 window.CX={L,get lang(){return lang},T,sesi,cands,acts,evs,mkE,W,WC,C,toast,esc,ppHTML,ticks,fD,fS,initials,hueOf,readPhoto,openS,
   newSession:()=>$('newBtn').click(),addCand:()=>$('addC').click(),editW:()=>$('editW').click(),
-  redraw:()=>{drawStats();drawSesi();drawCands();drawActs();drawW();window.CXui&&window.CXui.render()},drawStatic,days:()=>build('hari')};
+  redraw:()=>{drawStats();drawSesi();drawCands();drawActs();drawW();window.CXui&&window.CXui.render()},drawStatic,build,SERK};
 drawAll();
 }
 </script>

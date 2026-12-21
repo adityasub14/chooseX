@@ -7,7 +7,7 @@ const nd=s=>String(s).replace(/\./g,'');
 const U={
 id:{q:'Cari sesi, kandidat, atau penilai',qS:'Cari',qA:'Pencarian cepat',gP:'Halaman',gS:'Sesi',gC:'Kandidat',gE:'Penilai',none:q=>`Tidak ada yang cocok dengan “${q}”`,
   tP:'Halaman',tS:'Sesi',tC:'Kandidat',tE:'Penilai',
-  wkT:'Skor Masuk Pekan Ini',wkP:'Tujuh hari terakhir, semua sesi',wkA:'Grafik kapsul skor masuk tujuh hari terakhir',
+  wkT:'Aktivitas Penilaian',wkP:'Skor masuk tujuh hari terakhir, semua sesi',wkP20:'Skor masuk 20 hari terakhir, semua sesi',range:'Rentang',r7:'7 hari',r20:'20 hari',tot20:'skor masuk dalam 20 hari',hover:'Arahkan ke kapsul untuk melihat rincian per status',filt:'Saring status',lgPast20:'Hari lain',lgRoom20:'Ruang sampai hari tersibuk',wkA:'Grafik kapsul skor masuk',
   up:'naik dari tujuh hari sebelumnya',dn:'turun dari tujuh hari sebelumnya',flat:'sama dengan tujuh hari sebelumnya',scores:'skor',
   lgNow:'Hari ini',lgPast:'Hari sebelumnya',lgRoom:'Ruang sampai puncak pekan',
   fnT:'Alur Penilai',fnP:'Dari undangan sampai seluruh tugas tuntas',onlyAct:'Hanya sesi aktif',
@@ -16,7 +16,7 @@ id:{q:'Cari sesi, kandidat, atau penilai',qS:'Cari',qA:'Pencarian cepat',gP:'Hal
   na:'belum',lo:'Rendah',hi:'Tinggi',evd:n=>`${n} penilai mengajukan`,noC:'Sesi ini belum punya kandidat'},
 en:{q:'Search sessions, candidates, or evaluators',qS:'Search',qA:'Quick search',gP:'Pages',gS:'Sessions',gC:'Candidates',gE:'Evaluators',none:q=>`Nothing matches “${q}”`,
   tP:'Page',tS:'Session',tC:'Candidate',tE:'Evaluator',
-  wkT:'Scores This Week',wkP:'Last seven days, all sessions',wkA:'Capsule chart of scores received in the last seven days',
+  wkT:'Evaluation Activity',wkP:'Scores received in the last seven days, all sessions',wkP20:'Scores received in the last 20 days, all sessions',range:'Range',r7:'7 days',r20:'20 days',tot20:'scores received in 20 days',hover:'Hover a capsule to see the breakdown by status',filt:'Filter status',lgPast20:'Other days',lgRoom20:'Room to the busiest day',wkA:'Capsule chart of scores received',
   up:'up from the previous seven days',dn:'down from the previous seven days',flat:'same as the previous seven days',scores:'scores',
   lgNow:'Today',lgPast:'Earlier days',lgRoom:'Room to the week peak',
   fnT:'Evaluator Flow',fnP:'From invitation to every assignment done',onlyAct:'Active sessions only',
@@ -76,19 +76,31 @@ q.addEventListener('blur',()=>setTimeout(()=>{pop.hidden=true;q.setAttribute('ar
 addEventListener('keydown',e=>{const t=e.target,typing=t.closest&&t.closest('input,textarea,select,[contenteditable]');
   if((e.key==='/'&&!typing)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){if(document.querySelector('dialog[open]'))return;e.preventDefault();q.focus();q.select()}});
 
-/* ---------- Grafik kapsul pekanan ---------- */
+/* ---------- Aktivitas penilaian: grafik kapsul (gabungan grafik lama) ---------- */
+let rng=7;const on={};
 const drawWeek=()=>{
-  const all=X.days(),sum=r=>r.final+r.draf+r.revisi+r.tertunda+r.ditolak;
-  const wk=all.slice(-7),prev=all.slice(-14,-7),v=wk.map(sum),tot=v.reduce((a,b)=>a+b,0),pt=prev.reduce((a,r)=>a+sum(r),0);
-  const max=Math.max(...v,1),peak=v.indexOf(max),ch=pt?Math.round((tot-pt)/pt*100):0;
+  const ser=X.SERK.map(([k],i)=>[k,X.L('ser')[i]]);ser.forEach(([k])=>{if(!(k in on))on[k]=1});
+  const keys=ser.filter(([k])=>on[k]),all=X.build('hari'),sum=r=>keys.reduce((a,[k])=>a+r[k],0);
+  const wk=all.slice(-rng),prev=rng===7?all.slice(-14,-7):[],v=wk.map(sum),tot=v.reduce((a,b)=>a+b,0),pt=prev.reduce((a,r)=>a+sum(r),0);
+  const max=Math.max(...v,1),peak=v.indexOf(max),ch=rng===7&&pt?Math.round((tot-pt)/pt*100):null;
   const wd=d=>nd(new Intl.DateTimeFormat(loc(),{weekday:'short'}).format(d)),fd=d=>X.fS(d);
-  const cls=ch>0?'':ch<0?' dn':'',txt=ch>0?L('up'):ch<0?L('dn'):L('flat');
-  $('xWeek').innerHTML=`<div class="ph"><div><h2>${L('wkT')}</h2><p>${L('wkP')}</p></div></div>
+  const lab=(r,i)=>rng===7?wd(r.d):(i===0||i===rng-1||i%5===4?fd(r.d):'');
+  const cls=ch>0?'':ch<0?' dn':'',txt=ch==null?L('tot20'):ch>0?L('up'):ch<0?L('dn'):L('flat');
+  $('xWeek').innerHTML=`<div class="ph"><div><h2>${L('wkT')}</h2><p>${L(rng===7?'wkP':'wkP20')}</p></div>
+    <div class="seg" role="group" aria-label="${L('range')}"><button type="button" data-g="7" aria-pressed="${rng===7}">${L('r7')}</button><button type="button" data-g="20" aria-pressed="${rng===20}">${L('r20')}</button></div></div>
   <div class="xbig"><b>${tot}</b><span class="trend${cls}">${ch?`<em>${Math.abs(ch)}%</em>`:''}${txt}</span></div>
-  <div class="pills" role="img" aria-label="${esc(L('wkA')+': '+wk.map((r,i)=>`${fd(r.d)} ${v[i]}`).join(', '))}">${wk.map((r,i)=>{const h=Math.max(v[i]/max*100,v[i]?8:0).toFixed(1);
-    return `<div class="pl${i===6?' now':''}${i===peak?' peak':''}" tabindex="0" style="--h:${h}%" aria-label="${esc(fd(r.d))}: ${v[i]} ${L('scores')}"><span class="bub">${v[i]} ${L('scores')}</span><div class="tr"><i style="--k:${i}" data-h="${h}%"></i></div><span>${esc(wd(r.d))}</span></div>`}).join('')}</div>
-  <div class="xfoot"><span><i style="background:#2f6bff"></i>${L('lgNow')}</span><span><i style="background:#2e4378"></i>${L('lgPast')}</span><span><i class="hz"></i>${L('lgRoom')}</span></div>`;
-  grow($('xWeek'));
+  <div class="pills${rng>7?' many':''}" style="grid-template-columns:repeat(${rng},minmax(0,1fr))" role="img" aria-label="${esc(L('wkA')+': '+wk.map((r,i)=>`${fd(r.d)} ${v[i]}`).join(', '))}">${wk.map((r,i)=>{const h=Math.max(v[i]/max*100,v[i]?8:0).toFixed(1);
+    return `<div class="pl${i===rng-1?' now':''}${i===peak?' peak':''}" tabindex="0" data-x="${i}" style="--h:${h}%" aria-label="${esc(fd(r.d))}: ${v[i]} ${L('scores')}"><span class="bub">${v[i]}${rng===7?' '+L('scores'):''}</span><div class="tr"><i style="--k:${rng>7?i/3:i}" data-h="${h}%"></i></div><span>${esc(lab(r,i))}</span></div>`}).join('')}</div>
+  <p class="xtip" id="xTip" aria-live="polite">${L('hover')}</p>
+  <div class="xfilt" role="group" aria-label="${L('filt')}">${ser.map(([k,n])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${!!on[k]}">${esc(n)}</button>`).join('')}</div>
+  <div class="xfoot"><span><i style="background:#2f6bff"></i>${L('lgNow')}</span><span><i style="background:#2e4378"></i>${L(rng===7?'lgPast':'lgPast20')}</span><span><i class="hz"></i>${L(rng===7?'lgRoom':'lgRoom20')}</span></div>`;
+  const card=$('xWeek'),tip=$('xTip');
+  const show=i=>{const r=wk[i];tip.innerHTML=`<b>${esc(fd(r.d))}</b> ${keys.map(([k,n])=>`${esc(n)} ${r[k]}`).join(', ')}`};
+  card.querySelectorAll('.pl').forEach(p=>{const i=+p.dataset.x;p.onmouseenter=()=>show(i);p.onfocus=()=>show(i)});
+  card.querySelector('.pills').onmouseleave=()=>{tip.textContent=L('hover')};
+  card.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{rng=+b.dataset.g;drawWeek()});
+  card.querySelectorAll('.xfilt .chip').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(on[k]&&Object.values(on).filter(Boolean).length===1)return;on[k]=on[k]?0:1;drawWeek()});
+  grow(card);
 };
 
 /* ---------- Alur penilai ---------- */

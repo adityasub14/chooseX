@@ -75,6 +75,18 @@
 .xfoot i{width:12px;height:12px;border-radius:3px;flex:none}
 .xfoot i.hz{background:repeating-linear-gradient(135deg,rgba(143,180,255,.5) 0 1.5px,transparent 1.5px 4px);box-shadow:inset 0 0 0 1px rgba(143,180,255,.3)}
 
+#xWeek .ph .seg{margin-left:auto}
+.pills.many{gap:5px}
+.pills.many .pl>span{font-size:10.5px;white-space:nowrap;min-height:16px}
+.pills.many .bub{padding:3px 7px;font-size:11px}
+.xtip{margin:14px 28px 0;min-height:20px;font-size:12.5px;color:var(--mute)}
+.xtip b{color:var(--ink);font-weight:600;margin-right:4px}
+.xfilt{display:flex;flex-wrap:wrap;gap:8px;padding:14px 28px 0}
+.xfilt .chip{cursor:pointer;height:32px;transition:background .2s,color .2s,border-color .2s}
+.xfilt .chip[aria-pressed=true]{background:rgba(47,107,255,.16);border-color:rgba(110,150,255,.4);color:#fff}
+.xfilt .chip[aria-pressed=false]{color:#6d7890;background:none}
+.grid2.one{grid-template-columns:minmax(0,1fr)}
+
 /* ---------- Saklar ---------- */
 .xsw{display:inline-flex;align-items:center;gap:10px;border:0;background:none;padding:4px 0;color:var(--mute);font-size:12.5px;flex:none}
 .xsw .t{position:relative;width:38px;height:22px;border-radius:999px;background:#1d2434;box-shadow:inset 0 0 0 1px var(--line2);transition:background .3s var(--ease)}
@@ -124,7 +136,7 @@
 /* ---------- Ukuran layar ---------- */
 @media(max-width:1180px){.xsearch{margin-left:16px}}
 @media(max-width:900px){
-  .xbig,.hwrap,.xfoot,.hscale{padding-left:18px;padding-right:18px}
+  .xbig,.hwrap,.xfoot,.hscale,.xfilt{padding-left:18px;padding-right:18px}.xtip{margin-left:18px;margin-right:18px}
   .pills{padding:46px 18px 0;gap:8px;height:220px}
   .fun{margin:6px 18px 0}
   .fs{padding:14px 10px 0}.fs b{font-size:24px}.fs .bar{height:120px}
