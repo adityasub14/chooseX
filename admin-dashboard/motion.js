@@ -10,7 +10,11 @@ const placePill=()=>{
   if(!pill){pill=document.createElement('span');pill.className='navpill';pill.setAttribute('aria-hidden','true');nav.prepend(pill)}
   const on=nav.querySelector('a.on');
   if(!on){pill.style.opacity='0';return}
-  pill.style.opacity='1';pill.style.height=on.offsetHeight+'px';pill.style.transform=`translateY(${on.offsetTop}px)`;
+  /* Tepi depan bergerak duluan, tepi belakang menyusul, jadi kapsul meregang lalu menyusut */
+  const top=on.offsetTop,bot=nav.clientHeight-top-on.offsetHeight,prev=+(pill.dataset.top||top),down=top>prev;
+  const fast=reduce?'0s':'.32s cubic-bezier(.22,1,.36,1)',slow=reduce?'0s':'.58s cubic-bezier(.22,1,.36,1)';
+  pill.style.transition=`top ${down?slow:fast},bottom ${down?fast:slow},opacity .2s`;
+  pill.style.opacity='1';pill.style.top=top+'px';pill.style.bottom=bot+'px';pill.dataset.top=top;
 };
 new MutationObserver(placePill).observe(nav,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 addEventListener('resize',placePill);
