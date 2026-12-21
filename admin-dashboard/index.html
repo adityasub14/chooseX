@@ -430,8 +430,12 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
 
 <div class="toasts" id="toasts" role="region" data-ia="notif" aria-label="Notifikasi" aria-live="polite"></div>
 
+<script src="../lib/cx-config.js"></script>
+<script src="../lib/cx-db.js"></script>
 <script>
 {
+const LIVE=!!(window.CXDB&&CXDB.live);
+const hook=()=>{window.CXlive&&window.CXlive.sync()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const C={blue:'#2f6bff',violet:'#c77dff',orange:'#ff8a3d',amber:'#ffc53d',red:'#ff4d5e',green:'#2fd27a'};
@@ -584,6 +588,8 @@ const cands=[
   ['PT Sinar Logistik','company',0,[83,91,85,88,88],2],['Raka Wijaya','person',1,[83,81,92,82,82],2],['Lintas Kargo Nusantara','company',0,[84,78,83,81,81],2],['Maya Anindita','person',1,[75,81,84,80,80],1],
   ['Bagas Prasetyo','person',2,[80,72,81,80,75],1],['Cabang Bandung Timur','project',3,[68,80,74,78,78],2],['Salsa Ramadhani','person',2,[70,76,67,75,70],2],['Cabang Surabaya Barat','project',3,null,0],['Tas Daur Ulang Nusa','product',4,[92,92,83,84,84],3],['Aplikasi Antre Puskesmas','project',4,[87,83,87,83,83],3],['Panel Surya Lipat','product',4,[84,84,86,86,91],3]
 ].map(([n,t,si,cr,a])=>mkC({id:++cid,n,t,s:sesi[si].n,cr,a,img:''}));
+/* Mode live: data contoh dikosongkan, lalu diisi dari Supabase oleh cx-live.js */
+if(LIVE){evs.length=0;sesi.length=0;cands.length=0;acts.length=0;for(const k in DAYS)DAYS[k]={}}
 const ppHTML=(c,edit)=>`<span class="pp" style="background:${c.img?'#0a0d14':`linear-gradient(135deg,${hueOf(c.n)},#101828)`}" role="img" aria-label="${esc(L('ppA')(c.n))}">${c.img?`<img src="${c.img}" alt="">`:esc(initials(c.n))}${edit?`<span class="chg" aria-hidden="true">${L('chg')}</span><input type="file" accept="image/jpeg,image/png,image/webp" data-c="${c.id}" aria-label="${esc(L('chgA')(c.n))}">`:''}</span>`;
 const drawCands=()=>{
   const top=W.indexOf(Math.max(...W)),list=[...cands].sort((a,b)=>(b.sc??-1)-(a.sc??-1)||(b.cr?b.cr[top]:0)-(a.cr?a.cr[top]:0));
@@ -604,7 +610,7 @@ const readPhoto=file=>new Promise((ok,no)=>{
   im.onerror=()=>{URL.revokeObjectURL(url);no(L('eRead'))};im.src=url;
 });
 $('cands').addEventListener('change',async e=>{const inp=e.target.closest('input[data-c]');if(!inp)return;const c=cands.find(x=>x.id===+inp.dataset.c);
-  try{c.img=await readPhoto(inp.files[0]);drawCands();toast({type:'success',title:L('photoOk'),desc:c.n})}catch(m){if(m)toast({type:'error',title:m,desc:c.n})}});
+  try{c.img=await readPhoto(inp.files[0]);drawCands();hook();toast({type:'success',title:L('photoOk'),desc:c.n})}catch(m){if(m)toast({type:'error',title:m,desc:c.n})}});
 /* Add candidate dialog */
 const dlgC=$('dlgC'),formC=$('formC');let newImg='';
 const prevC=()=>{const n=$('cNama').value.trim()||'?';$('cPrev').style.background=newImg?'#0a0d14':`linear-gradient(135deg,${hueOf(n)},#101828)`;
@@ -617,7 +623,7 @@ $('cRm').addEventListener('click',()=>{newImg='';prevC()});
 formC.addEventListener('submit',e=>{e.preventDefault();const n=$('cNama').value.trim();
   if(n.length<2){$('errC').textContent=L('eCName');$('cNama').focus();return}
   cands.push(mkC({id:++cid,n,t:$('cJenis').value,s:sesi[+$('cSesi').value].n,cr:null,a:0,img:newImg}));
-  drawCands();dlgC.close();formC.reset();newImg='';toast({type:'success',title:L('cAdded'),desc:n})});
+  drawCands();hook();dlgC.close();formC.reset();newImg='';toast({type:'success',title:L('cAdded'),desc:n})});
 
 /* Criteria weight editor with steppers */
 const dlgW=$('dlgW');let draft=[];
@@ -639,7 +645,7 @@ $('wRows').addEventListener('change',wPaint);
 $('closeW').addEventListener('click',()=>dlgW.close());$('cancelW').addEventListener('click',()=>dlgW.close());
 $('formW').addEventListener('submit',e=>{e.preventDefault();const sum=draft.reduce((a,b)=>a+b,0);
   if(sum!==100){$('errW').textContent=L('eW')(sum);return}
-  W.splice(0,W.length,...draft);drawW();dlgW.close();toast({type:'success',title:L('wSaved'),desc:L('w').map((n,i)=>`${n} ${W[i]}%`).join(', ')})});
+  W.splice(0,W.length,...draft);drawW();hook();dlgW.close();if(!LIVE)toast({type:'success',title:L('wSaved'),desc:L('w').map((n,i)=>`${n} ${W[i]}%`).join(', ')})});
 
 /* Session detail + slide to finalize */
 const dlgS=$('dlgS'),sl=$('slide'),knob=$('knob');let cur=null;
@@ -658,7 +664,7 @@ const maxX=()=>sl.clientWidth-60;
 function setPos(f){f=Math.max(0,Math.min(1,f));knob.style.transform=`translateX(${f*maxX()}px)`;sl.querySelector('.fill').style.width=`calc(${f*100}% - ${f*60}px + 55px)`;if(!f)sl.querySelector('.fill').style.width='0';knob.setAttribute('aria-valuenow',Math.round(f*100))}
 const finish=()=>{const x=cur;x.s='final';sl.classList.add('done');setPos(1);$('slideLbl').textContent=L('finalized');knob.disabled=true;
   $('sPill').className='pill p-final';$('sPill').textContent=L('final');
-  acts.unshift(['NP','Nara Putri','fin',x.n,'now']);drawSesi();drawActs();
+  if(!LIVE)acts.unshift(['NP','Nara Putri','fin',x.n,'now']);drawSesi();drawActs();hook();
   toast({type:'success',title:L('finToast'),desc:x.n});setTimeout(()=>dlgS.close(),900)};
 let sx=0,fr=0;
 knob.addEventListener('pointerdown',e=>{if(knob.disabled)return;knob.setPointerCapture(e.pointerId);sl.classList.add('drag');sx=e.clientX});
@@ -683,9 +689,9 @@ const toast=({type='info',title,desc='',action,ms=5000})=>{
   if(ms)setTimeout(close,ms);
 };
 const sync=()=>{toast({title:L('syncing'),desc:L('syncingD'),ms:1200});setTimeout(()=>toast({type:'success',title:L('synced'),desc:L('syncedD')}),1300)};
-setTimeout(()=>toast({type:'error',title:L('syncFail'),desc:L('syncFailD'),action:{label:L('retry'),run:sync},ms:0}),900);
+if(!LIVE)setTimeout(()=>toast({type:'error',title:L('syncFail'),desc:L('syncFailD'),action:{label:L('retry'),run:sync},ms:0}),900);
 document.querySelector('.user').addEventListener('click',()=>{location.hash='#pengaturan'});
-$('notif').addEventListener('click',()=>toast({title:L('n3'),desc:L('n3D')}));
+$('notif').addEventListener('click',()=>{if(LIVE)location.hash='#audit';else toast({title:L('n3'),desc:L('n3D')})});
 
 
 /* Language switch */
@@ -711,16 +717,16 @@ form.addEventListener('submit',e=>{
   if(nama.length<3){$('err').textContent=L('e1');$('fNama').focus();return}
   if(!(target>=1&&target<=999)){$('err').textContent=L('e2');$('fTarget').focus();return}
   if(!judul){$('err').textContent=L('e3');$('fCustom').focus();return}
-  sesi.push(mkS({n:nama,k:$('fKat').value,s:'draft',t0:target,due:$('fTgl').value}));
-  acts.unshift(['NP','Nara Putri','newd',nama,'now']);
-  drawStats();drawSesi();drawActs();
+  sesi.push(mkS({n:nama,k:$('fKat').value,s:'draft',t0:target,due:$('fTgl').value,j:judul}));
+  if(!LIVE)acts.unshift(['NP','Nara Putri','newd',nama,'now']);
+  drawStats();drawSesi();drawActs();hook();
   dlg.close();form.reset();$('customWrap').hidden=true;
   toast({type:'success',title:L('saved'),desc:L('savedD')(nama,judul)});
 });
 
-window.CX={L,get lang(){return lang},T,sesi,cands,acts,evs,mkE,W,WC,C,toast,esc,ppHTML,ticks,fD,fS,initials,hueOf,readPhoto,openS,
+window.CX={live:LIVE,mkS,mkC,drawAll:()=>drawAll(),setDays:o=>{for(const k in DAYS)DAYS[k]=o[k]||{}},L,get lang(){return lang},T,sesi,cands,acts,evs,mkE,W,WC,C,toast,esc,ppHTML,ticks,fD,fS,initials,hueOf,readPhoto,openS,
   newSession:()=>$('newBtn').click(),addCand:()=>$('addC').click(),editW:()=>$('editW').click(),
-  redraw:()=>{drawStats();drawSesi();drawCands();drawActs();drawW();window.CXui&&window.CXui.render()},drawStatic,build,SERK};
+  redraw:()=>{drawStats();drawSesi();drawCands();drawActs();drawW();window.CXui&&window.CXui.render();hook()},drawStatic,build,SERK};
 drawAll();
 }
 </script>
@@ -732,5 +738,6 @@ drawAll();
 <script src="motion.js"></script>
 <script src="hud.js"></script>
 <script src="xui.js"></script>
+<script src="cx-live.js"></script>
 </body>
 </html>
