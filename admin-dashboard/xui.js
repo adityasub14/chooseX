@@ -5,7 +5,7 @@ const X=window.CX;if(!X)throw new Error('CX belum siap');
 const $=id=>document.getElementById(id),esc=X.esc;
 const nd=s=>String(s).replace(/\./g,'');
 const U={
-id:{q:'Cari sesi, kandidat, atau penilai',qS:'Cari',qA:'Pencarian cepat',gP:'Halaman',gS:'Sesi',gC:'Kandidat',gE:'Penilai',none:q=>`Tidak ada yang cocok dengan “${q}”`,
+id:{sideMin:'Ciutkan',sideMinA:'Ciutkan menu samping',sidePin:'Sematkan',sidePinA:'Sematkan menu samping',q:'Cari sesi, kandidat, atau penilai',qS:'Cari',qA:'Pencarian cepat',gP:'Halaman',gS:'Sesi',gC:'Kandidat',gE:'Penilai',none:q=>`Tidak ada yang cocok dengan “${q}”`,
   tP:'Halaman',tS:'Sesi',tC:'Kandidat',tE:'Penilai',
   wkT:'Aktivitas Penilaian',wkP:'Skor masuk tujuh hari terakhir, semua sesi',wkP20:'Skor masuk 20 hari terakhir, semua sesi',range:'Rentang',r7:'7 hari',r20:'20 hari',tot20:'skor masuk dalam 20 hari',hover:'Arahkan ke kapsul untuk melihat rincian per status',filt:'Saring status',lgPast20:'Hari lain',lgRoom20:'Ruang sampai hari tersibuk',wkA:'Grafik kapsul skor masuk',
   up:'naik dari tujuh hari sebelumnya',dn:'turun dari tujuh hari sebelumnya',flat:'sama dengan tujuh hari sebelumnya',scores:'skor',
@@ -14,7 +14,7 @@ id:{q:'Cari sesi, kandidat, atau penilai',qS:'Cari',qA:'Pencarian cepat',gP:'Hal
   fn:['Diundang','Bergabung','Mulai mengajukan','Tugas tuntas'],ofInv:p=>`${p}% dari diundang`,cv:p=>`${p}% lanjut`,people:'orang',
   hmT:'Peta Skor per Kriteria',hmP:'Rata-rata skor tiap kriteria, makin terang makin tinggi',hmS:'Pilih sesi',cand:'Kandidat',final:'Skor akhir',
   na:'belum',lo:'Rendah',hi:'Tinggi',evd:n=>`${n} penilai mengajukan`,noC:'Sesi ini belum punya kandidat'},
-en:{q:'Search sessions, candidates, or evaluators',qS:'Search',qA:'Quick search',gP:'Pages',gS:'Sessions',gC:'Candidates',gE:'Evaluators',none:q=>`Nothing matches “${q}”`,
+en:{sideMin:'Collapse',sideMinA:'Collapse the sidebar',sidePin:'Pin',sidePinA:'Pin the sidebar',q:'Search sessions, candidates, or evaluators',qS:'Search',qA:'Quick search',gP:'Pages',gS:'Sessions',gC:'Candidates',gE:'Evaluators',none:q=>`Nothing matches “${q}”`,
   tP:'Page',tS:'Session',tC:'Candidate',tE:'Evaluator',
   wkT:'Evaluation Activity',wkP:'Scores received in the last seven days, all sessions',wkP20:'Scores received in the last 20 days, all sessions',range:'Range',r7:'7 days',r20:'20 days',tot20:'scores received in 20 days',hover:'Hover a capsule to see the breakdown by status',filt:'Filter status',lgPast20:'Other days',lgRoom20:'Room to the busiest day',wkA:'Capsule chart of scores received',
   up:'up from the previous seven days',dn:'down from the previous seven days',flat:'same as the previous seven days',scores:'scores',
@@ -36,6 +36,16 @@ const badges=()=>{
     if(!el){el=document.createElement('span');el.className='nbadge'+(v[1]?' '+v[1]:'');el.setAttribute('aria-hidden','true');a.appendChild(el)}
     el.textContent=v[0]>99?'99+':v[0]});
 };
+
+/* ---------- Menu samping bisa diciutkan (desktop) ---------- */
+const app=$('app'),side=$('side');
+let mini=false;try{mini=localStorage.getItem('choosex-side')==='mini'}catch(e){}
+const sbtn=document.createElement('button');sbtn.type='button';sbtn.className='sidebtn';side.querySelector('.brand').after(sbtn);
+const sideSet=()=>{app.classList.toggle('mini',mini);document.body.classList.toggle('side-mini',mini);
+  sbtn.textContent=L(mini?'sidePin':'sideMin');sbtn.setAttribute('aria-label',L(mini?'sidePinA':'sideMinA'));sbtn.setAttribute('aria-pressed',String(mini));
+  dispatchEvent(new Event('resize'))};
+sbtn.addEventListener('click',()=>{mini=!mini;app.classList.remove('open');try{localStorage.setItem('choosex-side',mini?'mini':'full')}catch(e){}sideSet()});
+side.addEventListener('click',e=>{if(mini&&e.target.closest('nav a'))app.classList.remove('open')});
 
 /* ---------- Pencarian cepat ---------- */
 const sbox=$('xsearch');
@@ -142,7 +152,7 @@ const drawHeat=()=>{
 const grow=root=>requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('[data-h]').forEach(i=>{i.style.height=i.dataset.h})));
 
 const ph=()=>{q.placeholder=L(innerWidth<600?'qS':'q')};addEventListener('resize',ph);
-const render=()=>{ph();q.setAttribute('aria-label',L('qA'));badges();drawWeek();drawFunnel();drawHeat()};
+const render=()=>{ph();sideSet();q.setAttribute('aria-label',L('qA'));badges();drawWeek();drawFunnel();drawHeat()};
 window.CXui={render};
 render();
 addEventListener('hashchange',()=>{if((location.hash.slice(1)||'beranda')==='beranda'){drawWeek();drawFunnel()}});
