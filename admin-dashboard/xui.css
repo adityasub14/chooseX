@@ -293,8 +293,6 @@ th button.sort{min-height:32px}
   .hm .rn,.hm .hh:first-child{position:sticky;left:0;z-index:1;background:#090c14}
   .hm{grid-template-columns:112px repeat(5,64px) 80px!important;min-width:0;width:max-content}
   .hm .rn b{white-space:normal;font-size:12.5px;line-height:1.3}
-  .present .row{grid-template-columns:auto auto minmax(0,1fr) auto}
-  .present .row .s{grid-column:auto;font-size:24px}
 }
 
 /* Kurangi gerakan: judul dan baris hasil tetap terlihat */

@@ -507,6 +507,9 @@ const loc=()=>lang==='en'?'en-GB':'id-ID';
 const fD=d=>nd(new Intl.DateTimeFormat(loc(),{day:'numeric',month:'short',year:'numeric'}).format(d));
 const fS=d=>nd(new Intl.DateTimeFormat(loc(),{day:'numeric',month:'short'}).format(d));
 const today=new Date();
+/* Skor tampil mengikuti desimal di Pengaturan, dibulatkan setengah ke atas. Peringkat tetap memakai 2 desimal */
+const decN=()=>{try{const d=(JSON.parse(localStorage.getItem('choosex-settings'))||{}).dec;return Number.isInteger(d)&&d>=0&&d<=3?d:2}catch(e){return 2}};
+const fN=(v,d=decN())=>{const p=10**d;return (Math.round(v*p+1e-7)/p).toFixed(d).replace('.',',')};
 
 /* Data */
 /* Satu sumber data: progres sesi, jumlah penilai, dan statistik dihitung dari daftar kandidat dan penilai,
@@ -597,7 +600,7 @@ const drawCands=()=>{
   let r=0,prev=null,shown=0;
   let tm='tie2';try{tm=(JSON.parse(localStorage.getItem('choosex-settings'))||{}).tie||'tie2'}catch(e){}
   $('cands').innerHTML=list.slice(0,4).map(c=>{shown++;if(c.sc!==prev||tm==='tie2'){r=shown;prev=c.sc}
-    return `<div class="ctile"><label>${ppHTML(c,1)}</label><div class="cinfo"><b>${esc(c.n)}</b><small>${L('t_'+c.t)}</small><small>${esc(c.s)}</small></div><div class="sc">${c.sc!=null?`<b>${c.sc.toFixed(2).replace('.',',')}</b><small>${L(sesi.some(x=>x.n===c.s&&x.s==='final')?'finS':'prov')}</small><span class="rank">${L('rank')(r)}</span>`:`<small>${L('noScore')}</small>`}</div></div>`}).join('');
+    return `<div class="ctile"><label>${ppHTML(c,1)}</label><div class="cinfo"><b>${esc(c.n)}</b><small>${L('t_'+c.t)}</small><small>${esc(c.s)}</small></div><div class="sc">${c.sc!=null?`<b>${fN(c.sc)}</b><small>${L(sesi.some(x=>x.n===c.s&&x.s==='final')?'finS':'prov')}</small><span class="rank">${L('rank')(r)}</span>`:`<small>${L('noScore')}</small>`}</div></div>`}).join('');
 };
 /* Read, validate and crop a photo to a 256px square */
 const readPhoto=file=>new Promise((ok,no)=>{
@@ -726,7 +729,7 @@ form.addEventListener('submit',e=>{
   toast({type:'success',title:L('saved'),desc:L('savedD')(nama,judul)});
 });
 
-window.CX={live:LIVE,mkS,mkC,drawAll:()=>drawAll(),setDays:o=>{for(const k in DAYS)DAYS[k]=o[k]||{}},L,get lang(){return lang},T,sesi,cands,acts,evs,mkE,W,WC,C,toast,esc,ppHTML,ticks,fD,fS,initials,hueOf,readPhoto,openS,
+window.CX={live:LIVE,mkS,mkC,drawAll:()=>drawAll(),setDays:o=>{for(const k in DAYS)DAYS[k]=o[k]||{}},L,get lang(){return lang},T,sesi,cands,acts,evs,mkE,W,WC,C,toast,esc,ppHTML,ticks,fD,fS,fN,decN,initials,hueOf,readPhoto,openS,
   newSession:()=>$('newBtn').click(),addCand:()=>$('addC').click(),editW:()=>$('editW').click(),
   redraw:()=>{drawStats();drawSesi();drawCands();drawActs();drawW();window.CXui&&window.CXui.render();hook()},drawStatic,build,SERK};
 drawAll();
@@ -736,6 +739,7 @@ drawAll();
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="hud.css">
 <link rel="stylesheet" href="xui.css">
+<script src="report.js"></script>
 <script src="pages.js"></script>
 <script src="motion.js"></script>
 <script src="hud.js"></script>

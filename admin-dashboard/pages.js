@@ -37,19 +37,20 @@ id:{
  rulesT:'Aturan perhitungan',
  rule1:'Skor tiap penilai dihitung berbobot, jumlah (skor kriteria x bobot) dibagi 100, dan total bobot wajib 100%',
  rule2:'Skor akhir adalah rata-rata skor berbobot dari penilai yang sudah mengajukan, dengan bobot penilai sama',
- rule3:'Dibulatkan 2 desimal, skor yang sama ditangani sesuai aturan peringkat seri di Pengaturan',
+ rule3:n=>`${n===2?'Skor dan peringkat memakai 2 desimal':`Skor ditampilkan dengan ${n} desimal, sedangkan peringkat selalu dihitung dari 2 desimal`}, dan skor yang sama mengikuti aturan peringkat seri di Pengaturan`,
  rule4:'Penilaian yang belum lengkap tidak dihitung sebagai final',
  noCand:'Belum ada kandidat di sesi ini',lastUpd:'Terakhir diperbarui',progressL:'Progres pengajuan',exit:'Keluar',
  confid:'Identitas dan skor tiap penilai tidak ditampilkan',
  repNew:'Buat laporan baru',fmt:'Format',include:'Isi laporan',iScore:'Skor',iRank:'Peringkat',iCrit:'Kriteria & bobot',iProg:'Progres penilaian',iAudit:'Ringkasan audit',
  gen:'Buat laporan',genning:'Membuat laporan',history:'Riwayat laporan',dl:'Unduh',eInc:'Pilih minimal satu isi laporan',
- repDone:'Laporan siap',pdfLater:'File PDF akan dibuat oleh server pada tahap backend',dlFail:'Unduhan diblokir di pratinjau ini. Buka file index.html di komputer untuk mengunduh',
+ repDone:'Laporan siap',rTitle:'Laporan Penilaian',rMade:(d,h)=>`Dibuat ${d} pukul ${h}`,rPage:(a,b)=>`Halaman ${a} dari ${b}`,rOf:'dari',rProvNote:'Belum final, angka masih bisa berubah',rScoreT:'Skor per kriteria',rWeight:'Bobot',rCrit:'Kriteria',rTime:'Waktu',rWho:'Pelaku',rWhat:'Kegiatan',rNoAudit:'Belum ada catatan audit untuk sesi ini',rTask:'Penilaian selesai',rObj:'Kandidat dinilai penuh',dlOk:'Laporan diunduh',
+ liveSt:'Status sesi',prev:'Sebelumnya',next:'Berikutnya',pageOf:(a,b)=>`Halaman ${a} dari ${b}`,dlFail:'Laporan gagal dibuat, coba lagi',
  repEmpty:'Belum ada laporan',repEmptyP:'Laporan yang kamu buat akan muncul di sini',
  tScore:'Skor',tSubmit:'Pengajuan',tPerm:'Izin',tSession:'Sesi',tFinal:'Finalisasi',today:'Hari ini',yesterday:'Kemarin',
  tabGen:'Umum',tabScore:'Penilaian',tabSec:'Keamanan',tabNotif:'Notifikasi',save:'Simpan perubahan',reset:'Kembalikan',savedS:'Pengaturan disimpan',resetS:'Pengaturan dikembalikan',
  sOrg:'Nama organisasi',sOrgD:'Tampil di laporan dan mode presentasi',sLang:'Bahasa antarmuka',sLangD:'Bisa juga diganti dari tombol ID / EN di kanan atas',
  sTz:'Zona waktu',sTzD:'Dipakai untuk tenggat dan riwayat',
- sScale:'Skala skor maksimum',sScaleD:'Skor di luar 0 sampai batas ini ditolak',sDec:'Desimal pembulatan',sDecD:'Jumlah angka di belakang koma pada skor akhir',
+ sScale:'Skala skor maksimum',sScaleD:'Skor di luar 0 sampai batas ini ditolak',sDec:'Desimal pembulatan',sDecD:'Mengubah skor yang tampil, peringkat tetap dihitung dari 2 desimal',
  sTie:'Aturan peringkat seri',sTieD:'Cara memisahkan kandidat dengan skor sama',tie1:'Peringkat bersama',tie2:'Kriteria berbobot tertinggi',tie3:'Keputusan manual admin',
  sVis:'Visibilitas default',sVisD:'Dipakai saat membuat sesi baru',sAuto:'Simpan otomatis draf',sAutoD:'Draf penilai disimpan tiap beberapa detik',
  sLogin:'Wajib login untuk QR',sLoginD:'QR sesi tidak pernah melewati autentikasi',sExp:'Masa berlaku kode sesi (jam)',sExpD:'Kode otomatis kedaluwarsa setelah waktu ini',
@@ -88,19 +89,20 @@ en:{
  rulesT:'Calculation rules',
  rule1:'Each evaluator score is weighted, the sum of (criterion score x weight) divided by 100, and weights must total 100%',
  rule2:'The final score averages the weighted scores of evaluators who submitted, with equal evaluator weights',
- rule3:'Rounded to 2 decimals, equal scores follow the tie rule set in Settings',
+ rule3:n=>`${n===2?'Scores and rankings use 2 decimals':`Scores are shown with ${n} decimal${n===1?'':'s'}, while rankings always use 2 decimals`}, and equal scores follow the tie rule set in Settings`,
  rule4:'Incomplete evaluations are never treated as final',
  noCand:'No candidates in this session yet',lastUpd:'Last updated',progressL:'Submission progress',exit:'Exit',
  confid:'Individual evaluator identities and scores are not shown',
  repNew:'Create a new report',fmt:'Format',include:'Report contents',iScore:'Scores',iRank:'Rankings',iCrit:'Criteria & weights',iProg:'Evaluation progress',iAudit:'Audit summary',
  gen:'Create report',genning:'Creating report',history:'Report history',dl:'Download',eInc:'Choose at least one content item',
- repDone:'Report ready',pdfLater:'PDF files will be created by the server in the backend phase',dlFail:'Downloads are blocked in this preview. Open index.html on your computer to download',
+ repDone:'Report ready',rTitle:'Evaluation Report',rMade:(d,h)=>`Created ${d} at ${h}`,rPage:(a,b)=>`Page ${a} of ${b}`,rOf:'of',rProvNote:'Not final yet, figures may still change',rScoreT:'Scores by criterion',rWeight:'Weight',rCrit:'Criterion',rTime:'Time',rWho:'Person',rWhat:'Activity',rNoAudit:'No audit records for this session yet',rTask:'Evaluations completed',rObj:'Candidates fully scored',dlOk:'Report downloaded',
+ liveSt:'Session status',prev:'Previous',next:'Next',pageOf:(a,b)=>`Page ${a} of ${b}`,dlFail:'The report could not be created, try again',
  repEmpty:'No reports yet',repEmptyP:'Reports you create will show up here',
  tScore:'Score',tSubmit:'Submission',tPerm:'Permission',tSession:'Session',tFinal:'Finalization',today:'Today',yesterday:'Yesterday',
  tabGen:'General',tabScore:'Scoring',tabSec:'Security',tabNotif:'Notifications',save:'Save changes',reset:'Restore',savedS:'Settings saved',resetS:'Settings restored',
  sOrg:'Organization name',sOrgD:'Shown on reports and presentation mode',sLang:'Interface language',sLangD:'You can also switch with the ID / EN button at the top right',
  sTz:'Time zone',sTzD:'Used for deadlines and history',
- sScale:'Maximum score',sScaleD:'Scores outside 0 to this limit are rejected',sDec:'Rounding decimals',sDecD:'Digits after the decimal point in final scores',
+ sScale:'Maximum score',sScaleD:'Scores outside 0 to this limit are rejected',sDec:'Rounding decimals',sDecD:'Changes the scores shown, rankings still use 2 decimals',
  sTie:'Tie ranking rule',sTieD:'How candidates with equal scores are separated',tie1:'Shared rank',tie2:'Highest-weight criterion',tie3:'Manual admin decision',
  sVis:'Default visibility',sVisD:'Used when creating a new session',sAuto:'Auto save drafts',sAutoD:'Evaluator drafts are saved every few seconds',
  sLogin:'Require sign-in for QR',sLoginD:'Session QR codes never bypass authentication',sExp:'Session code validity (hours)',sExpD:'Codes expire automatically after this time',
@@ -110,8 +112,10 @@ en:{
  dec:'Decrease',inc:'Increase'
 }};
 const t=k=>{const d=P[X.lang]||P.id;return k in d?d[k]:X.L(k)};
+const ruleT=k=>{const r=t(k);return typeof r==='function'?r(X.decN()):r};
+const hm=d=>d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 const store={get(k,d){try{const v=localStorage.getItem('choosex-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('choosex-'+k,JSON.stringify(v))}catch(e){}}};
-const toast=X.toast,nfx=(v,d=2)=>v.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
+const toast=X.toast,nfx=X.fN;
 const seed=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);return((h^=h>>>16)>>>0)/4294967296}};
 const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const mkCode=r=>'CX-'+Array.from({length:6},()=>ABC[Math.floor(r()*ABC.length)]).join('');
@@ -308,27 +312,40 @@ function pHasil(){
    <td class="hide-sm">${X.ticks(x.c.a||0,tot,16)}</td></tr>`}).join('')}</tbody></table></div>
   <div class="chips rleg">${N.map((n,i)=>`<span class="chip"><i style="background:${X.WC[i]}"></i>${n} ${X.W[i]}%</span>`).join('')}</div>`:`<div class="empty"><b>${t('noCand')}</b></div>`}
  </section>
- <section class="card"><div class="ph"><h2>${t('rulesT')}</h2></div><div class="rules">${['rule1','rule2','rule3','rule4'].map(k=>`<p>${t(k)}</p>`).join('')}</div></section>`;
+ <section class="card"><div class="ph"><h2>${t('rulesT')}</h2></div><div class="rules">${['rule1','rule2','rule3','rule4'].map(k=>`<p>${ruleT(k)}</p>`).join('')}</div></section>`;
  $('hs').addEventListener('change',e=>{S.hasil.s=+e.target.value;pHasil()});
 }
 const pres=document.createElement('div');pres.className='present';pres.hidden=true;pres.setAttribute('role','dialog');pres.setAttribute('aria-modal','true');document.body.appendChild(pres);
 function openPresent(){
- drawPresent();pres.hidden=false;pres.querySelector('[data-x]').focus();document.getElementById('app').inert=true;
- try{pres.requestFullscreen&&pres.requestFullscreen().catch(()=>{})}catch(e){}
+ presPg=0;presFs=false;drawPresent();pres.hidden=false;wake();clearInterval(presT);presT=setInterval(()=>turn(1),12000);pres.querySelector('[data-x]').focus();document.getElementById('app').inert=true;
+ try{pres.requestFullscreen&&pres.requestFullscreen().then(()=>{if(pres.hidden&&document.fullscreenElement)document.exitFullscreen()}).catch(()=>{})}catch(e){}
 }
+const PER=6;let presFs=false,presPg=0,presT=0,presIdle=0;
 function drawPresent(){
- const ses=X.sesi[S.hasil.s]||X.sesi[0],fin=ses.s==='final',list=rankList(ses.n),max=Math.max(...list.map(x=>x.w),1),org=store.get('settings',DEF).org;
- const now=new Date().toLocaleTimeString(X.lang==='en'?'en-GB':'id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':');
- pres.innerHTML=`<div class="top"><img src="data:image/png;base64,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" alt=""><div><small style="color:#7d889c">${esc(org)}</small><h2>${esc(ses.n)}</h2></div>
-  <div class="meta"><span class="${fin?'badge-final':'badge-prov'}">${fin?t('fin'):t('prov')}</span><span>${t('progressL')} ${ses.d}/${ses.t}</span><button type="button" class="pillbtn" data-x>${t('exit')}</button></div></div>
-  <div class="rows">${list.slice(0,8).map(x=>`<div class="row"><span class="n">${x.shared?'='+x.r:x.r}</span>${X.ppHTML(x.c,0)}<div><b>${esc(x.c.n)}</b><div class="barp"><i style="width:${(x.w/max*100).toFixed(1)}%"></i></div></div><span class="s">${nfx(x.w)}</span></div>`).join('')||`<div class="empty"><b>${t('noCand')}</b></div>`}</div>
-  <div class="foot"><span>${t('lastUpd')} ${now}</span><span>${t('confid')}</span><span>chooseX</span></div>`;
+ const ses=X.sesi[S.hasil.s]||X.sesi[0],fin=ses.s==='final',list=rankList(ses.n),org=store.get('settings',DEF).org;
+ const pgs=Math.max(1,Math.ceil(list.length/PER));presPg=Math.min(presPg,pgs-1);
+ const view=list.slice(presPg*PER,presPg*PER+PER),now=hm(new Date()),pc=ses.t?Math.round(ses.d/ses.t*100):0;
+ pres.innerHTML=`<div class="top"><img src="${document.querySelector('.brand img').src}" alt=""><div class="tt"><small>${esc(org)}</small><h2>${esc(ses.n)}</h2></div>
+  <div class="meta"><span class="${fin?'badge-final':'badge-prov'}">${fin?t('fin'):t('prov')}</span>${fin?'':`<span class="pill p-${ses.s}" aria-label="${t('liveSt')}: ${X.L(ses.s)}">${X.L(ses.s)}</span>`}<button type="button" class="pillbtn" data-x>${t('exit')}</button></div></div>
+  ${view.length?`<ol class="rows">${view.map(x=>`<li class="row${x.r===1?' lead':''}"><span class="n">${x.shared?'='+x.r:x.r}</span>${X.ppHTML(x.c,0)}<div class="who"><b>${esc(x.c.n)}</b>${x.shared?`<small>${t('sharedRank')}</small>`:''}<div class="barp" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,x.w)).toFixed(1)}%"></i></div></div><span class="s">${nfx(x.w)}</span></li>`).join('')}</ol>`:`<div class="none"><b>${t('noCand')}</b></div>`}
+  <div class="foot"><div class="prog"><span>${t('progressL')}</span><div class="pbar" role="progressbar" aria-label="${t('progressL')}" aria-valuemin="0" aria-valuemax="${ses.t}" aria-valuenow="${ses.d}"><i style="width:${pc}%"></i></div><b>${ses.d}/${ses.t}</b></div>
+  ${pgs>1?`<div class="pgr"><button type="button" class="pillbtn" data-pg="-1">${t('prev')}</button><span>${t('pageOf')(presPg+1,pgs)}</span><button type="button" class="pillbtn" data-pg="1">${t('next')}</button></div>`:''}
+  <div class="inf"><span>${t('lastUpd')} ${now}</span><span>${t('confid')}</span></div></div>`;
  pres.setAttribute('aria-label',`${t('present')}, ${ses.n}`);pres.querySelector('[data-x]').onclick=closePresent;
+ pres.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>turn(+b.dataset.pg,true));
+ pres.dataset.pgs=pgs;
 }
-function closePresent(){if(pres.hidden)return;pres.hidden=true;document.getElementById('app').inert=false;setTimeout(presFocus,60);try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!pres.hidden)closePresent()});
+/* Lebih dari enam kandidat dibagi per halaman dan berganti tiap 12 detik, berhenti begitu dipindah manual */
+const turn=(d,hand)=>{const n=+pres.dataset.pgs||1;if(n<2)return;if(hand)clearInterval(presT);const f=document.activeElement&&document.activeElement.dataset.pg;
+ presPg=(presPg+d+n)%n;drawPresent();(pres.querySelector(f?`[data-pg="${f}"]`:'[data-x]')).focus()};
+/* Tombol dan kursor menghilang saat tidak dipakai supaya layar proyektor bersih */
+const wake=()=>{pres.classList.remove('idle');clearTimeout(presIdle);if(!pres.hidden)presIdle=setTimeout(()=>pres.classList.add('idle'),4000)};
+['pointermove','pointerdown','keydown'].forEach(e=>pres.addEventListener(e,wake));
+function closePresent(){if(pres.hidden)return;pres.hidden=true;clearInterval(presT);clearTimeout(presIdle);document.getElementById('app').inert=false;setTimeout(presFocus,60);try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
+addEventListener('keydown',e=>{if(pres.hidden)return;if(e.key==='Escape')closePresent();else if(e.key==='ArrowRight'||e.key==='PageDown')turn(1,true);else if(e.key==='ArrowLeft'||e.key==='PageUp')turn(-1,true)});
 const presFocus=()=>{const b=host.querySelector('[data-act=present]');if(b&&pres.hidden)b.focus({preventScroll:true})};
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){closePresent();presFocus()}});
+/* Hanya keluar layar penuh dari sesi presentasi yang sedang terbuka yang boleh menutupnya */
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement){presFs=true;return}if(presFs||pres.hidden){presFs=false;closePresent();presFocus()}});
 
 /* ---------- Halaman: Laporan ---------- */
 function pLap(){
@@ -347,20 +364,51 @@ function pLap(){
   const si=+$('rs').value,bar=document.querySelector('#rprog i'),pb=document.querySelector('#rprog .progress');$('rprog').hidden=false;let p=0;
   const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;
   const tm=setInterval(()=>{p+=8+Math.random()*14;if(p>=100){p=100;clearInterval(tm);
-   REP.unshift({n:`${X.sesi[si].n} ${new Date().toLocaleDateString('en-CA')}`,s:si,f:S.lapFmt,inc:sel,at:Date.now()});REP.splice(12);store.set('reports',REP);
-   toast({type:'success',title:t('repDone'),desc:REP[0].n});pLap();return}
+const at=Date.now();REP.unshift({n:`${X.sesi[si].n} ${new Date(at).toLocaleDateString('en-CA')}`,s:si,sn:X.sesi[si].n,f:S.lapFmt,inc:sel,at,snap:snapshot(si,at)});REP.splice(12);saveREP();
+   toast({type:'success',title:t('repDone'),desc:REP[0].n,action:{label:t('dl'),run:()=>download(0)},ms:9000});pLap();return}
    bar.style.width=p+'%';pb.setAttribute('aria-valuenow',Math.round(p))},120)});
 }
-function download(i){
- const r=REP[i];if(r.f==='pdf'){toast({title:t('pdfLater'),desc:r.n});return}
- const ses=X.sesi[r.s]||X.sesi[0],list=rankList(ses.n),N=X.L('w');
- /* Nama yang diawali tanda rumus tidak boleh dijalankan Excel */
- const safe=s=>/^[=+\-@\t\r]/.test(s)?"'"+s:s;
- const rows=[[t('thRank'),t('thCand'),X.L('cType'),t('thScore'),...N.map((n,i)=>`${n} (${X.W[i]}%)`)]];
- list.forEach(x=>rows.push([x.shared?`${x.r} (${t('sharedRank')})`:x.r,safe(x.c.n),X.L('t_'+x.c.t),nfx(x.w),...x.cs]));
- if(r.inc.includes('prog'))rows.push([],[t('progressL'),`${ses.d}/${ses.t}`]);
- const csv='\uFEFF'+rows.map(rw=>rw.map(v=>{const s=String(v);return /[",;\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s}).join(';')).join('\r\n');
- try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=r.n.replace(/[^\w\- ]+/g,'').trim()+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);}catch(e){toast({type:'error',title:t('dlFail')})}
+/* Isi laporan disalin saat dibuat, jadi unduhan berikutnya tetap sama walau skor berubah.
+   Di mode live salinannya tidak ditulis ke penyimpanan browser karena berisi skor asli */
+const saveREP=()=>store.set('reports',X.live?REP.map(({snap,...r})=>r):REP);
+function snapshot(si,at){
+ const ses=X.sesi[si],cs=X.cands.filter(c=>c.s===ses.n),tm=(store.get('settings',DEF)||{}).tie||'tie2',ev=X.evs.filter(e=>e.ss.includes(si));
+ return{lang:X.lang,org:store.get('settings',DEF).org||DEF.org,name:ses.n,cat:X.L('c_'+ses.k),due:ses.due?X.fD(parseD(ses.due)):'',st:ses.s,dec:X.decN(),
+  made:[X.fD(new Date(at)),hm(new Date(at))],W:[...X.W],N:[...X.L('w')],tie:t(tm),
+  prog:[ses.d,ses.t,cs.filter(c=>ses.ev&&c.a>=ses.ev).length,cs.length,ev.length],
+  rows:rankList(ses.n).map(x=>[x.r,x.shared,x.c.n,x.c.t,x.w,[...x.cs]]),wait:cs.filter(c=>c.sc==null).map(c=>[c.n,c.t]),
+  audit:X.live?X.acts.filter(a=>a[3]===ses.n).map(a=>[X.L('ago')(a[4]),a[1],X.L('acts')[a[2]]||'',''])
+   :AUD.filter(a=>a[5]===ses.n).map(a=>[`${X.fD(new Date(at-a[0]*864e5))} ${a[1]}`,a[3],a[6][X.lang],a[7][X.lang]])};
+}
+const snapOf=r=>{if(r.snap)return r.snap;const i=X.sesi.findIndex(x=>x.n===r.sn),k=i>=0?i:r.sn==null&&X.sesi[r.s]?r.s:-1;if(k<0)throw new Error('sesi tidak ada');return snapshot(k,Date.now())};
+const saveAs=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
+async function download(i){
+ const r=REP[i];if(!r)return;
+ try{const q=snapOf(r),l=k=>k in P[q.lang]?P[q.lang][k]:X.T[q.lang][k],has=k=>r.inc.includes(k),fn=v=>X.fN(v,q.dec),kind=k=>l('t_'+k);
+  const file=r.n.replace(/[^\p{L}\p{N}\- ]+/gu,'').trim()||'chooseX',rk=x=>x[1]?`${x[0]} (${l('sharedRank')})`:String(x[0]);
+  if(r.f==='pdf'){
+   const col=(h,w,o)=>({h,w,...o}),num={a:'r'},B={b:1};
+   const rule=['rule1','rule2','rule3','rule4'].map(k=>{const v=P[q.lang][k];return typeof v==='function'?v(q.dec):v});
+   saveAs(await CXreport.pdf({name:q.name,org:q.org,final:q.st==='final',badge:l(q.st==='final'?'fin':'prov'),
+    sub:[q.cat,q.due&&`${l('dueL')} ${q.due}`,l('evL')(q.prog[4])].filter(Boolean).join(', '),made:`${l('rMade')(...q.made)}, chooseX`,
+    l:{title:l('rTitle'),provNote:l('rProvNote'),of:l('rOf'),prog:l('iProg'),rank:l('iRank'),score:l('rScoreT'),crit:l('iCrit'),audit:l('iAudit'),none:l('noCand'),noAudit:l('rNoAudit'),rules:l('rulesT'),page:l('rPage')},
+    prog:has('prog')&&[[l('rTask'),q.prog[0],q.prog[1]],[l('rObj'),q.prog[2],q.prog[3]]],
+    rank:has('rank')&&{cols:[col(l('thRank'),1.5,B),col(l('thCand'),4),col(l('cType'),1.8,{c:'566074'}),col(l('thScore'),1.8,{...num,...B})],
+     rows:[...q.rows.map(x=>[rk(x),x[2],kind(x[3]),fn(x[4])]),...q.wait.map(x=>['',x[0],kind(x[1]),l('noScore')])]},
+    score:has('score')&&{cols:[col(l('thCand'),2.4),...q.N.map(n=>col(n,1.75,num)),col(l('thScore'),1.5,{...num,...B})],rows:q.rows.map(x=>[x[2],...q.N.map((_,k)=>x[5][k]==null?'':String(x[5][k]).replace('.',',')),fn(x[4])])},
+    crit:has('crit')&&{cols:[col(l('rCrit'),5),col(l('rWeight'),1,{...num,...B})],rows:q.N.map((n,k)=>[n,`${String(q.W[k]).replace('.',',')}%`])},
+    audit:has('audit')&&{cols:[col(l('rTime'),1.9,{c:'566074'}),col(l('rWho'),1.7,B),col(l('rWhat'),5)],rows:q.audit.map(a=>[a[0],a[1],a[3]?`${a[2]}, ${a[3]}`:a[2]])},
+    rules:[...rule,`${l('sTie')}: ${q.tie}`]}),file+'.pdf');
+  }else{
+   /* Nama yang diawali tanda rumus tidak boleh dijalankan Excel */
+   const safe=s=>/^[=+\-@\t\r]/.test(s)?"'"+s:s;
+   const rows=[[l('thRank'),l('thCand'),l('cType'),l('thScore'),...q.N.map((n,k)=>`${n} (${q.W[k]}%)`)]];
+   q.rows.forEach(x=>rows.push([rk(x),safe(x[2]),kind(x[3]),fn(x[4]),...x[5]]));
+   if(has('prog'))rows.push([],[l('progressL'),`${q.prog[0]} ${l('rOf')} ${q.prog[1]}`]);
+   const csv='\uFEFF'+rows.map(rw=>rw.map(v=>{const s=String(v);return /[",;\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s}).join(';')).join('\r\n');
+   saveAs(new Blob([csv],{type:'text/csv;charset=utf-8'}),file+'.csv')}
+  toast({type:'success',title:t('dlOk'),desc:r.n});
+ }catch(e){console.error(e);toast({type:'error',title:t('dlFail'),desc:r.n})}
 }
 
 /* ---------- Halaman: Audit ---------- */

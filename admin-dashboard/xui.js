@@ -27,7 +27,7 @@ en:{sideMin:'Collapse',sideMinA:'Collapse the sidebar',sidePin:'Pin',sidePinA:'P
 const L=k=>U[X.lang==='en'?'en':'id'][k];
 const hint=()=>L(matchMedia('(hover:hover)').matches?'hover':'tap');
 const loc=()=>X.lang==='en'?'en-GB':'id-ID';
-const num=v=>v.toFixed(2).replace('.',',');
+const num=v=>X.fN(v);
 
 /* ---------- Badge menu ---------- */
 const badges=()=>{
