@@ -22,11 +22,11 @@ id: {
   filled: (a, b) => `${a} dari ${b} kriteria terisi`, cont: n => `Lanjut ke ${n}`, allT: 'Semua objek sudah dinilai', allP: 'Terima kasih, tidak ada tugas tersisa di sesi ini',
   empty: 'Belum ada objek untuk dinilai', emptyP: 'Objek muncul di sini setelah admin menambahkannya',
   weight: w => `Bobot ${w}%`, val: 'Nilai', dec: 'Kurangi', inc: 'Tambah', range: (a, b) => `Isi nilai dari ${a} sampai ${b}`, step: s => `Nilai naik per ${s}`,
-  noneYet: 'belum dinilai', draftB: 'Simpan draf', review: 'Tinjau nilai',
+  noneYet: 'belum dinilai', fill: 'Isi nilai', draftB: 'Simpan draf', review: 'Tinjau nilai',
   sv: { idle: 'Tersimpan otomatis saat kamu menilai', wait: 'Menyimpan', saving: 'Menyimpan', saved: t => `Tersimpan ${t}`, kept: 'Draf sudah tersimpan', offline: 'Tersimpan di ponsel, dikirim saat daring', failed: 'Gagal menyimpan ke server, nilai aman di ponsel', device: 'Perubahan disimpan di ponsel sampai dikirim' },
   revT: 'Tinjau Nilai', revP: 'Pastikan semua nilai sudah sesuai sebelum dikirim', miss: n => `${n} kriteria belum dinilai`, est: 'Perkiraan skor berbobot', estN: 'Skor resmi dihitung server',
   edit: 'Ubah nilai', send: 'Kirim penilaian', resend: 'Kirim perubahan', sending: 'Mengirim', sendN: 'Nilai masih bisa diubah sampai sesi ditutup',
-  sentT: 'Penilaian Terkirim', sentP: n => `Nilai untuk ${n} sudah diterima`, yours: 'Skor berbobot darimu', next: 'Berikutnya', toList: 'Lihat daftar objek',
+  sentT: 'Penilaian Terkirim', sentP: n => `Nilai untuk ${n} sudah diterima`, yours: 'Skor berbobot darimu', toList: 'Lihat daftar objek',
   qT: 'Menunggu Koneksi', qP: 'Nilai tersimpan di ponsel dan terkirim otomatis begitu kamu daring', qNow: 'Kirim sekarang',
   roSent: 'Penilaian ini sudah terkirim', roLock: 'Penilaian ini terkunci dan tidak bisa diubah', roConf: 'Kamu dikecualikan dari objek ini karena konflik kepentingan',
   revising: 'Kamu sedang mengubah penilaian yang sudah terkirim', undo: 'Batalkan perubahan',
@@ -47,11 +47,11 @@ en: {
   filled: (a, b) => `${a} of ${b} criteria filled`, cont: n => `Continue to ${n}`, allT: 'Every object is scored', allP: 'Thank you, nothing is left to score in this session',
   empty: 'Nothing to score yet', emptyP: 'Objects appear here once the admin adds them',
   weight: w => `Weight ${w}%`, val: 'Score', dec: 'Decrease', inc: 'Increase', range: (a, b) => `Enter a score from ${a} to ${b}`, step: s => `Scores go up by ${s}`,
-  noneYet: 'not scored', draftB: 'Save draft', review: 'Review scores',
+  noneYet: 'not scored', fill: 'Add score', draftB: 'Save draft', review: 'Review scores',
   sv: { idle: 'Saves automatically as you score', wait: 'Saving', saving: 'Saving', saved: t => `Saved ${t}`, kept: 'Draft already saved', offline: 'Saved on this phone, sent once you are online', failed: 'Could not save to the server, scores are safe on this phone', device: 'Changes stay on this phone until you submit' },
   revT: 'Review Scores', revP: 'Make sure every score is right before you submit', miss: n => `${n} ${n === 1 ? 'criterion' : 'criteria'} not scored`, est: 'Estimated weighted score', estN: 'The server calculates the official score',
   edit: 'Edit scores', send: 'Submit evaluation', resend: 'Submit changes', sending: 'Submitting', sendN: 'You can still change scores until the session closes',
-  sentT: 'Evaluation Submitted', sentP: n => `Your scores for ${n} were received`, yours: 'Your weighted score', next: 'Up next', toList: 'See all objects',
+  sentT: 'Evaluation Submitted', sentP: n => `Your scores for ${n} were received`, yours: 'Your weighted score', toList: 'See all objects',
   qT: 'Waiting for Connection', qP: 'Your scores are saved on this phone and will be sent once you are online', qNow: 'Send now',
   roSent: 'This evaluation has been submitted', roLock: 'This evaluation is locked and cannot be changed', roConf: 'You are excluded from this object because of a conflict of interest',
   revising: 'You are editing a submitted evaluation', undo: 'Discard changes',
@@ -149,7 +149,7 @@ function pushDraft(id) {
     }
   });
 }
-function pushSubmit(id) {
+function pushSubmit(id, asked) {
   clearTimeout(timers[id]);
   const uid = me.id;
   return queue(async () => {
@@ -163,7 +163,7 @@ function pushSubmit(id) {
     } catch (e) {
       phase[id] = null;
       if (final(e)) { delete l.submit; l.err = e.message; write(); }
-      if (uid === me.id) toast(eMsg(e), true);
+      if (uid === me.id && (asked || final(e))) toast(eMsg(e), true);
     }
     if (uid === me.id) draw(true);
   });
@@ -174,7 +174,7 @@ function submit(a) {
   if (l.submit || !a.criteria.every(c => c.id in l.scores && !problem(c, l.scores[c.id]))) return;
   l.submit = { key: uuid() }; l.err = null; write();
   location.replace('#terkirim/' + id);
-  pushSubmit(id);
+  pushSubmit(id, true);
 }
 const uuid = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
 function flushAll() {
@@ -260,6 +260,7 @@ function vList(sid) {
   ${open ? `<div class="dock"><a class="btn" href="#nilai/${open.assignment_id}">${L('cont')(esc(open.object.name))}</a></div>` : ''}`;
 }
 const objHead = a => `<div class="objhead">${face(a.object.name, 'lg')}<div class="grow"><h1 tabindex="-1">${esc(a.object.name)}</h1><small>${L('kind')[a.object.kind]}</small></div></div>${a.object.description ? `<p class="lead">${esc(a.object.description)}</p>` : ''}`;
+const goLine = (c, v) => `<li><button type="button" data-crit="${esc(c.id)}" aria-label="${esc(c.name)}, ${v == null ? L('noneYet') : num(v)}, ${L('edit')}"><div><b>${esc(c.name)}</b><small>${L('weight')(num(c.weight))}</small></div><strong${v == null ? ' class="none"' : ''}>${v == null ? L('fill') : num(v)}</strong></button></li>`;
 const line = (c, v) => `<li><div><b>${esc(c.name)}</b><small>${L('weight')(num(c.weight))}</small></div><strong${v == null ? ' class="none"' : ''}>${v == null ? L('noneYet') : num(v)}</strong></li>`;
 
 function vScore(a) {
@@ -274,7 +275,7 @@ function vScore(a) {
   return `${backBtn(list)}${objHead(a)}${k === 'revising' ? note(`${L('revising')}<button type="button" class="link" data-act="undo">${L('undo')}</button>`) : ''}
   <div class="stackv" id="crits">${a.criteria.map((c, i) => { const v = s[c.id];
     return `<section class="card crit" data-c="${c.id}"><div class="row"><div class="grow"><h2 id="n${i}">${esc(c.name)}</h2><small>${L('weight')(num(c.weight))}</small></div>
-    <div class="stepper"><button type="button" data-d="-1" aria-label="${L('dec')} ${esc(c.name)}">−</button><input inputmode="${c.step % 1 || c.min % 1 ? 'decimal' : 'numeric'}" autocomplete="off" maxlength="8" placeholder="${L('val')}" aria-labelledby="n${i}" aria-describedby="e${i}" value="${v == null ? '' : num(v)}"><button type="button" data-d="1" aria-label="${L('inc')} ${esc(c.name)}">+</button></div></div>
+    <div class="stepper"><button type="button" data-d="-1" aria-label="${L('dec')} ${esc(c.name)}">−</button><input inputmode="${c.step % 1 || c.min % 1 ? 'decimal' : 'numeric'}" autocomplete="off" enterkeyhint="next" maxlength="8" placeholder="${L('val')}" aria-labelledby="n${i}" aria-describedby="e${i}" value="${v == null ? '' : num(v)}"><button type="button" data-d="1" aria-label="${L('inc')} ${esc(c.name)}">+</button></div></div>
     <div class="ruler" role="slider" tabindex="0" aria-labelledby="n${i}" aria-valuemin="${c.min}" aria-valuemax="${c.max}"><div class="tk">${bars(51, 0)}</div></div>
     <div class="row ends" aria-hidden="true"><span>${num(c.min)}</span><span>${num(c.max)}</span></div><p class="err" id="e${i}" role="alert"></p></section>`; }).join('')}</div>
   <div class="dock"><div class="save"><span id="save" role="status"></span><span id="cnt"></span></div><div class="two">${k === 'revising' ? '' : `<button class="btn ghost" data-act="draft">${L('draftB')}</button>`}<a class="btn" href="#tinjau/${a.assignment_id}">${L('review')}</a></div></div>`;
@@ -285,23 +286,23 @@ function vReview(a) {
   <div class="card who">${face(a.object.name)}<div class="grow"><b>${esc(a.object.name)}</b><small>${esc(a.session_title)}</small></div></div>
   ${l && l.err ? note(L('err')[l.err] || L('err').other, 'bad') : ''}
   ${w != null ? `<div class="total"><span>${L('est')}<small>${L('estN')}</small></span><b>${pct(w)}</b></div>` : note(L('miss')(miss), 'warn')}
-  <ul class="lines">${a.criteria.map(c => line(c, s[c.id])).join('')}</ul>
+  <ul class="lines tap">${a.criteria.map(c => goLine(c, s[c.id])).join('')}</ul>
   <div class="dock"><p class="hint">${online() ? L('sendN') : L('off')}</p><div class="two"><a class="btn ghost" href="#nilai/${a.assignment_id}">${L('edit')}</a><button class="btn" data-act="send"${w == null ? ' disabled' : ''}>${rev ? L('resend') : L('send')}</button></div></div>`;
 }
 function vSent(a) {
-  const k = stat(a), nx = nextOf(a), s = scoresOf(a), w = weighted(a, s), busy = phase[a.assignment_id] === 'sending';
+  const k = stat(a), nx = nextOf(a), s = scoresOf(a), w = weighted(a, s), busy = phase[a.assignment_id] === 'sending', g = inSes(a.session_id), d = g.filter(x => x.evaluation && x.evaluation.status !== 'draft').length;
   if (k === 'queued') return `<div class="done wait${busy ? ' busy' : ''}"><div class="big">${bars(41, 0)}</div><h1 tabindex="-1">${busy ? L('sending') : L('qT')}</h1><p class="lead">${busy ? esc(a.object.name) : L('qP')}</p></div>
     <div class="dock">${busy ? '' : `${nx ? `<a class="btn" href="#nilai/${nx.assignment_id}">${L('cont')(esc(nx.object.name))}</a>` : ''}<button class="btn ghost" data-act="now">${L('qNow')}</button><a class="btn text" href="#sesi/${a.session_id}">${L('toList')}</a>`}</div>`;
   return `<div class="done"><div class="big">${bars(41, Math.round((w || 0) / 100 * 41))}</div><strong class="count" data-n="${w || 0}">${pct(w || 0)}</strong><span class="cap">${L('yours')}</span>
   <h1 tabindex="-1">${L('sentT')}</h1><p class="lead">${L('sentP')(esc(a.object.name))}</p></div>
-  ${nx ? `<p class="cap left">${L('next')}</p><a class="card obj" href="#nilai/${nx.assignment_id}">${face(nx.object.name)}<div class="grow"><b>${esc(nx.object.name)}</b><small>${L('kind')[nx.object.kind]}</small></div>${pill(stat(nx))}</a>` : inSes(a.session_id).every(isDone) ? note(`<b>${L('allT')}</b>${L('allP')}`, 'ok') : ''}
+  ${nx ? `<div class="prog">${meter(d, g.length)}<div class="row sub"><span>${L('of')(d, g.length)}</span></div></div>` : inSes(a.session_id).every(isDone) ? note(`<b>${L('allT')}</b>${L('allP')}`, 'ok') : ''}
   <div class="dock">${nx ? `<a class="btn" href="#nilai/${nx.assignment_id}">${L('cont')(esc(nx.object.name))}</a>` : ''}<a class="btn ${nx ? 'text' : ''}" href="#sesi/${a.session_id}">${L('toList')}</a></div>`;
 }
 const vLoad = () => `<div class="skel" role="status" aria-label="${L('loading')}"><i class="h"></i><i class="p"></i><i></i><i></i><i></i></div>`;
 const vFail = () => `<h1 tabindex="-1">${L('loadT')}</h1><p class="lead">${L('loadP')}</p><button class="btn" data-act="reload">${L('retry')}</button>`;
 
 /* ---------- Rute ---------- */
-let last = null;
+let last = null, goCrit = null;
 function draw(soft) {
   const [r, id] = location.hash.slice(1).split('/'), key = r + '/' + (id || '');
   const a = id && byId(id), joined = U().joined;
@@ -325,6 +326,8 @@ function draw(soft) {
   if (name === 'nilai' && a && $('crits')) { a.criteria.forEach(c => paintCrit(a, c)); paintSave(id); }
   if (name === 'terkirim') countUp();
   if (fresh) { scrollTo(0, 0); if (!soft) { const h = view.querySelector('h1'); if (h) h.focus({ preventScroll: true }); } }
+  if (goCrit && $('crits')) { const el = box({ id: goCrit }); if (el) { el.scrollIntoView({ block: 'center' }); el.querySelector('input').focus({ preventScroll: true }); } }
+  goCrit = null;
 }
 function countUp() {
   const n = view.querySelector('.count'); if (!n || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
@@ -383,7 +386,7 @@ view.addEventListener('keydown', e => {
   const d = { ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key] || (e.target.matches('.ruler') && { ArrowRight: 1, ArrowLeft: -1 }[e.key]);
   if (d) { e.preventDefault(); bump(x, d); }
   else if (e.target.matches('.ruler') && (e.key === 'Home' || e.key === 'End')) { e.preventDefault(); setVal(x.a, x.c, snap(x.c, e.key === 'Home' ? x.c.min : x.c.max)); }
-  else if (e.key === 'Enter' && e.target.matches('input')) e.target.blur();
+  else if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); const n = x.el.nextElementSibling; if (n) { n.scrollIntoView({ block: 'center' }); n.querySelector('input').focus({ preventScroll: true }); } else e.target.blur(); }
 });
 
 /* ---------- Gabung sesi ---------- */
@@ -457,6 +460,7 @@ dAcc.addEventListener('click', e => {
 
 /* ---------- Tindakan ---------- */
 view.addEventListener('click', e => {
+  const gl = e.target.closest('[data-crit]'); if (gl) { goCrit = gl.dataset.crit; location.hash = '#nilai/' + current().assignment_id; return; }
   const st = e.target.closest('[data-d]'); if (st) { bump(ctx(st), +st.dataset.d); return; }
   const cd = e.target.closest('[data-code]'); if (cd) { $('code').value = cd.dataset.code.slice(3); join($('code').value); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
@@ -464,7 +468,7 @@ view.addEventListener('click', e => {
   if (k === 'scan') openScan();
   else if (k === 'reload') { loadErr = null; draw(); load(); }
   else if (k === 'send') submit(a);
-  else if (k === 'now') { if (online()) pushSubmit(a.assignment_id); else toast(L('err').NETWORK, true); }
+  else if (k === 'now') { if (online()) pushSubmit(a.assignment_id, true); else toast(L('err').NETWORK, true); }
   else if (k === 'draft') {
     const l = loc(a);
     if (l && l.dirty) pushDraft(a.assignment_id); else if (l && l.err) toast(eMsg({ message: l.err }), true);
@@ -474,7 +478,7 @@ view.addEventListener('click', e => {
   else if (k === 'revise') { U().local[a.assignment_id] = { scores: Object.assign({}, a.evaluation.scores), revise: true }; write(); last = null; draw(); }
   else if (k === 'undo') { delete U().local[a.assignment_id]; delete phase[a.assignment_id]; write(); last = null; draw(); }
 });
-let tt; function toast(m, bad) { const n = $('toast'); n.textContent = m; n.className = 'toast on' + (bad ? ' bad' : ''); clearTimeout(tt); tt = setTimeout(() => { n.className = 'toast'; }, 2800); }
+let tt; function toast(m, bad) { const n = $('toast'), dk = view.querySelector('.dock'); n.style.bottom = (dk && getComputedStyle(dk).position === 'sticky' ? dk.offsetHeight : 0) + 14 + 'px'; n.textContent = m; n.className = 'toast on' + (bad ? ' bad' : ''); clearTimeout(tt); tt = setTimeout(() => { n.className = 'toast'; }, 2800); }
 
 /* ---------- Kerangka ---------- */
 function shell() {
@@ -491,7 +495,9 @@ document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click'
 addEventListener('hashchange', () => { const all = U().local; Object.keys(all).forEach(id => { if (all[id].dirty) pushDraft(id); }); draw(); });
 addEventListener('online', () => { shell(); toast(L('on')); if (list) flushAll(); load(); });
 addEventListener('offline', () => { shell(); Object.keys(U().local).forEach(id => { if (U().local[id].dirty) setPhase(id, 'offline'); }); draw(true); });
-addEventListener('storage', e => { if (e.key === 'choosex-lang') { lang = e.newValue === 'en' ? 'en' : 'id'; last = null; shell(); draw(true); } });
+addEventListener('storage', e => {
+  /* Tab lain mengubah nilai: pakai isi terbaru supaya tidak saling menimpa */
+  if (e.key === KEY) { read(); if (!(document.activeElement && document.activeElement.closest('.crit'))) { last = null; draw(true); } return; } if (e.key === 'choosex-lang') { lang = e.newValue === 'en' ? 'en' : 'id'; last = null; shell(); draw(true); } });
 /* Koneksi bisa putus tanpa peristiwa offline, jadi yang tertunda dicoba lagi berkala */
 setInterval(() => { if (online() && list) flushAll(); }, 20000);
 
@@ -499,4 +505,5 @@ shell();
 const q = codeIn(location.search);
 if (q) { history.replaceState(null, '', location.pathname + '#gabung'); draw(); $('code').value = q; join(q); } else draw(true);
 load();
+if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
