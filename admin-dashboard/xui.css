@@ -22,12 +22,12 @@ aside .brand{padding-right:84px}
 .sidebtn:hover{color:#fff;border-color:rgba(110,150,255,.4);background:rgba(47,107,255,.12)}
 @media(min-width:901px){
   aside{transition:transform .4s var(--ease),box-shadow .4s}
-  .app.mini{grid-template-columns:minmax(0,1fr)}
-  .app.mini main{grid-column:1}
-  .app.mini aside{transform:translateX(-100%)}
-  .app.mini.open aside{transform:none;box-shadow:30px 0 80px -20px rgba(0,0,0,.9)}
-  .app.mini.open .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:19}
-  .app.mini .menu{display:inline-flex}
+  .app.slim{grid-template-columns:minmax(0,1fr)}
+  .app.slim main{grid-column:1}
+  .app.slim aside{transform:translateX(-100%)}
+  .app.slim.open aside{transform:none;box-shadow:30px 0 80px -20px rgba(0,0,0,.9)}
+  .app.slim.open .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:19}
+  .app.slim .menu{display:inline-flex}
   body.side-mini .hudlines{left:0;width:100%}
 }
 @media(max-width:900px){.sidebtn{display:none}aside .brand{padding-right:6px}}
@@ -201,3 +201,101 @@ aside .brand{padding-right:84px}
   .xbig b{font-size:36px}
 }
 @media(prefers-reduced-motion:reduce){.pl .tr i,.fs .bar i,.xsearch .pop{transition:none;animation:none}}
+
+/* ---------- Penyelarasan akhir ---------- */
+/* Menu samping harus di atas tirai, dan tidak bisa difokus saat tersembunyi */
+aside{z-index:30}
+body:has(.app.open) .bnav{display:none}
+body.side-mini .hudtick{left:0}
+@media(min-width:901px){.app.slim:not(.open) aside{visibility:hidden;transition:transform .4s var(--ease),visibility 0s .4s}}
+@media(max-width:900px){aside{background:#080b12}.app:not(.open) aside{visibility:hidden;transition:transform .35s var(--ease),visibility 0s .35s}}
+.xsearch .pop{background:#0d121c}
+
+/* Jarak tepi yang sama di semua kartu */
+.tbody{display:grid;gap:12px;padding:0 28px 26px}
+.chips.rleg{padding:4px 28px 24px}
+.link,.acts time,.tl time{flex:none}
+.tabpill{left:0}
+.rk{text-align:left}
+.klock{white-space:nowrap}
+.rowbtns .klock{margin-left:0;padding:0 14px}
+.mh .pillbtn{flex:none}
+.tl .avatar{border-radius:50%}
+
+/* Kartu sejajar terisi penuh, tanpa ruang kosong di bawah */
+#xFunnel{display:flex;flex-direction:column}
+#xFunnel .fun{flex:1}
+#xFunnel .fs .bar{flex:1 0 150px}
+.card:has(>.acts){display:flex;flex-direction:column}
+.card>.acts{flex:1;display:flex;flex-direction:column}
+.card>.acts li{flex:1}
+
+/* Kartu statistik dengan cincin: teks tidak terpotong dua baris */
+.stat.has-ring{padding-right:104px}
+.hring{width:72px;height:72px;right:20px}
+.hring b{font-size:17px}
+
+/* Pilihan (select) seragam */
+select{appearance:none;-webkit-appearance:none;padding-right:36px!important;text-overflow:ellipsis;
+  background-image:linear-gradient(45deg,transparent 50%,#8d98ad 50%),linear-gradient(135deg,#8d98ad 50%,transparent 50%);
+  background-position:calc(100% - 19px) 50%,calc(100% - 14px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+select option{background:#0f1522;color:#eef2fa}
+
+/* Area sentuh lebih besar */
+.seg.lang{height:32px}
+.seg.lang button{position:relative;height:26px;min-width:32px;font-size:11px}
+.seg.lang button::after{content:"";position:absolute;inset:-9px 0}
+th button.sort{min-height:32px}
+
+/* Sesi yang sudah final */
+.slide.done.off{opacity:1}
+.slide.done .lbl{padding:0 56px 0 0;color:#bff5d6}
+
+/* Tabel di ruang sempit: dipadatkan dulu, lalu menjadi kartu */
+.tscroll{container-type:inline-size}
+@container (max-width:1000px){
+  .tbl:not(.ranks) th,.tbl:not(.ranks) td{padding-left:9px;padding-right:9px}
+  .tbl:not(.ranks) th:first-child,.tbl:not(.ranks) td:first-child{padding-left:28px}
+  .tbl:not(.ranks) th:last-child,.tbl:not(.ranks) td:last-child{padding-right:24px}
+  .tbl:not(.ranks) .ticks .t i:nth-child(2n){display:none}
+  .tbl:not(.ranks) .rowbtns .mini{padding:0 10px}
+}
+@container (min-width:521px) and (max-width:880px){
+  .tbl:not(.ranks),.tbl:not(.ranks) tbody{display:block}
+  .tbl:not(.ranks) thead{display:none}
+  .tbl:not(.ranks) tr{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:16px 14px;align-items:start;padding:20px 28px;border-bottom:1px solid var(--line)}
+  .tbl:not(.ranks) tr:last-child{border-bottom:0}
+  .tbl:not(.ranks) td{display:block;grid-column:span 2;padding:0!important;border:0;background:none!important}
+  .tbl:not(.ranks) td:first-child{grid-column:1/span 5}
+  .tbl:not(.ranks) td:last-child{grid-column:6/-1;grid-row:1}
+  .tbl:not(.ranks) td:nth-child(2):nth-last-child(4){grid-column:span 5}
+  .tbl:not(.ranks) td:nth-child(4):nth-last-child(2){grid-column:span 3}
+  .tbl:not(.ranks) td[data-l]:not(:first-child):not(:last-child)::before{content:attr(data-l);display:block;color:var(--mute);font-size:11px;margin-bottom:6px}
+}
+
+@media(max-width:1280px){.date,.crumb .ws{display:none}}
+@media(max-width:900px){
+  .tbody,.chips.rleg{padding-left:18px;padding-right:18px}
+  .bnav a,.bnav button{padding:0;justify-content:center;font-size:12.5px}
+  .toolbar .seg{margin-left:0}
+  #notif::before{content:"Notif"}
+  .tbl:not(.ranks) tr{padding-left:18px!important;padding-right:18px!important}
+}
+@media(max-width:600px){
+  .user{display:none}
+  .ph:has(>.link){flex-wrap:nowrap}
+  .stat.has-ring{padding-right:16px}
+  .xsearch input{padding-left:16px}
+  .fchips{mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px}
+  .srow:has(.switch){grid-template-columns:minmax(0,1fr) auto}
+  .srow input:not([type=checkbox]):not([data-sti]),.srow select{width:100%}
+  .tl{margin-left:4px}.tl li{padding-left:16px}
+  .hm .rn,.hm .hh:first-child{position:sticky;left:0;z-index:1;background:#090c14}
+  .hm{grid-template-columns:112px repeat(5,64px) 80px!important;min-width:0;width:max-content}
+  .hm .rn b{white-space:normal;font-size:12.5px;line-height:1.3}
+  .present .row{grid-template-columns:auto auto minmax(0,1fr) auto}
+  .present .row .s{grid-column:auto;font-size:24px}
+}
+
+/* Kurangi gerakan: judul dan baris hasil tetap terlihat */
+@media(prefers-reduced-motion:reduce){.hw,.hud-rise{opacity:1;filter:none;transform:none}}

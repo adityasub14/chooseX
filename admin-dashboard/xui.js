@@ -7,7 +7,7 @@ const nd=s=>String(s).replace(/\./g,'');
 const U={
 id:{sideMin:'Ciutkan',sideMinA:'Ciutkan menu samping',sidePin:'Sematkan',sidePinA:'Sematkan menu samping',q:'Cari sesi, kandidat, atau penilai',qS:'Cari',qA:'Pencarian cepat',gP:'Halaman',gS:'Sesi',gC:'Kandidat',gE:'Penilai',none:q=>`Tidak ada yang cocok dengan “${q}”`,
   tP:'Halaman',tS:'Sesi',tC:'Kandidat',tE:'Penilai',
-  wkT:'Aktivitas Penilaian',wkP:'Skor masuk tujuh hari terakhir, semua sesi',wkP20:'Skor masuk 20 hari terakhir, semua sesi',range:'Rentang',r7:'7 hari',r20:'20 hari',tot20:'skor masuk dalam 20 hari',hover:'Arahkan ke kapsul untuk melihat rincian per status',filt:'Saring status',lgPast20:'Hari lain',lgRoom20:'Ruang sampai hari tersibuk',wkA:'Grafik kapsul skor masuk',
+  wkT:'Aktivitas Penilaian',wkP:'Skor masuk tujuh hari terakhir, semua sesi',wkP20:'Skor masuk 20 hari terakhir, semua sesi',range:'Rentang',r7:'7 hari',r20:'20 hari',tot20:'skor masuk dalam 20 hari',hover:'Arahkan ke kapsul untuk melihat rincian per status',tap:'Ketuk kapsul untuk melihat rincian per status',filt:'Saring status',lgPast20:'Hari lain',lgRoom20:'Ruang sampai hari tersibuk',wkA:'Grafik kapsul skor masuk',
   up:'naik dari tujuh hari sebelumnya',dn:'turun dari tujuh hari sebelumnya',flat:'sama dengan tujuh hari sebelumnya',scores:'skor',
   lgNow:'Hari ini',lgPast:'Hari sebelumnya',lgRoom:'Ruang sampai puncak pekan',
   fnT:'Alur Penilai',fnP:'Dari undangan sampai seluruh tugas tuntas',onlyAct:'Hanya sesi aktif',
@@ -16,7 +16,7 @@ id:{sideMin:'Ciutkan',sideMinA:'Ciutkan menu samping',sidePin:'Sematkan',sidePin
   na:'belum',lo:'Rendah',hi:'Tinggi',evd:n=>`${n} penilai mengajukan`,noC:'Sesi ini belum punya kandidat'},
 en:{sideMin:'Collapse',sideMinA:'Collapse the sidebar',sidePin:'Pin',sidePinA:'Pin the sidebar',q:'Search sessions, candidates, or evaluators',qS:'Search',qA:'Quick search',gP:'Pages',gS:'Sessions',gC:'Candidates',gE:'Evaluators',none:q=>`Nothing matches “${q}”`,
   tP:'Page',tS:'Session',tC:'Candidate',tE:'Evaluator',
-  wkT:'Evaluation Activity',wkP:'Scores received in the last seven days, all sessions',wkP20:'Scores received in the last 20 days, all sessions',range:'Range',r7:'7 days',r20:'20 days',tot20:'scores received in 20 days',hover:'Hover a capsule to see the breakdown by status',filt:'Filter status',lgPast20:'Other days',lgRoom20:'Room to the busiest day',wkA:'Capsule chart of scores received',
+  wkT:'Evaluation Activity',wkP:'Scores received in the last seven days, all sessions',wkP20:'Scores received in the last 20 days, all sessions',range:'Range',r7:'7 days',r20:'20 days',tot20:'scores received in 20 days',hover:'Hover a capsule to see the breakdown by status',tap:'Tap a capsule to see the breakdown by status',filt:'Filter status',lgPast20:'Other days',lgRoom20:'Room to the busiest day',wkA:'Capsule chart of scores received',
   up:'up from the previous seven days',dn:'down from the previous seven days',flat:'same as the previous seven days',scores:'scores',
   lgNow:'Today',lgPast:'Earlier days',lgRoom:'Room to the week peak',
   fnT:'Evaluator Flow',fnP:'From invitation to every assignment done',onlyAct:'Active sessions only',
@@ -25,6 +25,7 @@ en:{sideMin:'Collapse',sideMinA:'Collapse the sidebar',sidePin:'Pin',sidePinA:'P
   na:'none',lo:'Low',hi:'High',evd:n=>`${n} evaluators submitted`,noC:'This session has no candidates yet'}
 };
 const L=k=>U[X.lang==='en'?'en':'id'][k];
+const hint=()=>L(matchMedia('(hover:hover)').matches?'hover':'tap');
 const loc=()=>X.lang==='en'?'en-GB':'id-ID';
 const num=v=>v.toFixed(2).replace('.',',');
 
@@ -41,7 +42,7 @@ const badges=()=>{
 const app=$('app'),side=$('side');
 let mini=false;try{mini=localStorage.getItem('choosex-side')==='mini'}catch(e){}
 const sbtn=document.createElement('button');sbtn.type='button';sbtn.className='sidebtn';side.querySelector('.brand').after(sbtn);
-const sideSet=()=>{app.classList.toggle('mini',mini);document.body.classList.toggle('side-mini',mini);
+const sideSet=()=>{app.classList.toggle('slim',mini);document.body.classList.toggle('side-mini',mini);
   sbtn.textContent=L(mini?'sidePin':'sideMin');sbtn.setAttribute('aria-label',L(mini?'sidePinA':'sideMinA'));sbtn.setAttribute('aria-pressed',String(mini));
   dispatchEvent(new Event('resize'))};
 sbtn.addEventListener('click',()=>{mini=!mini;app.classList.remove('open');try{localStorage.setItem('choosex-side',mini?'mini':'full')}catch(e){}sideSet()});
@@ -101,13 +102,13 @@ const drawWeek=()=>{
   <div class="xbig"><b>${tot}</b><span class="trend${cls}">${ch?`<em>${Math.abs(ch)}%</em>`:''}${txt}</span></div>
   <div class="pills${rng>7?' many':''}" style="grid-template-columns:repeat(${rng},minmax(0,1fr))" role="group" aria-label="${esc(L('wkA')+': '+wk.map((r,i)=>`${fd(r.d)} ${v[i]}`).join(', '))}">${wk.map((r,i)=>{const h=Math.max(v[i]/max*100,v[i]?8:0).toFixed(1);
     return `<div role="img" class="pl${i===rng-1?' now':''}${i===peak?' peak':''}" tabindex="0" data-x="${i}" style="--h:${h}%" aria-label="${esc(fd(r.d))}: ${v[i]} ${L('scores')}"><span class="bub">${v[i]}${rng===7?' '+L('scores'):''}</span><div class="tr"><i style="--k:${rng>7?i/3:i}" data-h="${h}%"></i></div><span>${esc(lab(r,i))}</span></div>`}).join('')}</div>
-  <p class="xtip" id="xTip" aria-live="polite">${L('hover')}</p>
+  <p class="xtip" id="xTip" aria-live="polite">${hint()}</p>
   <div class="xfilt" role="group" aria-label="${L('filt')}">${ser.map(([k,n])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${!!on[k]}">${esc(n)}</button>`).join('')}</div>
   <div class="xfoot"><span><i style="background:#2f6bff"></i>${L('lgNow')}</span><span><i style="background:#2e4378"></i>${L(rng===7?'lgPast':'lgPast20')}</span><span><i class="hz"></i>${L(rng===7?'lgRoom':'lgRoom20')}</span></div>`;
   const card=$('xWeek'),tip=$('xTip');
   const show=i=>{const r=wk[i];tip.innerHTML=`<b>${esc(fd(r.d))}</b> ${keys.map(([k,n])=>`${esc(n)} ${r[k]}`).join(', ')}`};
   card.querySelectorAll('.pl').forEach(p=>{const i=+p.dataset.x;p.onmouseenter=()=>show(i);p.onfocus=()=>show(i)});
-  card.querySelector('.pills').onmouseleave=()=>{tip.textContent=L('hover')};
+  card.querySelector('.pills').onmouseleave=()=>{tip.textContent=hint()};
   card.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{rng=+b.dataset.g;drawWeek()});
   card.querySelectorAll('.xfilt .chip').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(on[k]&&Object.values(on).filter(Boolean).length===1)return;on[k]=on[k]?0:1;drawWeek()});
   grow(card);

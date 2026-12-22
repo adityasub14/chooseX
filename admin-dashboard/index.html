@@ -466,9 +466,9 @@ id:{grpMenu:'Menu',grpGen:'Umum',logout:'Keluar',nav:'Navigasi',team:'Tim Operas
  e1:'Nama sesi minimal 3 karakter',e2:'Target penilaian harus antara 1 dan 999',e3:'Isi sebutan kustom untuk penilai',
  saved:'Sesi disimpan sebagai draf',topC:'Kandidat Teratas',
  setWT:'Atur Bobot Kriteria',wHint:'Klik tombol minus atau plus untuk mengubah 1%, tahan Shift untuk 5%, angka juga bisa diketik langsung',saveW:'Simpan bobot',dec:'Kurangi',inc:'Tambah',eW:n=>`Total bobot sekarang ${n}%, harus tepat 100%`,wSaved:'Bobot kriteria disimpan',
- cands:'Kandidat & Objek',candsP:(a,b)=>`${a} dari ${b} kandidat sudah dinilai, diurutkan dari skor sementara tertinggi`,addC:'Tambah kandidat',dlgCT:'Tambah Kandidat atau Objek',
+ cands:'Kandidat & Objek',candsP:(a,b)=>`${a} dari ${b} kandidat sudah dinilai, diurutkan dari skor tertinggi`,addC:'Tambah kandidat',dlgCT:'Tambah Kandidat atau Objek',
  pick:'Pilih foto',rmPhoto:'Hapus foto',photoHint:'JPG, PNG, atau WebP, maksimal 5 MB, foto dipotong persegi otomatis',cName:'Nama kandidat atau objek',phCName:'Contoh: PT Sinar Logistik',
- cType:'Jenis',cSess:'Sesi',t_person:'Orang',t_company:'Perusahaan',t_project:'Proyek',t_product:'Produk',prov:'skor sementara',noScore:'belum dinilai',rank:n=>`Peringkat ${n}`,
+ cType:'Jenis',cSess:'Sesi',t_person:'Orang',t_company:'Perusahaan',t_project:'Proyek',t_product:'Produk',prov:'skor sementara',finS:'skor akhir',noScore:'belum dinilai',rank:n=>`Peringkat ${n}`,
  chg:'Ganti foto',chgA:n=>`Ganti foto profil ${n}`,ppA:n=>`Foto profil ${n}`,eType:'Gunakan foto JPG, PNG, atau WebP',eSize:'Ukuran foto maksimal 5 MB',eRead:'Foto tidak bisa dibaca, coba file lain',
  eCName:'Nama minimal 2 karakter',cAdded:'Kandidat ditambahkan',photoOk:'Foto profil diperbarui',savedD:(n,j)=>`${n}, sebutan penilai ${j}`,langSet:'Bahasa diubah ke Bahasa Indonesia'},
 en:{grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navigation',team:'Operations Team',ws:'Workspace',home:'Home',openMenu:'Open navigation menu',notif:'Notifications',notifA:'Notifications, 3 unread',aMain:'Main navigation',aHome:'chooseX home',aAcct:'Account menu',aStats:'Statistics',aChart:'Stacked bar chart of evaluation activity',
@@ -494,9 +494,9 @@ en:{grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navigation',team:'Oper
  e1:'Session name must be at least 3 characters',e2:'Evaluation target must be between 1 and 999',e3:'Enter a custom evaluator title',
  saved:'Session saved as draft',topC:'Top Candidates',
  setWT:'Set Criteria Weights',wHint:'Click minus or plus to change by 1%, hold Shift for 5%, or type a number',saveW:'Save weights',dec:'Decrease',inc:'Increase',eW:n=>`Total weight is ${n}%, it must be exactly 100%`,wSaved:'Criteria weights saved',
- cands:'Candidates & Objects',candsP:(a,b)=>`${a} of ${b} candidates scored, sorted by highest provisional score`,addC:'Add candidate',dlgCT:'Add Candidate or Object',
+ cands:'Candidates & Objects',candsP:(a,b)=>`${a} of ${b} candidates scored, sorted by highest score`,addC:'Add candidate',dlgCT:'Add Candidate or Object',
  pick:'Choose photo',rmPhoto:'Remove photo',photoHint:'JPG, PNG, or WebP, up to 5 MB, cropped square automatically',cName:'Candidate or object name',phCName:'Example: Sinar Logistics Ltd',
- cType:'Type',cSess:'Session',t_person:'Person',t_company:'Company',t_project:'Project',t_product:'Product',prov:'provisional score',noScore:'not scored yet',rank:n=>`Rank ${n}`,
+ cType:'Type',cSess:'Session',t_person:'Person',t_company:'Company',t_project:'Project',t_product:'Product',prov:'provisional score',finS:'final score',noScore:'not scored yet',rank:n=>`Rank ${n}`,
  chg:'Change photo',chgA:n=>`Change profile photo for ${n}`,ppA:n=>`Profile photo of ${n}`,eType:'Use a JPG, PNG, or WebP photo',eSize:'Photo must be 5 MB or smaller',eRead:'The photo could not be read, try another file',
  eCName:'Name must be at least 2 characters',cAdded:'Candidate added',photoOk:'Profile photo updated',savedD:(n,j)=>`${n}, evaluator title ${j}`,langSet:'Language changed to English'}
 };
@@ -597,7 +597,7 @@ const drawCands=()=>{
   let r=0,prev=null,shown=0;
   let tm='tie2';try{tm=(JSON.parse(localStorage.getItem('choosex-settings'))||{}).tie||'tie2'}catch(e){}
   $('cands').innerHTML=list.slice(0,4).map(c=>{shown++;if(c.sc!==prev||tm==='tie2'){r=shown;prev=c.sc}
-    return `<div class="ctile"><label>${ppHTML(c,1)}</label><div class="cinfo"><b>${esc(c.n)}</b><small>${L('t_'+c.t)}</small><small>${esc(c.s)}</small></div><div class="sc">${c.sc!=null?`<b>${c.sc.toFixed(2).replace('.',',')}</b><small>${L('prov')}</small><span class="rank">${L('rank')(r)}</span>`:`<small>${L('noScore')}</small>`}</div></div>`}).join('');
+    return `<div class="ctile"><label>${ppHTML(c,1)}</label><div class="cinfo"><b>${esc(c.n)}</b><small>${L('t_'+c.t)}</small><small>${esc(c.s)}</small></div><div class="sc">${c.sc!=null?`<b>${c.sc.toFixed(2).replace('.',',')}</b><small>${L(sesi.some(x=>x.n===c.s&&x.s==='final')?'finS':'prov')}</small><span class="rank">${L('rank')(r)}</span>`:`<small>${L('noScore')}</small>`}</div></div>`}).join('');
 };
 /* Read, validate and crop a photo to a 256px square */
 const readPhoto=file=>new Promise((ok,no)=>{
@@ -655,8 +655,8 @@ const openS=i=>{cur=sesi[i];const x=cur,left=x.t-x.d,can=x.s!=='final'&&x.t>0&&l
   $('sNum').textContent=`${x.d}/${x.t}`;$('sOf').textContent=L('evDone');
   $('sTicks').innerHTML=ticks(x.d,x.t,48).replace('class="ticks"','class="ticks lg"');
   $('sWarn').hidden=can;$('sWarn').textContent=x.s==='final'?L('isFinal'):L('notReady')(left);
-  sl.className='slide'+(can?'':' off')+(x.s==='final'?' done':'');knob.disabled=!can;setPos(0);
-  $('slideLbl').textContent=x.s==='final'?L('finalized'):L('slideFin');dlgS.showModal()};
+  sl.className='slide'+(can?'':' off')+(x.s==='final'?' done':'');knob.disabled=!can;setPos(x.s==='final'?1:0);
+  $('slideLbl').textContent=x.s==='final'?L('finalized'):L('slideFin');dlgS.showModal();if(x.s==='final')setPos(1)};
 $('sesi').addEventListener('click',e=>{const r=e.target.closest('tr[data-s]');if(r)openS(+r.dataset.s)});
 $('sesi').addEventListener('keydown',e=>{const r=e.target.closest('tr[data-s]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openS(+r.dataset.s)}});
 $('closeS').addEventListener('click',()=>dlgS.close());
@@ -689,7 +689,7 @@ const toast=({type='info',title,desc='',action,ms=5000})=>{
   if(ms)setTimeout(close,ms);
 };
 const sync=()=>{toast({title:L('syncing'),desc:L('syncingD'),ms:1200});setTimeout(()=>toast({type:'success',title:L('synced'),desc:L('syncedD')}),1300)};
-if(!LIVE)setTimeout(()=>toast({type:'error',title:L('syncFail'),desc:L('syncFailD'),action:{label:L('retry'),run:sync},ms:0}),900);
+if(!LIVE)setTimeout(()=>toast({type:'error',title:L('syncFail'),desc:L('syncFailD'),action:{label:L('retry'),run:sync},ms:9000}),900);
 document.querySelector('.user').addEventListener('click',()=>{location.hash='#pengaturan'});
 $('notif').addEventListener('click',()=>{if(LIVE)location.hash='#audit';else toast({title:L('n3'),desc:L('n3D')})});
 
@@ -700,9 +700,11 @@ document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',
 
 /* Mobile menu */
 const app=$('app');
-$('menu').addEventListener('click',()=>app.classList.add('open'));
-$('scrim').addEventListener('click',()=>app.classList.remove('open'));
-addEventListener('keydown',e=>{if(e.key==='Escape')app.classList.remove('open')});
+const closeMenu=()=>{if(!app.classList.contains('open'))return;app.classList.remove('open');$('menu').focus({preventScroll:true})};
+$('menu').addEventListener('click',()=>{app.classList.add('open');setTimeout(()=>{const a=$('nav').querySelector('a.on')||$('nav').querySelector('a');a&&a.focus({preventScroll:true})},60)});
+$('scrim').addEventListener('click',closeMenu);
+$('nav').addEventListener('click',e=>{if(e.target.closest('a'))app.classList.remove('open')});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 
 /* New session dialog */
 const dlg=$('dlg'),form=$('form');
