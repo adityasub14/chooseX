@@ -304,7 +304,9 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 const LIVE=window.CXDB&&CXDB.live;
 const DEMO_CODE='246810';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const DASH='../admin-dashboard/index.html';
+/* Tautan QR sesi membawa ?kode=CX-XXXXXX: setelah masuk, penilai langsung dibawa ke sesi itu di aplikasi penilai */
+const JOIN=(/^CX-[A-Z0-9]{6}$/i.exec(new URLSearchParams(location.search).get('kode')||'')||[''])[0].toUpperCase();
+const DASH=JOIN?'../penilai/index.html?kode='+JOIN:'../admin-dashboard/index.html';
 const err2=e=>({ok:false,code:CXDB.code(e)});
 const AUTH=LIVE?{
   /* Langkah 1 cek kata sandi, langkah 2 kode email. Sesi akhir dibuat oleh verifyOtp */
@@ -355,7 +357,7 @@ name:'Nama lengkap',namePh:'Nama sesuai identitas',roleL:'Saya mendaftar sebagai
 sendCode:'Kirim kode',remember:'Sudah ingat?',pwNew:'Kata sandi baru',pwAgain:'Ulangi kata sandi',savePw:'Simpan kata sandi',back:'Kembali',codeLabel:'Kode verifikasi 6 digit',
 otpT:'Cek email kamu',otpS:'Masukkan kode yang dikirim ke',checking:'Memeriksa kodemu',retryT:'Coba lagi ya',retryS:'Kodenya belum cocok',okT:'Kamu terverifikasi',okS:'Email kamu sudah dikonfirmasi',
 resendIn:s=>`Kirim ulang kode dalam ${s} dtk`,resend:'Kirim ulang kode',resent:'Kode baru sudah dikirim',demo:'Mode demo, kode',
-toDash:'Lanjut ke dasbor',toNewpw:'Buat kata sandi baru',toLogin:'Kembali ke halaman masuk',pwSaved:'Kata sandi baru tersimpan, silakan masuk',
+toDash:'Lanjut ke dasbor',toEval:'Lanjut ke sesi',toNewpw:'Buat kata sandi baru',toLogin:'Kembali ke halaman masuk',pwSaved:'Kata sandi baru tersimpan, silakan masuk',
 eEmail:'Format email belum benar',eEmailReq:'Isi alamat email dulu',ePwReq:'Isi kata sandi dulu',eName:'Isi nama lengkap dulu',b_login:'Memeriksa akun',b_register:'Membuat akun',b_forgot:'Mengirim kode',b_newpw:'Menyimpan',b_ok:'Menyiapkan dasbor',sending:'Mengirim kode baru',digit:i=>`Angka ke ${i} dari 6`,ePw:'Minimal 8 karakter',eMatch:'Kata sandi belum sama',
 str:['','Lemah','Cukup','Kuat','Sangat kuat'],oauth:'Login Google dan Microsoft aktif setelah server terhubung',
 err:{INVALID_CREDENTIALS:'Email atau kata sandi belum cocok',EMAIL_NOT_CONFIRMED:'Email belum dikonfirmasi, cek kotak masuk kamu',EMAIL_EXISTS:'Email ini sudah terdaftar, silakan masuk',RATE_LIMIT:'Terlalu banyak percobaan, tunggu sebentar lalu coba lagi',CODE_INVALID:'Kode salah atau sudah kedaluwarsa',NO_ACCOUNT:'Akun dengan email ini belum ada',PROVIDER_OFF:'Login ini belum diaktifkan admin',NETWORK:'Koneksi terputus, periksa internet kamu',INVITE_EMAIL_MISMATCH:'Undangan ini untuk email lain',INVITE_INVALID:'Tautan undangan sudah tidak berlaku',INVITE_EXPIRED:'Tautan undangan sudah kedaluwarsa',SDK_LOAD_FAILED:'Layanan masuk gagal dimuat, coba muat ulang halaman',other:'Ada kendala di server, coba lagi'},live:'Kode dikirim ke email kamu'},
@@ -367,7 +369,7 @@ name:'Full name',namePh:'Your full name',roleL:'I am signing up as',rAdmin:'Orga
 sendCode:'Send code',remember:'Remembered it?',pwNew:'New password',pwAgain:'Repeat password',savePw:'Save password',back:'Back',codeLabel:'6 digit verification code',
 otpT:'Check your email',otpS:'Enter the code sent to',checking:'Checking your code',retryT:'Let\'s try again',retryS:'That code isn\'t right',okT:'You\'re verified',okS:'Your email is confirmed',
 resendIn:s=>`Resend code in ${s}s`,resend:'Resend code',resent:'A new code is on its way',demo:'Demo mode, code',
-toDash:'Continue to dashboard',toNewpw:'Create new password',toLogin:'Back to log in',pwSaved:'New password saved, please log in',
+toDash:'Continue to dashboard',toEval:'Continue to session',toNewpw:'Create new password',toLogin:'Back to log in',pwSaved:'New password saved, please log in',
 eEmail:'That email does not look right',eEmailReq:'Enter your email first',ePwReq:'Enter your password first',eName:'Enter your full name first',b_login:'Checking your account',b_register:'Creating your account',b_forgot:'Sending the code',b_newpw:'Saving',b_ok:'Preparing your dashboard',sending:'Sending a new code',digit:i=>`Digit ${i} of 6`,ePw:'At least 8 characters',eMatch:'Passwords do not match',
 str:['','Weak','Fair','Strong','Very strong'],oauth:'Google and Microsoft sign in turn on once the server is connected',
 err:{INVALID_CREDENTIALS:'Email or password is incorrect',EMAIL_NOT_CONFIRMED:'Email not confirmed yet, check your inbox',EMAIL_EXISTS:'This email is already registered, please log in',RATE_LIMIT:'Too many attempts, wait a moment and try again',CODE_INVALID:'The code is wrong or has expired',NO_ACCOUNT:'No account uses this email yet',PROVIDER_OFF:'This sign in method is not enabled yet',NETWORK:'Connection lost, check your internet',INVITE_EMAIL_MISMATCH:'This invitation is for another email',INVITE_INVALID:'This invitation link is no longer valid',INVITE_EXPIRED:'This invitation link has expired',SDK_LOAD_FAILED:'Sign in service failed to load, try reloading the page',other:'Something went wrong on the server, try again'},live:'The code was sent to your email'}
@@ -487,7 +489,7 @@ async function check(){
   if(r.ok){
     otpState='ok';clearInterval(S.timer);$('petals').classList.add('merge');
     setTimeout(()=>{$('badge').classList.add('on');setHead('ok');$('otpBack').style.opacity='0';$('hbub').textContent=L('bub').ok;
-      const b=$('okBtn');label(b,S.purpose==='recovery'?'toNewpw':'toDash');b.classList.add('on');b.focus({preventScroll:true})},420);
+      const b=$('okBtn');label(b,S.purpose==='recovery'?'toNewpw':JOIN?'toEval':'toDash');b.classList.add('on');b.focus({preventScroll:true})},420);
   }else{
     $('petals').classList.remove('on');
     setTimeout(()=>{otpState='bad';S.bad=r.code&&r.code!=='CODE_INVALID'?r.code:'';setHead('bad');const bx=$('boxes');$('entry').classList.remove('hide');bx.classList.add('bad','shake');
@@ -503,7 +505,7 @@ $('okBtn').addEventListener('click',async()=>{if(S.purpose==='recovery'){show('v
   const b=$('okBtn');if(S.busy)return;let r={ok:false};await load(b,'b_ok',async()=>{r=await AUTH.finish()});
   if(!r.ok){toast(eMsg(r.code));return}location.href=DASH});
 if(LIVE)document.querySelectorAll('.soon').forEach(e=>e.hidden=true);
-if(new URLSearchParams(location.search).get('invite'))$('role').querySelector('[data-r="evaluator"]')?.click();
+if(JOIN||new URLSearchParams(location.search).get('invite'))$('role').querySelector('[data-r="evaluator"]')?.click();
 $('otpBack').addEventListener('click',()=>{clearInterval(S.timer);otpState='input';show(S.purpose==='signup'?'v-register':S.purpose==='recovery'?'v-forgot':'v-login','back')});
 
 document.addEventListener('keydown',e=>{if(S.view!=='v-otp'||otpState!=='input'||!/^\d$/.test(e.key))return;if($('boxes').contains(document.activeElement))return;const t=$('boxes').querySelector('input:not(.f)');if(t){e.preventDefault();t.focus();t.value=e.key;t.dispatchEvent(new Event('input'))}});
