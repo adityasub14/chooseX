@@ -15,7 +15,7 @@ id:{
  lapT:'Laporan',lapP:'Buat laporan PDF atau Excel berisi skor, peringkat, kriteria, dan progres',
  audT:'Audit',audP:'Jejak perubahan skor, pengajuan, izin, sesi, dan finalisasi',
  setT:'Pengaturan',setP:'Atur organisasi, aturan penilaian, keamanan, dan notifikasi',
- search:'Cari',all:'Semua',allS:'Semua sesi',results:n=>`${n} hasil`,
+ impB:'Impor CSV',more:n=>`Tampilkan lagi, tersisa ${n}`,search:'Cari',all:'Semua',allS:'Semua sesi',results:n=>`${n} hasil`,
  thCode:'Kode sesi',thEval:'Penilai',thAct:'Aksi',detail:'Detail',codeB:'Kode & QR',activate:'Aktifkan',pauseB:'Jeda',locked:'Terkunci',
  emptyT:'Tidak ada yang cocok',emptyP:'Ubah kata kunci atau filter untuk melihat data lain',
  codeT:'Kode Sesi',validUntil:'Berlaku sampai',status:'Status',active:'Aktif',revoked:'Dicabut',copy:'Salin kode',revoke:'Cabut & buat baru',
@@ -67,7 +67,7 @@ en:{
  lapT:'Reports',lapP:'Create PDF or Excel reports with scores, rankings, criteria, and progress',
  audT:'Audit',audP:'Trail of score changes, submissions, permissions, sessions, and finalization',
  setT:'Settings',setP:'Configure organization, scoring rules, security, and notifications',
- search:'Search',all:'All',allS:'All sessions',results:n=>`${n} results`,
+ impB:'Import CSV',more:n=>`Show more, ${n} left`,search:'Search',all:'All',allS:'All sessions',results:n=>`${n} results`,
  thCode:'Session code',thEval:'Evaluators',thAct:'Actions',detail:'Details',codeB:'Code & QR',activate:'Activate',pauseB:'Pause',locked:'Locked',
  emptyT:'Nothing matches',emptyP:'Change the keyword or filter to see other data',
  codeT:'Session Code',validUntil:'Valid until',status:'Status',active:'Active',revoked:'Revoked',copy:'Copy code',revoke:'Revoke and renew',
@@ -126,7 +126,7 @@ const head=(title,desc,btns='')=>`<section class="phead"><div><h1>${title}</h1><
 const empty=()=>`<div class="empty"><b>${t('emptyT')}</b>${t('emptyP')}</div>`;
 const sortTh=(key,label,st)=>`<th${st.k===key?` aria-sort="${st.d>0?'ascending':'descending'}"`:''}><button type="button" class="sort" data-sort="${key}">${label}<span class="ar" aria-hidden="true">${st.k===key?(st.d>0?'\u25B2':'\u25BC'):''}</span></button></th>`;
 const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-const S={sesi:{q:'',f:'all',sort:{k:'due',d:1},v:'tabel'},kand:{q:'',s:'all',ty:'all'},tim:{q:'',f:'all'},hasil:{s:0},aud:{q:'',f:'all'},set:{tab:'gen'},lapFmt:'pdf'};
+const S={sesi:{q:'',f:'all',sort:{k:'due',d:1},v:'tabel'},kand:{q:'',s:'all',ty:'all',n:60},tim:{q:'',f:'all'},hasil:{s:0},aud:{q:'',f:'all'},set:{tab:'gen'},lapFmt:'pdf'};
 
 /* ---------- Data tambahan / extra sample data ---------- */
 const meta=new Map();
@@ -215,15 +215,15 @@ async function openCode(i){
 function pKand(){
  const st=S.kand,ss=X.sesi.map(x=>x.n);
  const types=['person','company','project','product'];
- const rows=X.cands.filter(c=>(st.s==='all'||c.s===st.s)&&(st.ty==='all'||c.t===st.ty)&&c.n.toLowerCase().includes(st.q.toLowerCase())).sort((a,b)=>(b.sc??-1)-(a.sc??-1));
- host.innerHTML=head(t('kandT'),t('kandP'),`<button class="btn" data-act="addc">${X.L('addC')}</button>`)+
+ const rows=X.cands.filter(c=>(st.s==='all'||c.s===st.s)&&(st.ty==='all'||c.t===st.ty)&&c.n.toLowerCase().includes(st.q.toLowerCase())).sort((a,b)=>(b.fresh?1:0)-(a.fresh?1:0)||(b.sc??-1)-(a.sc??-1));
+ host.innerHTML=head(t('kandT'),t('kandP'),`${X.live?'':`<button class="btn ghost" data-act="imp">${t('impB')}</button>`}<button class="btn" data-act="addc">${X.L('addC')}</button>`)+
  `<section class="card"><div class="toolbar"><input type="search" id="kq" placeholder="${t('search')}" value="${esc(st.q)}" aria-label="${t('search')}">
   <select id="ks" aria-label="${t('session')}"><option value="all">${t('allS')}</option>${ss.map(n=>`<option${st.s===n?' selected':''}>${esc(n)}</option>`).join('')}</select>
   <div class="fchips" role="group" aria-label="${t('type')}">${['all',...types].map(k=>`<button type="button" class="fchip" data-ty="${k}" aria-pressed="${st.ty===k}">${k==='all'?t('all'):X.L('t_'+k)}</button>`).join('')}</div>
   <span class="tmeta">${t('results')(rows.length)}</span></div>
-  ${rows.length?`<div class="cgrid" id="kgrid" style="padding-top:16px">${rows.map(c=>{const so=X.sesi.find(x=>x.n===c.s),tot=so?so.ev:0,a=c.a||0;
+  ${rows.length?`<div class="cgrid" id="kgrid" style="padding-top:16px">${rows.slice(0,st.n).map(c=>{const so=X.sesi.find(x=>x.n===c.s),tot=so?so.ev:0,a=c.a||0;
    return `<div class="ctile"><label>${X.ppHTML(c,1)}</label><div class="cinfo"><b>${esc(c.n)}</b><small>${X.L('t_'+c.t)}</small><small>${esc(c.s)}</small></div>
-   <div class="sc">${c.sc!=null?`<b>${nfx(c.sc)}</b><small>${X.L(so&&so.s==='final'?'finS':'prov')}</small>`:`<small>${X.L('noScore')}</small>`}<span class="rank" style="background:none;color:var(--mute);font-weight:500">${t('evalBy')(a,tot)}</span></div></div>`}).join('')}</div>`:empty()}</section>`;
+   <div class="sc">${c.sc!=null?`<b>${nfx(c.sc)}</b><small>${X.L(so&&so.s==='final'?'finS':'prov')}</small>`:`<small>${X.L('noScore')}</small>`}<span class="rank" style="background:none;color:var(--mute);font-weight:500">${t('evalBy')(a,tot)}</span></div></div>`}).join('')}</div>${rows.length>st.n?`<div class="kmore"><button class="btn ghost" data-act="kmore">${t('more')(rows.length-st.n)}</button></div>`:''}`:empty()}</section>`;
  const q=$('kq');q.addEventListener('input',()=>{st.q=q.value;pKand();const n=$('kq');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
  $('ks').addEventListener('change',e=>{st.s=e.target.value;pKand()});
  const g=$('kgrid');if(g)g.addEventListener('change',async e=>{const inp=e.target.closest('input[data-c]');if(!inp)return;const c=X.cands.find(x=>x.id===+inp.dataset.c);
@@ -478,6 +478,8 @@ host.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;clearTimeout(refT);refT=setTimeout(()=>refocus(b));
  if(d.act==='new')X.newSession();
  else if(d.act==='addc')X.addCand();
+ else if(d.act==='imp')CXimpor.open();
+ else if(d.act==='kmore'){S.kand.n+=60;pKand()}
  else if(d.act==='inv')openInv();
  else if(d.act==='present')openPresent();
  else if(d.act==='editw')X.editW();
@@ -519,7 +521,7 @@ const drawBnav=()=>{bnav.setAttribute('aria-label',X.lang==='en'?'Quick navigati
  bnav.innerHTML=BN.map(([h],i)=>`<a href="#${h}"${r===h?' class="on" aria-current="page"':''}>${short[i]}</a>`).join('')+`<button type="button" class="${['beranda','sesi','hasil','tim'].includes(r)?'':'on'}" data-more>${X.lang==='en'?'More':'Lainnya'}</button>`;
  bnav.querySelector('[data-more]').onclick=()=>document.getElementById('app').classList.add('open')};
 const render0=render;
-window.CXpages={render:()=>{render0();drawBnav();if(!pres.hidden){drawPresent();pres.querySelector('[data-x]').focus()}}};
+window.CXpages={resetKand:()=>{S.kand={q:'',s:'all',ty:'all',n:60}},render:()=>{render0();drawBnav();if(!pres.hidden){drawPresent();pres.querySelector('[data-x]').focus()}}};
 addEventListener('hashchange',drawBnav);
 drawBnav();
 X.redraw();

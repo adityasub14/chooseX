@@ -12,7 +12,7 @@ id:{sideMin:'Ciutkan',sideMinA:'Ciutkan menu samping',sidePin:'Sematkan',sidePin
   lgNow:'Hari ini',lgPast:'Hari sebelumnya',lgRoom:'Ruang sampai puncak pekan',
   fnT:'Alur Penilai',fnP:'Dari undangan sampai seluruh tugas tuntas',onlyAct:'Hanya sesi aktif',
   fn:['Diundang','Bergabung','Mulai mengajukan','Tugas tuntas'],ofInv:p=>`${p}% dari diundang`,cv:p=>`${p}% lanjut`,people:'orang',
-  hmT:'Peta Skor per Kriteria',hmP:'Rata-rata skor tiap kriteria, makin terang makin tinggi',hmS:'Pilih sesi',cand:'Kandidat',final:'Skor akhir',
+  hmT:'Peta Skor per Kriteria',hmP:'Rata-rata skor tiap kriteria, makin terang makin tinggi',hmTop:n=>`, 10 teratas dari ${n} kandidat`,hmS:'Pilih sesi',cand:'Kandidat',final:'Skor akhir',
   na:'belum',lo:'Rendah',hi:'Tinggi',evd:n=>`${n} penilai mengajukan`,noC:'Sesi ini belum punya kandidat'},
 en:{sideMin:'Collapse',sideMinA:'Collapse the sidebar',sidePin:'Pin',sidePinA:'Pin the sidebar',q:'Search sessions, candidates, or evaluators',qS:'Search',qA:'Quick search',gP:'Pages',gS:'Sessions',gC:'Candidates',gE:'Evaluators',none:q=>`Nothing matches “${q}”`,
   tP:'Page',tS:'Session',tC:'Candidate',tE:'Evaluator',
@@ -21,7 +21,7 @@ en:{sideMin:'Collapse',sideMinA:'Collapse the sidebar',sidePin:'Pin',sidePinA:'P
   lgNow:'Today',lgPast:'Earlier days',lgRoom:'Room to the week peak',
   fnT:'Evaluator Flow',fnP:'From invitation to every assignment done',onlyAct:'Active sessions only',
   fn:['Invited','Joined','Started submitting','All done'],ofInv:p=>`${p}% of invited`,cv:p=>`${p}% moved on`,people:'people',
-  hmT:'Score Map by Criterion',hmP:'Average score per criterion, brighter means higher',hmS:'Choose session',cand:'Candidate',final:'Final score',
+  hmT:'Score Map by Criterion',hmP:'Average score per criterion, brighter means higher',hmTop:n=>`, top 10 of ${n} candidates`,hmS:'Choose session',cand:'Candidate',final:'Final score',
   na:'none',lo:'Low',hi:'High',evd:n=>`${n} evaluators submitted`,noC:'This session has no candidates yet'}
 };
 const L=k=>U[X.lang==='en'?'en':'id'][k];
@@ -133,11 +133,11 @@ const drawFunnel=()=>{
 let hs=-1;
 const drawHeat=()=>{
   const S=X.sesi;if(hs<0||hs>=S.length){const n=S.map(x=>X.cands.filter(c=>c.s===x.n&&c.cr).length);hs=n.indexOf(Math.max(...n))}
-  const cs=X.cands.filter(c=>c.s===S[hs].n).sort((a,b)=>(b.sc??-1)-(a.sc??-1)),w=X.L('w');
+  const every=X.cands.filter(c=>c.s===S[hs].n).sort((a,b)=>(b.sc??-1)-(a.sc??-1)),cs=every.slice(0,10),w=X.L('w');
   const vs=cs.flatMap(c=>c.cr||[]),lo=Math.min(...vs),hi=Math.max(...vs);
   const a=v=>(hi>lo?.14+.8*(v-lo)/(hi-lo):.6).toFixed(2);
   const cols=`grid-template-columns:minmax(150px,1.6fr) repeat(${w.length},minmax(64px,1fr)) minmax(80px,1fr)`;
-  $('xHeat').innerHTML=`<div class="ph"><div><h2>${L('hmT')}</h2><p>${L('hmP')}</p></div>
+  $('xHeat').innerHTML=`<div class="ph"><div><h2>${L('hmT')}</h2><p>${L('hmP')}${every.length>10?L('hmTop')(every.length):''}</p></div>
     <select class="xsel" id="xHs" aria-label="${L('hmS')}">${S.map((x,i)=>`<option value="${i}"${i===hs?' selected':''}>${esc(x.n)}</option>`).join('')}</select></div>
   <div class="hwrap" tabindex="0">${cs.length?`<div class="hm" style="${cols}" role="table" aria-label="${esc(L('hmT')+', '+S[hs].n)}">
     <div class="hrw" role="row"><div class="hh" role="columnheader">${L('cand')}</div>${w.map((n,i)=>`<div class="hh c" role="columnheader">${esc(n)} ${X.W[i]}%</div>`).join('')}<div class="hh c" role="columnheader">${L('final')}</div></div>
