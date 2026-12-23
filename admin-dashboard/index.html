@@ -432,9 +432,10 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
 
 <script src="../lib/cx-config.js"></script>
 <script src="../lib/cx-db.js"></script>
+<script src="../lib/cx-demo.js"></script>
 <script>
 {
-const LIVE=!!(window.CXDB&&CXDB.live);
+const LIVE=!!(window.CXDB&&CXDB.live),NS=window.CXDB?CXDB.ns:'choosex-';
 const hook=()=>{window.CXlive&&window.CXlive.sync()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -508,7 +509,7 @@ const fD=d=>nd(new Intl.DateTimeFormat(loc(),{day:'numeric',month:'short',year:'
 const fS=d=>nd(new Intl.DateTimeFormat(loc(),{day:'numeric',month:'short'}).format(d));
 const today=new Date();
 /* Skor tampil mengikuti desimal di Pengaturan, dibulatkan setengah ke atas. Peringkat tetap memakai 2 desimal */
-const decN=()=>{try{const d=(JSON.parse(localStorage.getItem('choosex-settings'))||{}).dec;return Number.isInteger(d)&&d>=0&&d<=3?d:2}catch(e){return 2}};
+const decN=()=>{try{const d=(JSON.parse(localStorage.getItem(NS+'settings'))||{}).dec;return Number.isInteger(d)&&d>=0&&d<=3?d:2}catch(e){return 2}};
 const fN=(v,d=decN())=>{const p=10**d;return (Math.round(v*p+1e-7)/p).toFixed(d).replace('.',',')};
 
 /* Data */
@@ -598,7 +599,7 @@ const drawCands=()=>{
   const top=W.indexOf(Math.max(...W)),list=[...cands].sort((a,b)=>(b.sc??-1)-(a.sc??-1)||(b.cr?b.cr[top]:0)-(a.cr?a.cr[top]:0));
   $('candsP').textContent=L('candsP')(cands.filter(c=>c.sc!=null).length,cands.length);
   let r=0,prev=null,shown=0;
-  let tm='tie2';try{tm=(JSON.parse(localStorage.getItem('choosex-settings'))||{}).tie||'tie2'}catch(e){}
+  let tm='tie2';try{tm=(JSON.parse(localStorage.getItem(NS+'settings'))||{}).tie||'tie2'}catch(e){}
   $('cands').innerHTML=list.slice(0,4).map(c=>{shown++;if(c.sc!==prev||tm==='tie2'){r=shown;prev=c.sc}
     return `<div class="ctile"><label>${ppHTML(c,1)}</label><div class="cinfo"><b>${esc(c.n)}</b><small>${L('t_'+c.t)}</small><small>${esc(c.s)}</small></div><div class="sc">${c.sc!=null?`<b>${fN(c.sc)}</b><small>${L(sesi.some(x=>x.n===c.s&&x.s==='final')?'finS':'prov')}</small><span class="rank">${L('rank')(r)}</span>`:`<small>${L('noScore')}</small>`}</div></div>`}).join('');
 };
@@ -692,7 +693,7 @@ const toast=({type='info',title,desc='',action,ms=5000})=>{
   if(ms)setTimeout(close,ms);
 };
 const sync=()=>{toast({title:L('syncing'),desc:L('syncingD'),ms:1200});setTimeout(()=>toast({type:'success',title:L('synced'),desc:L('syncedD')}),1300)};
-if(!LIVE)setTimeout(()=>toast({type:'error',title:L('syncFail'),desc:L('syncFailD'),action:{label:L('retry'),run:sync},ms:9000}),900);
+if(!LIVE&&!CXDB.demo)setTimeout(()=>toast({type:'error',title:L('syncFail'),desc:L('syncFailD'),action:{label:L('retry'),run:sync},ms:9000}),900);
 document.querySelector('.user').addEventListener('click',()=>{location.hash='#pengaturan'});
 $('notif').addEventListener('click',()=>{if(LIVE)location.hash='#audit';else toast({title:L('n3'),desc:L('n3D')})});
 

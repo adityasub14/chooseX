@@ -19,7 +19,7 @@ id:{
  thCode:'Kode sesi',thEval:'Penilai',thAct:'Aksi',detail:'Detail',codeB:'Kode & QR',activate:'Aktifkan',pauseB:'Jeda',locked:'Terkunci',
  emptyT:'Tidak ada yang cocok',emptyP:'Ubah kata kunci atau filter untuk melihat data lain',
  codeT:'Kode Sesi',validUntil:'Berlaku sampai',status:'Status',active:'Aktif',revoked:'Dicabut',copy:'Salin kode',revoke:'Cabut & buat baru',
- qrNote:'QR hanya membuka halaman masuk. Penilai tetap harus login dan terdaftar di sesi ini',copied:'Kode disalin',copyFail:'Tidak bisa menyalin otomatis, salin manual kodenya',
+ qrNote:'QR hanya membuka halaman masuk. Penilai tetap harus login dan terdaftar di sesi ini',qrDemo:'Di simulasi, QR ini langsung membuka aplikasi penilai dengan data contoh',copied:'Kode disalin',copyFail:'Tidak bisa menyalin otomatis, salin manual kodenya',
  revokedT:'Kode lama dicabut',revokedD:c=>`Kode baru ${c} berlaku 24 jam`,activated:'Sesi diaktifkan',paused:'Sesi dijeda',vTable:'Tabel',vBoard:'Papan',vA:'Tampilan',boardA:'Papan status sesi, seret kartu untuk mengubah status',emptyCol:'Seret sesi ke sini',emptyColT:'Belum ada sesi',dueL:'Tenggat',evL:n=>`${n} penilai`,lockT:'Sesi final terkunci',lockD:'Membuka ulang butuh izin admin dan tercatat di audit',noDraft:'Sesi sudah punya pengajuan, jadi tidak bisa kembali ke draf',toDraft:'Sesi dikembalikan ke draf',finVia:'Finalisasi dilakukan dengan menggeser tombol di jendela detail',moveTo:'Pindahkan ke',finB:'Finalkan',qrFail:'QR belum bisa dimuat, periksa koneksi internet',
  evalBy:(a,b)=>`Dinilai ${a} dari ${b} penilai`,type:'Jenis',
  titleLbl:'Sebutan penilai',titleHint:'Sebutan hanya mengubah label di seluruh aplikasi, tidak mengubah hak akses',customT:'Sebutan kustom',
@@ -71,7 +71,7 @@ en:{
  thCode:'Session code',thEval:'Evaluators',thAct:'Actions',detail:'Details',codeB:'Code & QR',activate:'Activate',pauseB:'Pause',locked:'Locked',
  emptyT:'Nothing matches',emptyP:'Change the keyword or filter to see other data',
  codeT:'Session Code',validUntil:'Valid until',status:'Status',active:'Active',revoked:'Revoked',copy:'Copy code',revoke:'Revoke and renew',
- qrNote:'The QR only opens the sign-in page. Evaluators must still sign in and be assigned to this session',copied:'Code copied',copyFail:'Could not copy automatically, copy the code manually',
+ qrNote:'The QR only opens the sign-in page. Evaluators must still sign in and be assigned to this session',qrDemo:'In the simulation, this QR opens the evaluator app with sample data',copied:'Code copied',copyFail:'Could not copy automatically, copy the code manually',
  revokedT:'Old code revoked',revokedD:c=>`New code ${c} is valid for 24 hours`,activated:'Session activated',paused:'Session paused',vTable:'Table',vBoard:'Board',vA:'View',boardA:'Session status board, drag a card to change its status',emptyCol:'Drag a session here',emptyColT:'No sessions yet',dueL:'Deadline',evL:n=>`${n} evaluators`,lockT:'Final sessions are locked',lockD:'Reopening needs admin permission and is recorded in the audit log',noDraft:'This session already has submissions, so it cannot go back to draft',toDraft:'Session moved back to draft',finVia:'Finalize by sliding the button in the detail window',moveTo:'Move to',finB:'Finalize',qrFail:'The QR could not load, check your internet connection',
  evalBy:(a,b)=>`Scored by ${a} of ${b} evaluators`,type:'Type',
  titleLbl:'Evaluator title',titleHint:'The title only changes labels across the app, not permissions',customT:'Custom title',
@@ -114,7 +114,7 @@ en:{
 const t=k=>{const d=P[X.lang]||P.id;return k in d?d[k]:X.L(k)};
 const ruleT=k=>{const r=t(k);return typeof r==='function'?r(X.decN()):r};
 const hm=d=>d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-const store={get(k,d){try{const v=localStorage.getItem('choosex-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('choosex-'+k,JSON.stringify(v))}catch(e){}}};
+const NS=window.CXDB?CXDB.ns:'choosex-',store={get(k,d){try{const v=localStorage.getItem(NS+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v))}catch(e){}}};
 const toast=X.toast,nfx=X.fN;
 const seed=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);return((h^=h>>>16)>>>0)/4294967296}};
 const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -200,13 +200,13 @@ async function openCode(i){
  const x=X.sesi[i];let m=sMeta(x);
  if(X.live&&window.CXlive){try{m=await CXlive.code(x,false)}catch(e){toast({type:'error',title:CXlive.msg(e),desc:x.n});return}}
  const paint=()=>{dlgCode.innerHTML=`<div class="mh"><div><h3 id="codeT">${t('codeT')}</h3><p class="hint" style="margin:2px 0 0">${esc(x.n)}</p></div><button type="button" class="pillbtn" data-x>${X.L('close')}</button></div>
-  <div class="mb"><div class="codebig">${m.code}</div><div class="qrbox" id="qr" role="img" aria-label="QR ${m.code}"></div><p class="hint" style="text-align:center;margin:0">${t('qrNote')}</p>
+  <div class="mb"><div class="codebig">${m.code}</div><div class="qrbox" id="qr" role="img" aria-label="QR ${m.code}"></div><p class="hint" style="text-align:center;margin:0">${t(window.CXDB&&CXDB.demo?'qrDemo':'qrNote')}</p>
   <dl class="kv"><dt>${t('status')}</dt><dd>${x.s==='final'?t('locked'):t('active')}</dd><dt>${t('validUntil')}</dt><dd>${X.fD(m.exp)} ${m.exp.toLocaleTimeString(X.lang==='en'?'en-GB':'id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':')}</dd></dl>
   <div class="btnrow"><button type="button" class="btn" data-cp>${t('copy')}</button>${x.s==='final'?'':`<button type="button" class="btn ghost" data-rv>${t('revoke')}</button>`}</div></div>`;
   dlgCode.querySelector('[data-x]').onclick=()=>dlgCode.close();
   dlgCode.querySelector('[data-cp]').onclick=()=>copy(m.code,t('copied'));
   const rv=dlgCode.querySelector('[data-rv]');if(rv)rv.onclick=async()=>{if(X.live&&window.CXlive){try{m=await CXlive.code(x,true)}catch(e){toast({type:'error',title:CXlive.msg(e),desc:x.n});return}}else{m.code=rndCode();m.exp=new Date(Date.now()+store.get('settings',DEF).exp*36e5)}paint();toast({type:'success',title:t('revokedT'),desc:t('revokedD')(m.code)});if(route()==='sesi')pSesi()};
-  loadQR().then(()=>{const b=$('qr');if(!b)return;b.innerHTML='';new QRCode(b,{text:new URL('../auth/?kode='+m.code,location.href).href,width:192,height:192,colorDark:'#0a0d14',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}).catch(()=>{const b=$('qr');if(b){b.textContent=t('qrFail');b.style.cssText='color:#0a0d14;font-size:13px;text-align:center;padding:16px'}});
+  loadQR().then(()=>{const b=$('qr');if(!b)return;b.innerHTML='';new QRCode(b,{text:new URL((window.CXDB&&CXDB.demo?'../penilai/?demo&kode=':'../auth/?kode=')+m.code,location.href).href,width:192,height:192,colorDark:'#0a0d14',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}).catch(()=>{const b=$('qr');if(b){b.textContent=t('qrFail');b.style.cssText='color:#0a0d14;font-size:13px;text-align:center;padding:16px'}});
  };
  paint();dlgCode.showModal();
 }

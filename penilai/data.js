@@ -85,8 +85,8 @@
   }
   function title() {
     try {
-      var t = JSON.parse(localStorage.getItem('choosex-title'));
-      return t === 'custom' ? JSON.parse(localStorage.getItem('choosex-titleCustom')) || '' : t || '';
+      var t = JSON.parse(localStorage.getItem('choosex-demo-title'));
+      return t === 'custom' ? JSON.parse(localStorage.getItem('choosex-demo-titleCustom')) || '' : t || '';
     } catch (e) { return ''; }
   }
 

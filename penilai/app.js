@@ -3,7 +3,7 @@
    Kiriman akhir memakai kunci idempotensi yang ikut disimpan, jadi pengiriman ulang tidak pernah menggandakan penilaian */
 (function () {
 'use strict';
-const D = window.CXPData, KEY = 'choosex-penilai';
+const D = window.CXPData, KEY = (window.CXDB ? CXDB.ns : 'choosex-') + 'penilai';
 const $ = id => document.getElementById(id), view = $('view');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -505,7 +505,7 @@ setInterval(() => { if (online() && list) flushAll(); }, 20000);
 
 shell();
 const q = codeIn(location.search);
-if (q) { history.replaceState(null, '', location.pathname + '#gabung'); draw(); $('code').value = q; join(q); } else draw(true);
+if (q) { history.replaceState(null, '', location.pathname + (window.CXDB && CXDB.demo ? '?demo' : '') + '#gabung'); draw(); $('code').value = q; join(q); } else draw(true);
 load();
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
