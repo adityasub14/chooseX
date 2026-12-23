@@ -334,8 +334,10 @@ const AUTH=LIVE?{
   /* Setelah terverifikasi: siapkan profil dan ruang kerja, terima undangan bila ada di URL */
   async finish(){const inv=new URLSearchParams(location.search).get('invite');
     if(inv){try{await CXDB.rpc('cx_accept_invite',{p_token:inv})}catch(e){return{ok:false,code:CXDB.code(e)}}}
-    try{await CXDB.rpc('cx_bootstrap',{})}catch(e){return{ok:false,code:CXDB.code(e)}}
-    return{ok:true}}
+    let b;try{b=await CXDB.rpc('cx_bootstrap',{})}catch(e){return{ok:false,code:CXDB.code(e)}}
+    /* Penilai tanpa ruang kerja admin langsung ke aplikasi penilai */
+    const nx=new URLSearchParams(location.search).get('next');
+    return{ok:true,to:nx==='penilai'||!b.org_role?'../penilai/':DASH}}
 }:{
   async signIn(email,password){await wait(900);return{ok:true}},
   async signUp(name,email,password,role){await wait(1000);return{ok:true}},
@@ -503,7 +505,7 @@ function buildPetals(){
 }
 $('okBtn').addEventListener('click',async()=>{if(S.purpose==='recovery'){show('v-newpw');focusView('v-newpw');return}
   const b=$('okBtn');if(S.busy)return;let r={ok:false};await load(b,'b_ok',async()=>{r=await AUTH.finish()});
-  if(!r.ok){toast(eMsg(r.code));return}location.href=DASH});
+  if(!r.ok){toast(eMsg(r.code));return}location.href=r.to||DASH});
 if(LIVE)document.querySelectorAll('.soon').forEach(e=>e.hidden=true);
 if(JOIN||new URLSearchParams(location.search).get('invite'))$('role').querySelector('[data-r="evaluator"]')?.click();
 $('otpBack').addEventListener('click',()=>{clearInterval(S.timer);otpState='input';show(S.purpose==='signup'?'v-register':S.purpose==='recovery'?'v-forgot':'v-login','back')});

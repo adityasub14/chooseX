@@ -144,3 +144,39 @@
     }
   };
 })();
+
+/* Mode live: bila lib/cx-config.js sudah berisi URL dan kunci Supabase, data contoh di atas diganti
+   dengan pemanggilan fungsi cx_* di server. Bentuk hasilnya sama, jadi app.js tidak perlu tahu bedanya */
+(function () {
+  'use strict';
+  if (!window.CXDB || !CXDB.live) return;
+  var ses = null;
+  try { ses = JSON.parse(localStorage.getItem('choosex-auth')); } catch (e) {}
+  var user = ses && (ses.user || (ses.currentSession && ses.currentSession.user));
+  var toLogin = function () { location.replace('../auth/?next=penilai'); };
+  if (!user) { toLogin(); user = { id: 'guest', email: '', user_metadata: {} }; }
+  var meta = user.user_metadata || {};
+
+  async function call(fn, args) {
+    try { return await CXDB.rpc(fn, args); }
+    catch (e) { if (e.message === 'NOT_AUTHENTICATED' || /jwt/i.test(e.message)) toLogin(); throw e; }
+  }
+
+  window.CXPData = {
+    live: true,
+    demo: null,
+    me: function () { return { id: user.id, name: meta.full_name || user.email, email: user.email || '', joined: [] }; },
+    lookup: function (code) { return call('cx_lookup_code', { p_code: code }); },
+    assignments: function () { return call('cx_my_assignments', {}); },
+    saveDraft: function (id, scores) { return call('cx_save_draft', { p_assignment: id, p_scores: scores }); },
+    submit: function (id, scores, key) { return call('cx_submit_evaluation', { p_assignment: id, p_scores: scores, p_idempotency_key: key }); }
+  };
+
+  /* Keluar dari dialog Akun = akhiri sesi Supabase juga */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('#dAcc a[href="../index.html"]');
+    if (!a) return;
+    e.preventDefault();
+    CXDB.ready().then(function (sb) { return sb.auth.signOut(); }).catch(function () {}).then(function () { location.href = '../index.html'; });
+  });
+})();

@@ -870,13 +870,14 @@ end $$;
 -- Kode sesi: disimpan sebagai hash, kode asli hanya dikembalikan sekali
 create or replace function public.cx_create_code(p_session uuid, p_hours int default 24) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare v_org uuid; v_code text; v_alpha text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; i int; v_exp timestamptz;
+declare v_org uuid; v_code text; v_alpha text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; i int; v_exp timestamptz;
 begin
   v_org := public.cx_require_admin(p_session);
   if p_hours not between 1 and 720 then raise exception 'INVALID_EXPIRY' using errcode = '22023'; end if;
   update session_codes set revoked_at = now() where session_id = p_session and revoked_at is null;
-  v_code := '';
-  for i in 1..8 loop
+  -- Format sama dengan aplikasi penilai: CX- diikuti 6 karakter tanpa huruf atau angka yang mirip
+  v_code := 'CX-';
+  for i in 1..6 loop
     v_code := v_code || substr(v_alpha, 1 + (get_byte(gen_random_bytes(1), 0) % length(v_alpha)), 1);
   end loop;
   v_exp := now() + make_interval(hours => p_hours);
@@ -1029,7 +1030,7 @@ end $$;
 create or replace function public.cx_my_assignments() returns jsonb
 language sql stable security definer set search_path = public, extensions as $$
   select coalesce(jsonb_agg(jsonb_build_object(
-    'assignment_id', a.id, 'session_id', s.id, 'session_title', s.title, 'session_status', s.status,
+    'assignment_id', a.id, 'session_id', s.id, 'session_title', s.title, 'session_status', s.status, 'session_due', s.due_date,
     'evaluator_title', coalesce(s.evaluator_title, o2.evaluator_title),
     'object', jsonb_build_object('id', o.id, 'name', o.name, 'kind', o.kind, 'description', o.description, 'photo_path', o.photo_path),
     'conflict', a.conflict,

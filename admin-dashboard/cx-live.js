@@ -354,7 +354,7 @@
       if (!ses) { location.replace('../auth/'); return; }
       S.sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') location.replace('../auth/'); });
       var b = await CXDB.rpc('cx_bootstrap', {});
-      if (!b.org_id) { X.toast({ type: 'info', title: m('noOrg'), desc: m('noOrgD'), ms: 0 }); return; }
+      if (!b.org_id) { location.replace('../penilai/'); return; }
       S.org = b.org_id;
       await load();
       subscribe();

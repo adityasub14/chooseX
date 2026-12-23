@@ -192,6 +192,8 @@ function load() {
       const r = await D.assignments();
       if (uid !== me.id) return;
       list = r;
+      /* Mode live: keanggotaan sesi datang dari server (undangan yang sudah diterima) */
+      if (D.live) { r.forEach(a => { if (!U().joined.includes(a.session_id)) U().joined.push(a.session_id); }); write(); }
       /* Salinan di ponsel hanya dipakai selama masih ada yang belum sampai ke server */
       const all = U().local;
       Object.keys(all).forEach(id => { const l = all[id]; if (!byId(id) || !(l.dirty || l.submit || l.revise || l.err)) delete all[id]; });
