@@ -22,9 +22,11 @@
         CRITERIA_LOCKED_SCORES_EXIST: 'Kriteria terkunci karena nilai pertama sudah masuk',
         TRANSITION_NOT_ALLOWED: 'Perpindahan status ini tidak diizinkan',
         QUORUM_NOT_MET: 'Belum semua penilaian masuk, hasil belum bisa difinalkan',
-        TOP_TIE_UNRESOLVED: 'Posisi teratas masih seri, selesaikan dulu sebelum finalisasi',
+        TOP_TIE_UNRESOLVED: 'Posisi teratas masih seri, pakai aturan kriteria berbobot tertinggi di Pengaturan lalu finalkan lagi',
         REASON_REQUIRED: 'Perubahan ini butuh alasan minimal 5 karakter',
         FORBIDDEN: 'Akun ini tidak punya izin untuk tindakan tersebut',
+        SETTINGS_INVALID: 'Ada isian pengaturan yang tidak diterima server',
+        CRITERION_NOT_IN_SESSION: 'Kriteria sudah diubah admin lain, buka lagi untuk melihat versi terbaru',
         NETWORK: 'Koneksi terputus, perubahan belum tersimpan',
         EMAIL_INVALID: 'Format email belum benar',
         SESSION_NOT_FOUND: 'Sesi tidak ditemukan',
@@ -34,7 +36,7 @@
       noOrg: 'Akun ini belum punya ruang kerja admin',
       note: 'Data langsung dari server dan diperbarui otomatis saat ada nilai masuk',
       ago: function (t) { return t === 'now' ? 'Baru saja' : t; }, today: 'Hari ini', yest: 'Kemarin',
-      acts: { inv: 'mengundang penilai', status: 'mengubah status sesi', crit: 'mengubah kriteria', obj: 'memperbarui kandidat', code: 'membuat kode sesi', join: 'bergabung ke sesi', excl: 'mengecualikan penilaian', tie: 'menyelesaikan seri', other: 'memperbarui sesi' },
+      acts: { inv: 'mengundang penilai', status: 'mengubah status sesi', crit: 'mengubah kriteria', obj: 'memperbarui kandidat', code: 'membuat kode sesi', join: 'bergabung ke sesi', excl: 'mengecualikan penilaian', tie: 'menyelesaikan seri', set: 'mengubah pengaturan organisasi', other: 'memperbarui sesi' },
       staff: 'Admin'
     },
     en: {
@@ -44,9 +46,11 @@
         CRITERIA_LOCKED_SCORES_EXIST: 'Criteria are locked because the first score is in',
         TRANSITION_NOT_ALLOWED: 'This status change is not allowed',
         QUORUM_NOT_MET: 'Not every evaluation is in yet, results cannot be finalized',
-        TOP_TIE_UNRESOLVED: 'The top position is still tied, resolve it before finalizing',
+        TOP_TIE_UNRESOLVED: 'The top position is still tied, switch to the highest-weight criterion rule in Settings, then finalize again',
         REASON_REQUIRED: 'This change needs a reason of at least 5 characters',
         FORBIDDEN: 'This account is not allowed to do that',
+        SETTINGS_INVALID: 'The server did not accept one of the settings',
+        CRITERION_NOT_IN_SESSION: 'Another admin changed these criteria, open them again to see the latest version',
         NETWORK: 'Connection lost, changes were not saved',
         EMAIL_INVALID: 'That email does not look right',
         SESSION_NOT_FOUND: 'Session not found',
@@ -56,12 +60,16 @@
       noOrg: 'This account has no admin workspace yet',
       note: 'Live data from the server, updated automatically as scores arrive',
       ago: function (t) { return t === 'now' ? 'Just now' : t; }, today: 'Today', yest: 'Yesterday',
-      acts: { inv: 'invited an evaluator', status: 'changed a session status', crit: 'changed the criteria', obj: 'updated a candidate', code: 'created a session code', join: 'joined a session', excl: 'excluded an evaluation', tie: 'resolved a tie', other: 'updated a session' },
+      acts: { inv: 'invited an evaluator', status: 'changed a session status', crit: 'changed the criteria', obj: 'updated a candidate', code: 'created a session code', join: 'joined a session', excl: 'excluded an evaluation', tie: 'resolved a tie', set: 'changed the organization settings', other: 'updated a session' },
       staff: 'Admin'
     }
   };
   var m = function (k) { return M[X.lang === 'en' ? 'en' : 'id'][k]; };
   var msg = function (e) { var c = e && e.message ? e.message : String(e); var t = m('err'); return t[c] || t.other; };
+
+  /* Jam di riwayat memakai zona waktu organisasi, bukan zona waktu perangkat */
+  var TZ = '';
+  var inTz = function (d) { try { return TZ ? new Date(d.toLocaleString('en-US', { timeZone: TZ })) : d; } catch (e) { return d; } };
 
   /* Kamus dasbor diperluas untuk mode live */
   ['id', 'en'].forEach(function (l) {
@@ -71,8 +79,9 @@
     T.ago = function (t) {
       if (t === 'now') return D.ago('now');
       var d = new Date(t); if (isNaN(d)) return String(t);
+      d = inTz(d);
       var hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-      var a = new Date(); a.setHours(0, 0, 0, 0);
+      var a = inTz(new Date()); a.setHours(0, 0, 0, 0);
       var b = new Date(d); b.setHours(0, 0, 0, 0);
       var diff = Math.round((a - b) / 864e5);
       return (diff === 0 ? D.today : diff === 1 ? D.yest : X.fS(d)) + ', ' + hm;
@@ -80,9 +89,9 @@
   });
 
   /* Kriteria awal untuk sesi pertama, saat belum ada sesi lain yang bisa dijadikan contoh.
-     Disalin sebelum kamus dan bobot dasbor diganti data server */
-  var BASE = { id: X.T.id.w.slice(), en: X.T.en.w.slice(), W: X.W.slice() };
-  var baseCrit = function () { return BASE[X.lang === 'en' ? 'en' : 'id'].map(function (n, i) { return { name: n, weight: BASE.W[i], min: 0, max: 100, step: 1 }; }); };
+     Sengaja netral supaya cocok untuk orang, perusahaan, proyek, maupun produk. Namanya bisa diganti di dialog kriteria */
+  var BASE = { id: ['Kualitas', 'Manfaat', 'Kesesuaian', 'Kelayakan', 'Penyajian'], en: ['Quality', 'Benefit', 'Relevance', 'Feasibility', 'Presentation'], W: [30, 25, 20, 15, 10] };
+  var baseCrit = function () { return BASE[X.lang === 'en' ? 'en' : 'id'].map(function (n, i) { return { name: n, weight: BASE.W[i] }; }); };
 
   var S = { sb: null, org: null, data: null, snap: null, busy: false, again: false, applying: false, chan: null, photos: {} };
 
@@ -118,7 +127,10 @@
     var sesi = d.sessions.map(function (s) {
       var o = X.mkS({ n: s.title, k: X.T.id['c_' + s.category] ? s.category : 'comp', s: STATUS_TO_UI[s.status] || 'draft',
         due: s.due_date || '', t0: s.target_count || 0, j: s.evaluator_title || '' });
-      o._id = s.id; o._st = s.status;
+      o._id = s.id; o._st = s.status; o._tie = s.tie_rule; o._lock = !!s.criteria_locked;
+      o._vis = (window.CXpages && CXpages.VIS[s.visibility]) || 'live';
+      o._crit = { ids: s.criteria.map(function (c) { return c.id; }), N: s.criteria.map(function (c) { return c.name; }),
+        W: s.criteria.map(function (c) { return Number(c.weight); }), C: s.criteria.map(function (c, i) { return PAL[i % PAL.length]; }) };
       Object.defineProperty(o, 't', { configurable: true, get: function () {
         var n = 0; d.objects.forEach(function (x) { if (x.session_id === s.id) n += x.assigned; }); return n || this.t0 || 0; } });
       Object.defineProperty(o, 'd', { configurable: true, get: function () {
@@ -162,6 +174,7 @@
 
     /* Aktivitas terbaru dari audit trail */
     var verb = function (a) {
+      if (a.action === 'settings') return 'set';
       if (a.action === 'submit' || a.action === 'revise') return 'done';
       if (a.action === 'finalize') return 'fin';
       if (a.action === 'reopen') return 'reopen';
@@ -176,7 +189,7 @@
       if (a.entity === 'tie_resolutions') return 'tie';
       return 'other';
     };
-    var acts = d.activity.filter(function (a) { return a.session; }).map(function (a) { return [initials(a.actor), a.actor, verb(a), a.session, a.at]; });
+    var acts = d.activity.filter(function (a) { return a.session || a.action === 'settings'; }).map(function (a) { return [initials(a.actor), a.actor, verb(a), a.session || d.org.name, a.at]; });
     X.acts.splice.apply(X.acts, [0, X.acts.length].concat(acts));
 
     /* Grafik skor masuk 20 hari terakhir */
@@ -200,7 +213,7 @@
         if (sm) sm.textContent = m('staff');
       }
     }
-    if (d.org) { X.T.id.team = d.org.name; X.T.en.team = d.org.name; }
+    if (d.org) { TZ = d.org.timezone || ''; if (window.CXpages) CXpages.setOrg(d.org); X.T.id.team = d.org.name; X.T.en.team = d.org.name; }
     var today = new Date().toDateString(), nToday = d.activity.filter(function (a) { return new Date(a.at).toDateString() === today; }).length;
     var nb = document.querySelector('#notif .count'); if (nb) { nb.textContent = nToday; nb.hidden = !nToday; }
     X.T.id.notifA = 'Notifikasi, ' + nToday + ' aktivitas hari ini'; X.T.en.notifA = 'Notifications, ' + nToday + ' activities today';
@@ -212,7 +225,6 @@
 
   function snapshot() {
     return {
-      W: X.W.slice(),
       sesi: X.sesi.map(function (x) { return { id: x._id, s: x.s }; }),
       cands: X.cands.map(function (c) { return { id: c._id, img: c.img }; })
     };
@@ -255,7 +267,7 @@
     X.sesi.forEach(function (x) {
       if (!x._id) {
         ops.push(async function () {
-          var tpl = focusCrit.map(function (c) { return { name: c.name, weight: Number(c.weight), min: Number(c.min), max: Number(c.max), step: Number(c.step) }; });
+          var tpl = focusCrit.map(function (c) { return { name: c.name, weight: Number(c.weight) }; });
           await CXDB.rpc('cx_create_session', { p_org: S.org, p_title: x.n, p_category: x.k, p_evaluator_title: x.j || null,
             p_target: x.t0 || null, p_due: x.due || null, p_criteria: tpl.length ? tpl : baseCrit() });
         });
@@ -280,12 +292,6 @@
       if (old && old.img !== c.img && c.img && c.img.indexOf('data:') === 0) ops.push(function () { return uploadPhoto(c._id, c._sid, c.img); });
     });
 
-    /* Bobot kriteria sesi fokus */
-    if (S.focus && X.W.join() !== snap.W.join() && X.W.length === focusCrit.length) {
-      var payload = focusCrit.map(function (c, i) { return { id: c.id, weight: X.W[i] }; });
-      ops.push(async function () { await CXDB.rpc('cx_set_criteria', { p_session: S.focus, p_criteria: payload }); X.toast({ type: 'success', title: X.L('wSaved'), desc: m('saved') }); });
-    }
-
     if (!ops.length) return false;
     for (var i = 0; i < ops.length; i++) await ops[i]();
     return true;
@@ -306,6 +312,14 @@
       if (S.again) { S.again = false; setTimeout(sync, 0); }
     }
   }
+
+  /* Kriteria satu sesi: nama, bobot, dan urutan dikirim sekaligus. Server menolak bila nilai sudah masuk */
+  async function saveCrit(sid, rows) {
+    await CXDB.rpc('cx_set_criteria', { p_session: sid, p_criteria: rows.map(function (r) { return r.id ? { id: r.id, name: r.n, weight: r.w } : { name: r.n, weight: r.w }; }) });
+    await load();
+  }
+  async function saveSettings(o) { await CXDB.rpc('cx_save_settings', Object.assign({ p_org: S.org }, o)); await load(); }
+  async function setVis(sid, v) { await CXDB.rpc('cx_set_visibility', { p_session: sid, p_visibility: v }); await load(); }
 
   /* Undangan penilai: satu token per sesi, digabung dalam satu tautan. Token asli hanya ada saat dibuat,
      jadi mengundang ulang selalu membuat tautan baru dan mematikan tautan lama */
@@ -386,6 +400,6 @@
     S.sb.auth.signOut().finally(function () { location.href = '../index.html'; });
   });
 
-  window.CXlive = { sync: function () { sync(); }, load: load, code: code, known: known, invite: invite, inviteEmail: inviteEmail, msg: msg };
+  window.CXlive = { sync: function () { sync(); }, load: load, code: code, known: known, invite: invite, inviteEmail: inviteEmail, saveCrit: saveCrit, saveSettings: saveSettings, setVis: setVis, focus: function () { return S.focus; }, wall: inTz, msg: msg };
   boot();
 })();

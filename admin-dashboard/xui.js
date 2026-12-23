@@ -133,14 +133,14 @@ const drawFunnel=()=>{
 let hs=-1;
 const drawHeat=()=>{
   const S=X.sesi;if(hs<0||hs>=S.length){const n=S.map(x=>X.cands.filter(c=>c.s===x.n&&c.cr).length);hs=n.indexOf(Math.max(...n))}
-  const every=X.cands.filter(c=>c.s===S[hs].n).sort((a,b)=>(b.sc??-1)-(a.sc??-1)),cs=every.slice(0,10),w=X.L('w');
+  const every=X.cands.filter(c=>c.s===S[hs].n).sort((a,b)=>(b.sc??-1)-(a.sc??-1)),cs=every.slice(0,10),K=X.critOf(S[hs]),w=K.N;
   const vs=cs.flatMap(c=>c.cr||[]),lo=Math.min(...vs),hi=Math.max(...vs);
   const a=v=>(hi>lo?.14+.8*(v-lo)/(hi-lo):.6).toFixed(2);
   const cols=`grid-template-columns:minmax(150px,1.6fr) repeat(${w.length},minmax(64px,1fr)) minmax(80px,1fr)`;
   $('xHeat').innerHTML=`<div class="ph"><div><h2>${L('hmT')}</h2><p>${L('hmP')}${every.length>10?L('hmTop')(every.length):''}</p></div>
     <select class="xsel" id="xHs" aria-label="${L('hmS')}">${S.map((x,i)=>`<option value="${i}"${i===hs?' selected':''}>${esc(x.n)}</option>`).join('')}</select></div>
   <div class="hwrap" tabindex="0">${cs.length?`<div class="hm" style="${cols}" role="table" aria-label="${esc(L('hmT')+', '+S[hs].n)}">
-    <div class="hrw" role="row"><div class="hh" role="columnheader">${L('cand')}</div>${w.map((n,i)=>`<div class="hh c" role="columnheader">${esc(n)} ${X.W[i]}%</div>`).join('')}<div class="hh c" role="columnheader">${L('final')}</div></div>
+    <div class="hrw" role="row"><div class="hh" role="columnheader">${L('cand')}</div>${w.map((n,i)=>`<div class="hh c" role="columnheader">${esc(n)} ${K.W[i]}%</div>`).join('')}<div class="hh c" role="columnheader">${L('final')}</div></div>
     ${cs.map(c=>`<div class="hrw" role="row"><div class="rn" role="rowheader"><b title="${esc(c.n)}">${esc(c.n)}</b><small>${L('evd')(c.a)}</small></div>${
       c.cr?c.cr.map((v,i)=>`<div class="cl" role="cell" style="--a:${a(v)}" title="${esc(c.n)}, ${esc(w[i])}: ${v}">${v}</div>`).join('')+`<div class="cl tot" role="cell">${num(c.sc)}</div>`
           :w.map(()=>`<div class="cl na" role="cell">${L('na')}</div>`).join('')+`<div class="cl na" role="cell">${L('na')}</div>`}</div>`).join('')}
