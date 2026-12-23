@@ -727,8 +727,8 @@ h2{font-size:clamp(26px,3.2vw,40px)}
 .nav .seg button{height:20px;min-width:26px;padding:0 7px;border:0;border-radius:999px;background:none;font-size:10.5px;font-weight:600;letter-spacing:.06em;color:#8d98ad;line-height:1;cursor:pointer;transition:background .2s,color .2s}
 .nav .seg button[aria-pressed=true]{background:linear-gradient(90deg,#2f6bff,#5b6cff);color:#fff;box-shadow:0 0 10px rgba(47,107,255,.5)}
 /* ===== Polish ===== */
-.tomain{position:fixed;left:16px;top:-60px;z-index:50;background:#fff;color:#05070c;font-weight:600;font-size:14px;padding:10px 16px;border-radius:10px}
-.tomain:focus{top:14px}
+.tomain{position:fixed;left:16px;top:-60px;z-index:50;background:#fff;color:#05070c;font-weight:600;font-size:14px;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none}
+.tomain:focus{top:14px;opacity:1;pointer-events:auto}
 h1,h2,h3{text-wrap:balance}
 p{text-wrap:pretty}
 .ibeat{visibility:hidden;transition:opacity .55s,transform .7s cubic-bezier(.2,.8,.2,1),visibility .55s}
