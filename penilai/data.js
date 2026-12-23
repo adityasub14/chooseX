@@ -1,5 +1,5 @@
 /* chooseX: sumber data aplikasi penilai
-   app.js hanya berbicara lewat window.CXPData, bentuk datanya sama dengan fungsi cx_* di supabase/schema.sql
+   app.js hanya berbicara lewat window.CXPData, bentuk datanya sama dengan fungsi cx_* di database Supabase
      me()                                 profil penilai
      lookup(kode)                         cx_lookup_code         {session_id,title,member}
      assignments()                        cx_my_assignments      daftar tugas berikut kriteria dan nilai terakhir
