@@ -32,7 +32,6 @@
       },
       saving: 'Menyimpan ke server', saved: 'Tersimpan di server', loadFail: 'Data gagal dimuat dari server',
       noOrg: 'Akun ini belum punya ruang kerja admin', noOrgD: 'Aplikasi penilai untuk panelis menyusul di tahap berikutnya',
-      invT: 'Undangan dibuat', invD: function (n) { return 'Tautan undangan untuk ' + n + ' siap, salin lalu kirimkan ke penilai'; }, copy: 'Salin tautan', copied: 'Tautan disalin',
       note: 'Data langsung dari server dan diperbarui otomatis saat ada nilai masuk',
       ago: function (t) { return t === 'now' ? 'Baru saja' : t; }, today: 'Hari ini', yest: 'Kemarin',
       acts: { inv: 'mengundang penilai', status: 'mengubah status sesi', crit: 'mengubah kriteria', obj: 'memperbarui kandidat', code: 'membuat kode sesi', join: 'bergabung ke sesi', excl: 'mengecualikan penilaian', tie: 'menyelesaikan seri', other: 'memperbarui sesi' },
@@ -55,7 +54,6 @@
       },
       saving: 'Saving to server', saved: 'Saved on the server', loadFail: 'Could not load data from the server',
       noOrg: 'This account has no admin workspace yet', noOrgD: 'The panelist scoring app arrives in the next phase',
-      invT: 'Invitation created', invD: function (n) { return 'The invitation link for ' + n + ' is ready, copy it and send it to the evaluator'; }, copy: 'Copy link', copied: 'Link copied',
       note: 'Live data from the server, updated automatically as scores arrive',
       ago: function (t) { return t === 'now' ? 'Just now' : t; }, today: 'Today', yest: 'Yesterday',
       acts: { inv: 'invited an evaluator', status: 'changed a session status', crit: 'changed the criteria', obj: 'updated a candidate', code: 'created a session code', join: 'joined a session', excl: 'excluded an evaluation', tie: 'resolved a tie', other: 'updated a session' },
@@ -211,8 +209,7 @@
     return {
       W: X.W.slice(),
       sesi: X.sesi.map(function (x) { return { id: x._id, s: x.s }; }),
-      cands: X.cands.map(function (c) { return { id: c._id, img: c.img }; }),
-      evs: X.evs.map(function (e) { return { e: e.e.toLowerCase(), ss: e.ss.slice() }; })
+      cands: X.cands.map(function (c) { return { id: c._id, img: c.img }; })
     };
   }
 
@@ -242,11 +239,6 @@
     var r = await S.sb.from('evaluation_objects').update({ photo_path: path }).eq('id', objId);
     if (r.error) CXDB.fail(r.error);
     delete S.photos[path];
-  }
-
-  function copyText(t) {
-    try { if (navigator.clipboard) return navigator.clipboard.writeText(t); } catch (e) {}
-    return Promise.resolve();
   }
 
   async function push() {
@@ -289,21 +281,6 @@
       ops.push(async function () { await CXDB.rpc('cx_set_criteria', { p_session: S.focus, p_criteria: payload }); X.toast({ type: 'success', title: X.L('wSaved'), desc: m('saved') }); });
     }
 
-    /* Undangan penilai baru atau sesi tambahan */
-    X.evs.forEach(function (e) {
-      var old = snap.evs.find(function (o) { return o.e === e.e.toLowerCase(); });
-      var add = e.ss.filter(function (i) { return !old || old.ss.indexOf(i) < 0; });
-      add.forEach(function (i) {
-        var s = X.sesi[i]; if (!s || !s._id) return;
-        ops.push(async function () {
-          var r = await CXDB.rpc('cx_invite', { p_session: s._id, p_email: e.e, p_name: e.n, p_role: 'evaluator', p_days: 7 });
-          var link = new URL('../auth/?invite=' + r.token + '#daftar', location.href).href;
-          X.toast({ type: 'success', title: m('invT'), desc: m('invD')(e.n), ms: 0,
-            action: { label: m('copy'), run: function () { copyText(link).then(function () { X.toast({ type: 'success', title: m('copied'), desc: e.e, ms: 2500 }); }, function () { window.prompt(m('copy'), link); }); } } });
-        });
-      });
-    });
-
     if (!ops.length) return false;
     for (var i = 0; i < ops.length; i++) await ops[i]();
     return true;
@@ -323,6 +300,34 @@
       S.busy = false;
       if (S.again) { S.again = false; setTimeout(sync, 0); }
     }
+  }
+
+  /* Undangan penilai: satu token per sesi, digabung dalam satu tautan. Token asli hanya ada saat dibuat,
+     jadi mengundang ulang selalu membuat tautan baru dan mematikan tautan lama */
+  async function invite(o) {
+    while (S.busy) await new Promise(function (r) { setTimeout(r, 120); });
+    S.busy = true;
+    var tokens = [];
+    try {
+      for (var i = 0; i < o.sessions.length; i++) {
+        var r = await CXDB.rpc('cx_invite', { p_session: o.sessions[i], p_email: o.email, p_name: o.name, p_role: 'evaluator', p_days: 7 });
+        tokens.push(r.token);
+      }
+    } finally {
+      try { await load(); } catch (e) {}
+      S.busy = false;
+      if (S.again) { S.again = false; setTimeout(sync, 0); }
+    }
+    return { tokens: tokens, link: new URL('../auth/?invite=' + tokens.join(',') + '#daftar', location.href).href };
+  }
+
+  /* Email dikirim Edge Function invite-email, kunci layanan email hanya ada di server */
+  async function inviteEmail(tokens) {
+    var r;
+    try { r = await S.sb.functions.invoke('invite-email', { body: { tokens: tokens, lang: X.lang === 'en' ? 'en' : 'id' } }); }
+    catch (e) { return 'NETWORK'; }
+    if (!r.error) return '';
+    try { return (await r.error.context.json()).code || 'EMAIL_FAILED'; } catch (e) { return 'EMAIL_FAILED'; }
   }
 
   /* Kode sesi: kode asli hanya ada saat dibuat, disimpan di browser admin agar dialog bisa dibuka lagi */
@@ -371,6 +376,6 @@
     S.sb.auth.signOut().finally(function () { location.href = '../index.html'; });
   });
 
-  window.CXlive = { sync: function () { sync(); }, load: load, code: code, msg: msg };
+  window.CXlive = { sync: function () { sync(); }, load: load, code: code, invite: invite, inviteEmail: inviteEmail, msg: msg };
   boot();
 })();

@@ -26,10 +26,17 @@ id:{
  invite:t=>`Undang ${t}`,stTotal:t=>`Total ${t}`,stAcc:'Undangan diterima',stSent:'Menunggu jawaban',stExp:'Kedaluwarsa',
  liveNow:'Sedang menilai sekarang',liveP:n=>`${n} orang aktif dalam 10 menit terakhir`,
  thPerson:'Nama',thSess:'Sesi',thInv:'Undangan',thProg2:'Tugas selesai',acc:'Diterima',sent:'Terkirim',exp:'Kedaluwarsa',
- resend:'Kirim ulang',copyLink:'Salin tautan',resent:'Undangan dikirim ulang',linkCopied:'Tautan undangan disalin',
+ resend:'Kirim ulang',copyLink:'Salin tautan',
  invT:t=>`Undang ${t} Baru`,email:'Email',name:'Nama (opsional)',method:'Cara undang',viaLink:'Tautan',viaEmail:'Email',
  eEmail:'Masukkan email yang valid',eSess:'Pilih minimal satu sesi',eDup:'Email ini sudah diundang ke sesi tersebut',
- invited:'Undangan dibuat',invitedD:(e,m)=>m==='link'?`Tautan untuk ${e} siap dibagikan`:`Email undangan dikirim ke ${e}`,send:'Kirim undangan',
+ send:'Buat undangan',sendE:'Kirim email',sending:'Memproses',invAgain:'Kirim Ulang Undangan',invReady:'Undangan Siap',
+ viaWa:'WhatsApp',phone:'Nomor WhatsApp (opsional)',phoneH:'Kosongkan untuk memilih kontak di WhatsApp',ePhone:'Nomor WhatsApp belum benar, contoh 0812 3456 7890',
+ emailH:'Penilai harus masuk dengan email ini',againH:'Tautan lama tidak berlaku lagi setelah undangan baru dibuat',
+ openWa:'Buka WhatsApp',copyMsg:'Salin pesan',copiedS:'Tersalin',msgL:'Pesan undangan',
+ mailOk:e=>`Email undangan sudah dikirim ke ${e}`,mailDemo:'Mode contoh, email tidak benar-benar dikirim',
+ waNote:'Pesan sudah terisi, tinggal tekan kirim di WhatsApp',linkNote:'Bagikan pesan atau tautan ini ke penilai',
+ mailErr:{EMAIL_NOT_CONFIGURED:'Email belum terkirim karena layanan email belum dipasang, kirim lewat WhatsApp atau salin tautannya',INVITE_LIMIT:'Email belum terkirim karena batas kirim hari ini sudah tercapai, kirim lewat WhatsApp atau salin tautannya',other:'Email belum terkirim, kirim lewat WhatsApp atau salin tautannya'},
+ invMsg:(n,o,r,ss,l,e)=>`Halo ${n},\n\n${o} mengundang kamu menjadi ${r} di sesi ${ss.join(', ')}\n\nBuka tautan ini untuk mulai menilai:\n${l}\n\nMasuk atau daftar dengan email ${e}, tautan berlaku 7 hari`,
  session:'Sesi',prov:'Hasil sementara',fin:'Hasil final',visibility:'Visibilitas hasil',vPriv:'Privat',vLive:'Langsung',vFinal:'Final saja',
  vPrivD:'Hanya admin dan pengguna berwenang',vLiveD:'Hasil sementara terlihat oleh penonton yang diizinkan',vFinalD:'Hasil dipublikasikan setelah finalisasi',
  present:'Mode presentasi',thRank:'Peringkat',thCand:'Kandidat',thScore:'Skor berbobot',thCrit:'Per kriteria',thSub:'Pengajuan',
@@ -78,10 +85,17 @@ en:{
  invite:t=>`Invite ${t}`,stTotal:t=>`Total ${t}s`,stAcc:'Invitations accepted',stSent:'Awaiting reply',stExp:'Expired',
  liveNow:'Scoring right now',liveP:n=>`${n} people active in the last 10 minutes`,
  thPerson:'Name',thSess:'Sessions',thInv:'Invitation',thProg2:'Tasks done',acc:'Accepted',sent:'Sent',exp:'Expired',
- resend:'Resend',copyLink:'Copy link',resent:'Invitation resent',linkCopied:'Invitation link copied',
+ resend:'Resend',copyLink:'Copy link',
  invT:t=>`Invite New ${t}`,email:'Email',name:'Name (optional)',method:'Invite by',viaLink:'Link',viaEmail:'Email',
  eEmail:'Enter a valid email',eSess:'Choose at least one session',eDup:'This email is already invited to that session',
- invited:'Invitation created',invitedD:(e,m)=>m==='link'?`A link for ${e} is ready to share`:`Invitation email sent to ${e}`,send:'Send invitation',
+ send:'Create invitation',sendE:'Send email',sending:'Working',invAgain:'Resend Invitation',invReady:'Invitation Ready',
+ viaWa:'WhatsApp',phone:'WhatsApp number (optional)',phoneH:'Leave empty to pick a contact in WhatsApp',ePhone:'That WhatsApp number does not look right, for example +62 812 3456 7890',
+ emailH:'The evaluator must log in with this email',againH:'The old link stops working once a new invitation is created',
+ openWa:'Open WhatsApp',copyMsg:'Copy message',copiedS:'Copied',msgL:'Invitation message',
+ mailOk:e=>`Invitation email sent to ${e}`,mailDemo:'Sample mode, no email is actually sent',
+ waNote:'The message is filled in, just press send in WhatsApp',linkNote:'Share this message or link with the evaluator',
+ mailErr:{EMAIL_NOT_CONFIGURED:'The email was not sent because the email service is not set up yet, use WhatsApp or copy the link',INVITE_LIMIT:'The email was not sent because the daily limit was reached, use WhatsApp or copy the link',other:'The email was not sent, use WhatsApp or copy the link'},
+ invMsg:(n,o,r,ss,l,e)=>`Hello ${n},\n\n${o} invited you as ${r} for ${ss.join(', ')}\n\nOpen this link to start evaluating:\n${l}\n\nLog in or sign up with ${e}, the link is valid for 7 days`,
  session:'Session',prov:'Provisional results',fin:'Final results',visibility:'Result visibility',vPriv:'Private',vLive:'Live',vFinal:'Final only',
  vPrivD:'Only admins and authorized users',vLiveD:'Provisional results visible to permitted viewers',vFinalD:'Results published after finalization',
  present:'Presentation mode',thRank:'Rank',thCand:'Candidate',thScore:'Weighted score',thCrit:'Per criterion',thSub:'Submissions',
@@ -256,33 +270,64 @@ function pTim(){
   ${rows.map(e=>`<tr><td><div class="person"><span class="avatar" style="background:${X.hueOf(e.n)};color:#fff">${esc(X.initials(e.n))}</span><div><b>${esc(e.n)}</b><small>${esc(e.e)}</small></div></div></td>
    <td class="hide-sm"><div class="schips">${e.ss.map(s=>X.sesi[s]?`<span class="schip">${esc(X.sesi[s].n)}</span>`:'').join('')}</div></td>
    <td><span class="pill p-${e.st}">${t(e.st)}</span></td><td class="hide-sm">${X.ticks(e.d,e.tot,20)}</td>
-   <td><div class="rowbtns">${e.st!=='acc'?`<button class="mini" data-copyl="${e.i}">${t('copyLink')}</button><button class="mini pri" data-resend="${e.i}">${t('resend')}</button>`:''}</div></td></tr>`).join('')}
+   <td><div class="rowbtns">${e.st!=='acc'?`<button class="mini pri" data-resend="${e.i}">${t('resend')}</button>`:''}</div></td></tr>`).join('')}
   </tbody></table></div>`:empty()}</section>`;
  const q=$('tq');q.addEventListener('input',()=>{st.q=q.value;pTim();const n=$('tq');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
  const tc=$('tcust');if(tc)tc.addEventListener('change',()=>{store.set('titleCustom',tc.value.trim());pTim()});
 }
-const invLink=e=>location.href.split('#')[0]+'#undangan-'+seed(e.e+e.st)().toString(36).slice(2,10).toUpperCase();
 const dlgInv=document.createElement('dialog');dlgInv.setAttribute('aria-labelledby','invT');document.body.appendChild(dlgInv);
-function openInv(){
- let m='link';const T0=curTitle();
- dlgInv.innerHTML=`<form novalidate><div class="mh"><h3 id="invT">${t('invT')(T0)}</h3><button type="button" class="pillbtn" data-x>${X.L('close')}</button></div>
-  <div class="mb"><label><span>${t('email')}</span><input id="ie" type="email" autocomplete="off" placeholder="${t('email')}"></label>
-  <label><span>${t('name')}</span><input id="in" maxlength="60" autocomplete="off"></label>
-  <div><span class="hint" style="display:block;margin-bottom:6px;color:#c3cad8;font-weight:500;font-size:13px">${t('session')}</span><div class="checks">${X.sesi.map((x,i)=>x.s==='final'?'':`<label class="check"><input type="checkbox" value="${i}">${esc(x.n)}</label>`).join('')}</div></div>
-  <div><span class="hint" style="display:block;margin-bottom:6px;color:#c3cad8;font-weight:500;font-size:13px">${t('method')}</span><div class="seg" role="group"><button type="button" data-m="link" aria-pressed="true">${t('viaLink')}</button><button type="button" data-m="email" aria-pressed="false">${t('viaEmail')}</button></div></div>
+/* 0812, 62812, dan +62 812 menjadi 62812 untuk wa.me. Kosong berarti admin memilih kontak sendiri */
+const waNum=v=>{let n=v.replace(/[\s().-]/g,'');if(!n)return'';if(!/^\+?\d+$/.test(n))return null;n=n[0]==='+'?n.slice(1):n.startsWith('00')?n.slice(2):n[0]==='0'?'62'+n.slice(1):n[0]==='8'?'62'+n:n;return/^[1-9]\d{8,14}$/.test(n)?n:null};
+const waUrl=(n,msg)=>`https://wa.me/${n}?text=${encodeURIComponent(msg)}`;
+/* row terisi = kirim ulang undangan yang belum diterima, email dan sesinya sudah pasti */
+function openInv(row){
+ let m='email',busy=false;const T0=curTitle(),list=X.sesi.slice(),again=!!row,lb=s=>`<span class="invl">${s}</span>`;
+ const mine=again?row.ss.filter(i=>list[i]):[];
+ dlgInv.innerHTML=`<form novalidate><div class="mh"><h3 id="invT">${again?t('invAgain'):t('invT')(T0)}</h3><button type="button" class="pillbtn" data-x>${X.L('close')}</button></div>
+  <div class="mb"><label><span>${t('email')}</span><input id="ie" type="email" autocomplete="off" placeholder="${t('email')}" value="${again?esc(row.e):''}"${again?' readonly':''}><small class="hint">${t('emailH')}</small></label>
+  ${again?'':`<label><span>${t('name')}</span><input id="in" maxlength="60" autocomplete="off"></label>`}
+  <div>${lb(t('session'))}<div class="checks">${again?mine.map(i=>`<span class="schip">${esc(list[i].n)}</span>`).join(''):list.map((x,i)=>x.s==='final'?'':`<label class="check"><input type="checkbox" value="${i}">${esc(x.n)}</label>`).join('')}</div></div>
+  <div>${lb(t('method'))}<div class="seg" role="group" aria-label="${t('method')}">${[['email','viaEmail'],['wa','viaWa'],['link','viaLink']].map(([k,l])=>`<button type="button" data-m="${k}" aria-pressed="${k===m}">${t(l)}</button>`).join('')}</div></div>
+  <label id="iwL" hidden><span>${t('phone')}</span><input id="iw" type="tel" inputmode="tel" autocomplete="off" placeholder="0812 3456 7890"><small class="hint">${t('phoneH')}</small></label>
+  ${again?`<p class="hint" style="margin:0">${t('againH')}</p>`:''}
   <p class="err" id="ierr" role="alert"></p></div>
-  <div class="mf"><button type="button" class="btn ghost" data-x>${X.L('cancel')}</button><button class="btn" type="submit">${t('send')}</button></div></form>`;
+  <div class="mf"><button type="button" class="btn ghost" data-x>${X.L('cancel')}</button><button class="btn" type="submit" id="isub">${t('sendE')}</button></div></form>`;
+ const q=s=>dlgInv.querySelector(s),err=(s,f)=>{q('#ierr').textContent=s;f&&f.focus()};
  dlgInv.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>dlgInv.close());
- dlgInv.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{m=b.dataset.m;dlgInv.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
- dlgInv.querySelector('form').onsubmit=ev=>{ev.preventDefault();const e=$('ie').value.trim().toLowerCase(),ss=[...dlgInv.querySelectorAll('.checks input:checked')].map(c=>+c.value);
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)){$('ierr').textContent=t('eEmail');$('ie').focus();return}
-  if(!ss.length){$('ierr').textContent=t('eSess');return}
-  const ex=EV.find(x=>x.e===e);if(ex&&ss.every(s=>ex.ss.includes(s))){$('ierr').textContent=t('eDup');return}
-  const nm=$('in').value.trim()||e.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
-  if(ex){ex.ss=[...new Set([...ex.ss,...ss])]}else EV.unshift(X.mkE({n:nm,e,ss,st:'sent',d:0}));
-  saveEV();dlgInv.close();pTim();
-  const row=EV.find(x=>x.e===e);toast({type:'success',title:t('invited'),desc:t('invitedD')(e,m),action:m==='link'?{label:t('copyLink'),run:()=>copy(invLink(row),t('linkCopied'))}:null,ms:8000})};
- dlgInv.showModal();$('ie').focus();
+ dlgInv.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(busy)return;m=b.dataset.m;dlgInv.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));q('#iwL').hidden=m!=='wa';q('#isub').textContent=t(m==='email'?'sendE':'send');err('')});
+ const form=q('form');
+ form.oninput=()=>err('');
+ form.onsubmit=async ev=>{ev.preventDefault();if(busy)return;
+  const e=q('#ie').value.trim().toLowerCase();let ss=again?mine:[...dlgInv.querySelectorAll('.checks input:checked')].map(c=>+c.value);
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e))return err(t('eEmail'),q('#ie'));
+  if(!ss.length)return err(t('eSess'));
+  if(!again){const has=new Set(EV.filter(x=>x.e.toLowerCase()===e).flatMap(x=>x.ss));ss=ss.filter(i=>!has.has(i));if(!ss.length)return err(t('eDup'))}
+  const num=m==='wa'?waNum(q('#iw').value):'';if(num===null)return err(t('ePhone'),q('#iw'));
+  const nm=again?row.n:q('#in').value.trim()||e.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+  busy=true;err('');const sb=q('#isub'),lbl=sb.textContent;sb.disabled=true;sb.textContent=t('sending');
+  let link,mail=null;
+  try{
+   if(X.live){const r=await window.CXlive.invite({email:e,name:nm,sessions:ss.map(i=>list[i]._id)});link=r.link;if(m==='email')mail=await window.CXlive.inviteEmail(r.tokens)}
+   else{const ex=EV.find(x=>x.e===e);if(ex){ex.ss=[...new Set([...ex.ss,...ss])];if(again)ex.st='sent'}else EV.unshift(X.mkE({n:nm,e,ss,st:'sent',d:0}));saveEV();link=new URL('../penilai/?demo',location.href).href}
+  }catch(x){busy=false;sb.disabled=false;sb.textContent=lbl;return err(window.CXlive?window.CXlive.msg(x):String(x.message||x))}
+  if(location.hash==='#tim')pTim();
+  if(form.isConnected)invDone({m,e,num,link,mail,msg:t('invMsg')(nm,X.L('team'),T0,ss.map(i=>list[i].n),link,e)});
+ };
+ if(!dlgInv.open)dlgInv.showModal();(again?q('[data-m]'):q('#ie')).focus();
+}
+/* Langkah kedua: hasil pengiriman dan pesan siap bagikan. Tautan WhatsApp dibuka lewat klik langsung agar tidak diblokir browser */
+function invDone({m,e,num,link,mail,msg}){
+ const bad=m==='email'&&X.live&&mail,ok=m==='email'&&!bad;
+ const note=ok?(X.live?t('mailOk')(e):t('mailDemo')):bad?(t('mailErr')[mail]||t('mailErr').other):t(m==='wa'?'waNote':'linkNote');
+ const wa=`<a class="btn${ok||m==='link'?' ghost':''}" id="iwa" target="_blank" rel="noopener noreferrer">${t('openWa')}</a>`;
+ dlgInv.innerHTML=`<div class="mh"><h3 id="invT">${t('invReady')}</h3><button type="button" class="pillbtn" data-x>${X.L('close')}</button></div>
+  <div class="mb"><p class="invnote${bad?' bad':''}" role="status">${esc(note)}</p><div><span class="invl">${t('msgL')}</span><div class="invmsg" tabindex="0"></div></div></div>
+  <div class="mf invf"><button type="button" class="btn ghost" data-cl>${t('copyLink')}</button><button type="button" class="btn ghost" data-cm>${t('copyMsg')}</button>${wa}</div>`;
+ const q=s=>dlgInv.querySelector(s);q('.invmsg').textContent=msg;q('#iwa').href=waUrl(num,msg);
+ q('[data-x]').onclick=()=>dlgInv.close();
+ const cp=(b,txt,done)=>b.onclick=async()=>{const old=b.textContent;try{await navigator.clipboard.writeText(txt);b.textContent=done;setTimeout(()=>{b.textContent=old},2200)}catch(x){const r=document.createRange();r.selectNodeContents(q('.invmsg'));const s=getSelection();s.removeAllRanges();s.addRange(r)}};
+ cp(q('[data-cl]'),link,t('copiedS'));cp(q('[data-cm]'),msg,t('copiedS'));
+ (ok?q('[data-x]'):m==='link'?q('[data-cl]'):q('#iwa')).focus();
 }
 
 /* ---------- Halaman: Hasil Penilaian ---------- */
@@ -495,8 +540,7 @@ host.addEventListener('click',e=>{
  else if(d.ty){S.kand.ty=d.ty;pKand()}
  else if(d.title){store.set('title',d.title);pTim()}
  else if(d.tf){S.tim.f=d.tf;pTim()}
- else if(d.resend){const ev=EV[+d.resend];ev.st='sent';saveEV();pTim();toast({type:'success',title:t('resent'),desc:ev.e})}
- else if(d.copyl)copy(invLink(EV[+d.copyl]),t('linkCopied'));
+ else if(d.resend)openInv(EV[+d.resend]);
  else if(d.vis){sMeta(X.sesi[S.hasil.s]).vis=d.vis;pHasil()}
  else if(d.fmt){S.lapFmt=d.fmt;host.querySelectorAll('[data-fmt]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}
  else if(d.dl)download(+d.dl);

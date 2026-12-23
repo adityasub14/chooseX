@@ -223,3 +223,11 @@ dialog.imp[open]{display:flex;flex-direction:column;max-height:calc(100dvh - 32p
   .ilist td{padding:0!important;border:0}.ilist td:first-child{display:none}
   .ilist td:nth-child(2),.ilist td:last-child{grid-column:1/-1}.ilist td:nth-child(3){order:2;color:var(--mute)}.ilist td:nth-child(4){order:1;color:var(--mute)}.ilist td:last-child{order:3}
 }
+
+/* Undangan penilai */
+.invl{display:block;margin-bottom:6px;color:#c3cad8;font-weight:500;font-size:13px}
+.invnote{margin:0;font-size:14px;line-height:1.5;color:#cfe0ff}
+.invnote.bad{color:#ffb4b4}
+.invmsg{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;padding:14px 16px;border:1px solid var(--line2);border-radius:12px;background:var(--panel2);font-size:13px;line-height:1.55;color:#d6dcea;user-select:text}
+.invf{flex-wrap:wrap}.invf .btn{text-decoration:none;padding:0 16px}
+@media(max-width:560px){.invf .btn{flex:1 1 40%}.invf #iwa{flex-basis:100%;order:-1}}
