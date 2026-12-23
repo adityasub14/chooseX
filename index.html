@@ -925,6 +925,8 @@ p{text-wrap:pretty}
   .rail:not(.open){opacity:0;visibility:hidden;transform:translateX(-30px)}
   .rtip{display:none}
   .intro .irail{bottom:82px}
+  /* baris hak cipta tidak tertutup tombol saat halaman digulir sampai habis */
+  footer{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 }
 @media (max-height:559px){.intro .ih1{bottom:80px}}
 @media (max-width:900px) and (max-height:700px){.intro .irail{display:none}}

@@ -17,7 +17,7 @@ id:{
  setT:'Pengaturan',setP:'Atur organisasi, aturan penilaian, keamanan, dan notifikasi',
  impB:'Impor CSV',more:n=>`Tampilkan lagi, tersisa ${n}`,search:'Cari',all:'Semua',allS:'Semua sesi',results:n=>`${n} hasil`,
  thCode:'Kode sesi',thEval:'Penilai',thAct:'Aksi',detail:'Detail',codeB:'Kode & QR',activate:'Aktifkan',pauseB:'Jeda',locked:'Terkunci',
- emptyT:'Tidak ada yang cocok',emptyP:'Ubah kata kunci atau filter untuk melihat data lain',
+ emptyT:'Tidak ada yang cocok',emptyP:'Ubah kata kunci atau filter untuk melihat data lain',noSes:'Belum ada sesi',noSesP:'Buat sesi lebih dulu di halaman Sesi Penilaian',noAct:'Belum ada aktivitas',noActP:'Perubahan sesi, undangan, dan penilaian akan tercatat di sini',codeNew:'Belum dibuka',
  codeT:'Kode Sesi',validUntil:'Berlaku sampai',status:'Status',active:'Aktif',revoked:'Dicabut',copy:'Salin kode',revoke:'Cabut & buat baru',
  qrNote:'QR hanya membuka halaman masuk. Penilai tetap harus login dan terdaftar di sesi ini',qrDemo:'Di simulasi, QR ini langsung membuka aplikasi penilai dengan data contoh',copied:'Kode disalin',copyFail:'Tidak bisa menyalin otomatis, salin manual kodenya',
  revokedT:'Kode lama dicabut',revokedD:c=>`Kode baru ${c} berlaku 24 jam`,activated:'Sesi diaktifkan',paused:'Sesi dijeda',vTable:'Tabel',vBoard:'Papan',vA:'Tampilan',boardA:'Papan status sesi, seret kartu untuk mengubah status',emptyCol:'Seret sesi ke sini',emptyColT:'Belum ada sesi',dueL:'Tenggat',evL:n=>`${n} penilai`,lockT:'Sesi final terkunci',lockD:'Membuka ulang butuh izin admin dan tercatat di audit',noDraft:'Sesi sudah punya pengajuan, jadi tidak bisa kembali ke draf',toDraft:'Sesi dikembalikan ke draf',finVia:'Finalisasi dilakukan dengan menggeser tombol di jendela detail',moveTo:'Pindahkan ke',finB:'Finalkan',qrFail:'QR belum bisa dimuat, periksa koneksi internet',
@@ -76,7 +76,7 @@ en:{
  setT:'Settings',setP:'Configure organization, scoring rules, security, and notifications',
  impB:'Import CSV',more:n=>`Show more, ${n} left`,search:'Search',all:'All',allS:'All sessions',results:n=>`${n} results`,
  thCode:'Session code',thEval:'Evaluators',thAct:'Actions',detail:'Details',codeB:'Code & QR',activate:'Activate',pauseB:'Pause',locked:'Locked',
- emptyT:'Nothing matches',emptyP:'Change the keyword or filter to see other data',
+ emptyT:'Nothing matches',emptyP:'Change the keyword or filter to see other data',noSes:'No sessions yet',noSesP:'Create a session first on the Evaluation Sessions page',noAct:'No activity yet',noActP:'Session changes, invitations, and evaluations will be recorded here',codeNew:'Not opened yet',
  codeT:'Session Code',validUntil:'Valid until',status:'Status',active:'Active',revoked:'Revoked',copy:'Copy code',revoke:'Revoke and renew',
  qrNote:'The QR only opens the sign-in page. Evaluators must still sign in and be assigned to this session',qrDemo:'In the simulation, this QR opens the evaluator app with sample data',copied:'Code copied',copyFail:'Could not copy automatically, copy the code manually',
  revokedT:'Old code revoked',revokedD:c=>`New code ${c} is valid for 24 hours`,activated:'Session activated',paused:'Session paused',vTable:'Table',vBoard:'Board',vA:'View',boardA:'Session status board, drag a card to change its status',emptyCol:'Drag a session here',emptyColT:'No sessions yet',dueL:'Deadline',evL:n=>`${n} evaluators`,lockT:'Final sessions are locked',lockD:'Reopening needs admin permission and is recorded in the audit log',noDraft:'This session already has submissions, so it cannot go back to draft',toDraft:'Session moved back to draft',finVia:'Finalize by sliding the button in the detail window',moveTo:'Move to',finB:'Finalize',qrFail:'The QR could not load, check your internet connection',
@@ -137,6 +137,7 @@ const rndCode=()=>{const a=new Uint32Array(6);crypto.getRandomValues(a);return '
 const titleNow=()=>{const tt=store.get('title','Evaluator');return tt==='custom'?(store.get('titleCustom','')||'Evaluator'):tt};
 const copy=async(txt,ok)=>{try{await navigator.clipboard.writeText(txt);toast({type:'success',title:ok,desc:txt})}catch(e){toast({type:'error',title:t('copyFail'),desc:txt})}};
 const head=(title,desc,btns='')=>`<section class="phead"><div><h1>${title}</h1><p>${desc}</p></div><div class="acts2">${btns}</div></section>`;
+const blank=(a,b)=>`<div class="empty"><b>${t(a)}</b>${t(b)}</div>`;
 const empty=()=>`<div class="empty"><b>${t('emptyT')}</b>${t('emptyP')}</div>`;
 const sortTh=(key,label,st)=>`<th${st.k===key?` aria-sort="${st.d>0?'ascending':'descending'}"`:''}><button type="button" class="sort" data-sort="${key}">${label}<span class="ar" aria-hidden="true">${st.k===key?(st.d>0?'\u25B2':'\u25BC'):''}</span></button></th>`;
 const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -145,6 +146,8 @@ const S={sesi:{q:'',f:'all',sort:{k:'due',d:1},v:'tabel'},kand:{q:'',s:'all',ty:
 /* ---------- Data tambahan / extra sample data ---------- */
 const meta=new Map();
 const sMeta=x=>{if(!meta.has(x.n)){const r=seed(x.n);meta.set(x.n,{code:mkCode(r),exp:new Date(Date.now()+(6+Math.floor(r()*18))*36e5),vis:'live'})}return meta.get(x.n)};
+/* Mode live: kode asli dibuat server saat dialog Kode & QR dibuka, jadi tabel tidak menampilkan kode karangan */
+const codeOf=x=>X.live?(window.CXlive&&CXlive.known(x))||t('codeNew'):sMeta(x).code;
 /* Daftar penilai dipakai bersama dengan Beranda (X.evs). Jumlah tugas dihitung dari kandidat di setiap sesi */
 const EV=X.evs;if(!X.live){const sv=store.get('evaluators2',null);if(Array.isArray(sv)&&sv.length)EV.splice(0,EV.length,...sv.map(o=>X.mkE({n:o.n,e:o.e,ss:o.ss||[],st:o.st,d:o.d||0})))}
 const saveEV=()=>{if(!X.live)store.set('evaluators2',EV.map(({n,e,ss,st,d})=>({n,e,ss,st,d})));X.redraw()};
@@ -165,7 +168,7 @@ const REP=store.get('reports',[]);
 
 /* ---------- Halaman: Sesi Penilaian ---------- */
 function pSesi(){
- const st=S.sesi,all=X.sesi.map((x,i)=>({...x,i,m:sMeta(x)}));
+ const st=S.sesi,all=X.sesi.map((x,i)=>({...x,i,m:sMeta(x),code:codeOf(x)}));
  const cnt=k=>k==='all'?all.length:all.filter(x=>x.s===k).length;
  let rows=all.filter(x=>(st.f==='all'||x.s===st.f)&&x.n.toLowerCase().includes(st.q.toLowerCase()));
  const so={name:x=>x.n.toLowerCase(),status:x=>x.s,prog:x=>x.t?x.d/x.t:0,due:x=>x.due||'9999',ev:x=>x.ev};
@@ -177,7 +180,7 @@ function pSesi(){
   <div class="seg" role="group" aria-label="${t('vA')}"><button type="button" data-sv="tabel" aria-pressed="${st.v!=='papan'}">${t('vTable')}</button><button type="button" data-sv="papan" aria-pressed="${st.v==='papan'}">${t('vBoard')}</button></div></div>
   ${st.v==='papan'?board(all.filter(x=>x.n.toLowerCase().includes(st.q.toLowerCase()))):rows.length?`<div class="tscroll"><table class="tbl"><thead><tr>${sortTh('name',X.L('thName'),st.sort)}${sortTh('status',X.L('thStatus'),st.sort)}${sortTh('prog',X.L('thProg'),st.sort)}<th class="hide-sm">${t('thCode')}</th>${sortTh('ev',t('thEval'),st.sort)}${sortTh('due',X.L('thDue'),st.sort)}<th style="text-align:right">${t('thAct')}</th></tr></thead><tbody>
   ${rows.map(x=>`<tr><td><b>${esc(x.n)}</b><small>${esc(X.L('c_'+x.k))}</small></td><td><span class="pill p-${x.s}">${X.L(x.s)}</span></td><td>${X.ticks(x.d,x.t,24)}</td>
-   <td class="hide-sm"><span class="code">${x.m.code}</span></td><td>${x.ev}</td><td class="due">${x.due?X.fD(parseD(x.due)):X.L('noDue')}</td>
+   <td class="hide-sm"><span class="code">${x.code}</span></td><td>${x.ev}</td><td class="due">${x.due?X.fD(parseD(x.due)):X.L('noDue')}</td>
    <td><div class="rowbtns"><button class="mini" data-det="${x.i}">${t('detail')}</button><button class="mini" data-code="${x.i}">${t('codeB')}</button>${x.s==='final'?`<span class="klock">${t('locked')}</span>`:x.s==='on'?`<button class="mini" data-tg="${x.i}">${t('pauseB')}</button>`:`<button class="mini pri" data-tg="${x.i}">${t('activate')}</button>`}</div></td></tr>`).join('')}
   </tbody></table></div>`:empty()}</section>`;
  const q=$('sq');q.addEventListener('input',()=>{st.q=q.value;pSesi();const n=$('sq');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
@@ -189,7 +192,7 @@ function board(list){
  return `<div class="kb" role="region" aria-label="${t('boardA')}">${COLS.map(k=>{const xs=list.filter(x=>x.s===k);
   return `<div class="kcol" data-col="${k}"><div class="kh"><span class="pill p-${k}">${X.L(k)}</span><span class="kn">${xs.length}</span></div>
   <div class="kl">${xs.map(x=>{const pc=x.t?Math.round(x.d/x.t*100):0;return `<article class="kc${k==='final'?' lock':''}" draggable="${k!=='final'}" data-ks="${x.i}" tabindex="0" aria-label="${esc(x.n)}, ${X.L(k)}">
-   <div class="kt"><span class="kcat">${esc(X.L('c_'+x.k))}</span><span class="code">${x.m.code}</span></div>
+   <div class="kt"><span class="kcat">${esc(X.L('c_'+x.k))}</span><span class="code">${x.code}</span></div>
    <b>${esc(x.n)}</b>
    <div class="kp"><div class="kbar"><i style="width:${pc}%"></i></div><span>${x.d}/${x.t}</span></div>
    <div class="km"><span>${t('evL')(x.ev)}</span><span>${t('dueL')} ${x.due?X.fS(parseD(x.due)):X.L('noDue')}</span></div>
@@ -212,7 +215,7 @@ const loadQR=()=>qrLib||(qrLib=new Promise((ok,no)=>{if(window.QRCode)return ok(
 const dlgCode=document.createElement('dialog');dlgCode.setAttribute('aria-labelledby','codeT');document.body.appendChild(dlgCode);
 async function openCode(i){
  const x=X.sesi[i];let m=sMeta(x);
- if(X.live&&window.CXlive){try{m=await CXlive.code(x,false)}catch(e){toast({type:'error',title:CXlive.msg(e),desc:x.n});return}}
+ if(X.live&&window.CXlive){try{m=await CXlive.code(x,false)}catch(e){toast({type:'error',title:CXlive.msg(e),desc:x.n});return}if(route()==='sesi')pSesi()}
  const paint=()=>{dlgCode.innerHTML=`<div class="mh"><div><h3 id="codeT">${t('codeT')}</h3><p class="hint" style="margin:2px 0 0">${esc(x.n)}</p></div><button type="button" class="pillbtn" data-x>${X.L('close')}</button></div>
   <div class="mb"><div class="codebig">${m.code}</div><div class="qrbox" id="qr" role="img" aria-label="QR ${m.code}"></div><p class="hint" style="text-align:center;margin:0">${t(window.CXDB&&CXDB.demo?'qrDemo':'qrNote')}</p>
   <dl class="kv"><dt>${t('status')}</dt><dd>${x.s==='final'?t('locked'):t('active')}</dd><dt>${t('validUntil')}</dt><dd>${X.fD(m.exp)} ${m.exp.toLocaleTimeString(X.lang==='en'?'en-GB':'id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':')}</dd></dl>
@@ -341,7 +344,7 @@ function rankList(sn){
  return list;
 }
 function pHasil(){
- const ses=X.sesi[S.hasil.s]||X.sesi[0];if(!ses){host.innerHTML='';return}
+ const ses=X.sesi[S.hasil.s]||X.sesi[0];if(!ses){host.innerHTML=head(t('hasilT'),t('hasilP'),'')+`<section class="card">${blank('noSes','noSesP')}</section>`;return}
  const m=sMeta(ses),fin=ses.s==='final',list=rankList(ses.n),max=Math.max(...list.map(x=>x.w),100),N=X.L('w');
  host.innerHTML=head(t('hasilT'),t('hasilP'),`<button class="btn ghost" data-act="editw">${X.L('setW')}</button><button class="btn" data-act="present">${t('present')}</button>`)+
  `<section class="card"><div class="toolbar"><select id="hs" aria-label="${t('session')}">${X.sesi.map((x,i)=>`<option value="${i}"${i===S.hasil.s?' selected':''}>${esc(x.n)}</option>`).join('')}</select>
@@ -353,9 +356,9 @@ function pHasil(){
   ${list.map(x=>{const tot=ses.ev;return `<tr><td><div class="rk${x.r===1?' top':''}">${x.shared?'='+x.r:x.r}</div></td>
    <td><div class="person">${X.ppHTML(x.c,0)}<div><b>${esc(x.c.n)}</b><small>${X.L('t_'+x.c.t)}</small>${x.tie?`<small class="tie">${t('tieNote')(x.tm)}</small>`:''}</div></div></td>
    <td><span class="wscore">${nfx(x.w)}</span></td>
-   <td class="hide-sm"><div class="crit" role="img" aria-label="${x.cs.map((v,i)=>`${N[i]} ${v}`).join(', ')}">${x.cs.map((v,i)=>`<i title="${N[i]} ${v}" style="height:${v*.3}px;background:${X.WC[i]}"></i>`).join('')}</div></td>
+   <td class="hide-sm"><div class="crit" role="img" aria-label="${x.cs.map((v,i)=>`${esc(N[i])} ${v}`).join(', ')}">${x.cs.map((v,i)=>`<i title="${esc(N[i])} ${v}" style="height:${v*.3}px;background:${X.WC[i]}"></i>`).join('')}</div></td>
    <td class="hide-sm">${X.ticks(x.c.a||0,tot,16)}</td></tr>`}).join('')}</tbody></table></div>
-  <div class="chips rleg">${N.map((n,i)=>`<span class="chip"><i style="background:${X.WC[i]}"></i>${n} ${X.W[i]}%</span>`).join('')}</div>`:`<div class="empty"><b>${t('noCand')}</b></div>`}
+  <div class="chips rleg">${N.map((n,i)=>`<span class="chip"><i style="background:${X.WC[i]}"></i>${esc(n)} ${X.W[i]}%</span>`).join('')}</div>`:`<div class="empty"><b>${t('noCand')}</b></div>`}
  </section>
  <section class="card"><div class="ph"><h2>${t('rulesT')}</h2></div><div class="rules">${['rule1','rule2','rule3','rule4'].map(k=>`<p>${ruleT(k)}</p>`).join('')}</div></section>`;
  $('hs').addEventListener('change',e=>{S.hasil.s=+e.target.value;pHasil()});
@@ -367,7 +370,7 @@ function openPresent(){
 }
 const PER=6;let presFs=false,presPg=0,presT=0,presIdle=0;
 function drawPresent(){
- const ses=X.sesi[S.hasil.s]||X.sesi[0],fin=ses.s==='final',list=rankList(ses.n),org=store.get('settings',DEF).org;
+ const ses=X.sesi[S.hasil.s]||X.sesi[0],fin=ses.s==='final',list=rankList(ses.n),org=orgN();
  const pgs=Math.max(1,Math.ceil(list.length/PER));presPg=Math.min(presPg,pgs-1);
  const view=list.slice(presPg*PER,presPg*PER+PER),now=hm(new Date()),pc=ses.t?Math.round(ses.d/ses.t*100):0;
  pres.innerHTML=`<div class="top"><img src="${document.querySelector('.brand img').src}" alt=""><div class="tt"><small>${esc(org)}</small><h2>${esc(ses.n)}</h2></div>
@@ -405,7 +408,7 @@ function pLap(){
   <div><button class="btn" type="submit">${t('gen')}</button></div></form></section>
  <section class="card"><div class="ph"><h2>${t('history')}</h2></div>${REP.length?`<ul class="rlist">${REP.map((r,i)=>`<li><span class="fmt ${r.f}">${r.f==='pdf'?'PDF':'XLSX'}</span><div><b>${esc(r.n)}</b><small>${X.fD(new Date(r.at))}, ${r.inc.map(k=>t({score:'iScore',rank:'iRank',crit:'iCrit',prog:'iProg',audit:'iAudit'}[k])).join(', ')}</small></div><button class="mini" data-dl="${i}">${t('dl')}</button></li>`).join('')}</ul>`:`<div class="empty"><b>${t('repEmpty')}</b>${t('repEmptyP')}</div>`}</section></div>`;
  $('rf').addEventListener('submit',e=>{e.preventDefault();const sel=[...document.querySelectorAll('#rf .checks input:checked')].map(c=>c.value);
-  if(!sel.length){$('rerr').textContent=t('eInc');return}$('rerr').textContent='';store.set('repInc',sel);
+  if(!sel.length){$('rerr').textContent=t('eInc');return}if(!X.sesi.length){$('rerr').textContent=t('noSesP');return}$('rerr').textContent='';store.set('repInc',sel);
   const si=+$('rs').value,bar=document.querySelector('#rprog i'),pb=document.querySelector('#rprog .progress');$('rprog').hidden=false;let p=0;
   const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;
   const tm=setInterval(()=>{p+=8+Math.random()*14;if(p>=100){p=100;clearInterval(tm);
@@ -418,7 +421,7 @@ const at=Date.now();REP.unshift({n:`${X.sesi[si].n} ${new Date(at).toLocaleDateS
 const saveREP=()=>store.set('reports',X.live?REP.map(({snap,...r})=>r):REP);
 function snapshot(si,at){
  const ses=X.sesi[si],cs=X.cands.filter(c=>c.s===ses.n),tm=(store.get('settings',DEF)||{}).tie||'tie2',ev=X.evs.filter(e=>e.ss.includes(si));
- return{lang:X.lang,org:store.get('settings',DEF).org||DEF.org,name:ses.n,cat:X.L('c_'+ses.k),due:ses.due?X.fD(parseD(ses.due)):'',st:ses.s,dec:X.decN(),
+ return{lang:X.lang,org:orgN(),name:ses.n,cat:X.L('c_'+ses.k),due:ses.due?X.fD(parseD(ses.due)):'',st:ses.s,dec:X.decN(),
   made:[X.fD(new Date(at)),hm(new Date(at))],W:[...X.W],N:[...X.L('w')],tie:t(tm),
   prog:[ses.d,ses.t,cs.filter(c=>ses.ev&&c.a>=ses.ev).length,cs.length,ev.length],
   rows:rankList(ses.n).map(x=>[x.r,x.shared,x.c.n,x.c.t,x.w,[...x.cs]]),wait:cs.filter(c=>c.sc==null).map(c=>[c.n,c.t]),
@@ -457,23 +460,29 @@ async function download(i){
 }
 
 /* ---------- Halaman: Audit ---------- */
+/* Mode live memakai audit dari server, data contoh hanya untuk simulasi */
+const audLive=()=>{const d0=new Date();d0.setHours(0,0,0,0);const k={done:'submit',reopen:'final',fin:'final',excl:'final',tie:'final',inv:'perm',join:'perm',code:'perm'};
+ return X.acts.map(a=>{const d=new Date(a[4]),s=new Date(d);s.setHours(0,0,0,0);const w=X.L('acts')[a[2]]||'';return[Math.round((d0-s)/864e5),hm(d),a[0],a[1],k[a[2]]||'session',a[3],{id:w,en:w},{id:'',en:''}]})};
 function pAud(){
+ const LOG=X.live?audLive():AUD;
  const st=S.aud,types=['score','submit','perm','session','final'],tl={score:'tScore',submit:'tSubmit',perm:'tPerm',session:'tSession',final:'tFinal'};
- const rows=AUD.filter(a=>(st.f==='all'||a[4]===st.f)&&(a[3]+a[5]+a[6][X.lang]+a[7][X.lang]).toLowerCase().includes(st.q.toLowerCase()));
+ const rows=LOG.filter(a=>(st.f==='all'||a[4]===st.f)&&(a[3]+a[5]+a[6][X.lang]+a[7][X.lang]).toLowerCase().includes(st.q.toLowerCase()));
  const days=[...new Set(rows.map(a=>a[0]))];
  const dayLbl=d=>d===0?t('today'):d===1?t('yesterday'):X.fD(new Date(Date.now()-d*864e5));
  host.innerHTML=head(t('audT'),t('audP'))+
  `<section class="card"><div class="toolbar"><input type="search" id="aq" placeholder="${t('search')}" value="${esc(st.q)}" aria-label="${t('search')}">
-  <div class="fchips" role="group">${['all',...types].map(k=>`<button type="button" class="fchip" data-af="${k}" aria-pressed="${st.f===k}">${k==='all'?t('all'):t(tl[k])}<span class="n">${k==='all'?AUD.length:AUD.filter(a=>a[4]===k).length}</span></button>`).join('')}</div>
+  <div class="fchips" role="group">${['all',...types].map(k=>`<button type="button" class="fchip" data-af="${k}" aria-pressed="${st.f===k}">${k==='all'?t('all'):t(tl[k])}<span class="n">${k==='all'?LOG.length:LOG.filter(a=>a[4]===k).length}</span></button>`).join('')}</div>
   <span class="tmeta">${t('results')(rows.length)}</span></div>
-  ${rows.length?days.map(d=>`<div class="tday"><h3>${dayLbl(d)}</h3><ol class="tl">${rows.filter(a=>a[0]===d).map(a=>`<li><span class="avatar" style="background:${X.hueOf(a[3])};color:#fff">${a[2]}</span><div><p><b>${esc(a[3])}</b> ${esc(a[6][X.lang])}<span class="ttag tg-${a[4]}">${t(tl[a[4]])}</span></p><div class="det">${esc(a[5])}</div><div class="det">${esc(a[7][X.lang])}</div></div><time>${a[1]}</time></li>`).join('')}</ol></div>`).join(''):empty()}
+  ${rows.length?days.map(d=>`<div class="tday"><h3>${dayLbl(d)}</h3><ol class="tl">${rows.filter(a=>a[0]===d).map(a=>`<li><span class="avatar" style="background:${X.hueOf(a[3])};color:#fff">${esc(a[2])}</span><div><p><b>${esc(a[3])}</b> ${esc(a[6][X.lang])}<span class="ttag tg-${a[4]}">${t(tl[a[4]])}</span></p><div class="det">${esc(a[5])}</div>${a[7][X.lang]?`<div class="det">${esc(a[7][X.lang])}</div>`:''}</div><time>${a[1]}</time></li>`).join('')}</ol></div>`).join(''):LOG.length?empty():blank('noAct','noActP')}
  </section>`;
  const q=$('aq');q.addEventListener('input',()=>{st.q=q.value;pAud();const n=$('aq');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
 }
 
 /* ---------- Halaman: Pengaturan ---------- */
-const DEF={org:'Tim Operasional',tz:'Asia/Jakarta',scale:100,dec:2,tie:'tie2',vis:'live',auto:true,login:true,exp:24,tfa:true,reopen:true,nSubmit:true,nDue:true,nInv:false,nSync:true};
+const DEF={org:X.live?'':'Tim Operasional',tz:'Asia/Jakarta',scale:100,dec:2,tie:'tie2',vis:'live',auto:true,login:true,exp:24,tfa:true,reopen:true,nSubmit:true,nDue:true,nInv:false,nSync:true};
 let SET={...DEF,...store.get('settings',{})};
+/* Mode live: nama organisasi mengikuti ruang kerja di server selama belum diganti di Pengaturan */
+function orgN(){return SET.org||X.L('team')}
 const SWL={auto:'sAuto',login:'sLogin',tfa:'s2fa',reopen:'sReopen'},STL={scale:'sScale',dec:'sDec',exp:'sExp'};
 const sw=(k,lock)=>`<button type="button" class="switch" role="switch" data-sw="${k}" aria-checked="${lock||!!SET[k]}"${lock?' disabled':''} aria-label="${t(SWL[k]||k)}"></button>`;
 const stepper=(k,min,max)=>`<span class="stepper"><button type="button" data-st="${k}" data-d="-1" aria-label="${t('dec')} ${t(STL[k])}">\u2212</button><input type="number" id="set-${k}" min="${min}" max="${max}" value="${SET[k]}" inputmode="numeric" data-sti="${k}" aria-label="${t(STL[k])}"><button type="button" data-st="${k}" data-d="1" aria-label="${t('inc')} ${t(STL[k])}">+</button></span>`;
@@ -482,7 +491,7 @@ const LIM={scale:[10,1000],dec:[0,3],exp:[1,168]};
 function pSet(){
  const tab=S.set.tab,tabs=[['gen','tabGen'],['score','tabScore'],['sec','tabSec'],['notif','tabNotif']];
  const body={
-  gen:srow('sOrg','sOrgD',`<input id="set-org" aria-label="${t('sOrg')}" maxlength="60" value="${esc(SET.org)}">`)+
+  gen:srow('sOrg','sOrgD',`<input id="set-org" aria-label="${t('sOrg')}" maxlength="60" value="${esc(orgN())}">`)+
    srow('sLang','sLangD',`<div class="seg" role="group"><button type="button" data-lang2="id" aria-pressed="${X.lang==='id'}">Indonesia</button><button type="button" data-lang2="en" aria-pressed="${X.lang==='en'}">English</button></div>`)+
    srow('sTz','sTzD',`<select id="set-tz" aria-label="${t('sTz')}">${['Asia/Jakarta','Asia/Makassar','Asia/Jayapura'].map(z=>`<option${SET.tz===z?' selected':''}>${z}</option>`).join('')}</select>`),
   score:srow('sScale','sScaleD',stepper('scale',10,1000))+srow('sDec','sDecD',stepper('dec',0,3))+

@@ -353,7 +353,7 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
 
       <section class="card" id="xHeat"></section>
 
-      <p class="note" data-i="note">Data contoh untuk pratinjau desain, angka akan terhubung ke data sesi secara real-time pada tahap pengembangan</p>
+      <p class="note" data-i="note"></p>
       </div>
       <div class="view" id="v-page" hidden></div>
     </div>
@@ -449,7 +449,7 @@ id:{grpMenu:'Menu',grpGen:'Umum',logout:'Keluar',nav:'Navigasi',team:'Tim Operas
  activeS:'Sesi Penilaian Aktif',seeAll:'Lihat semua',thName:'Nama sesi',thStatus:'Status',thProg:'Kelengkapan',thDue:'Tenggat',
  actChart:'Aktivitas Penilaian',range:'Rentang',day:'Hari',week:'Minggu',tip:'Arahkan ke batang untuk melihat rinciannya',
  recent:'Aktivitas Terbaru',history:'Lihat riwayat',weights:'Bobot Kriteria',setW:'Atur bobot',of100:'dari 100%',
- note:'Data contoh untuk pratinjau desain, foto yang diunggah hanya tersimpan sementara di browser sampai backend tersedia, dan angka akan terhubung ke data sesi secara real-time pada tahap pengembangan',
+ note:'Semua angka di halaman ini data contoh untuk simulasi, perubahan tidak masuk ke akun mana pun',
  dlgT:'Buat Sesi Penilaian Baru',close:'Tutup',fName:'Nama sesi',phName:'Contoh: Seleksi Desain Produk 2027',fCat:'Kategori',
  c_proc:'Pengadaan',c_recr:'Rekrutmen',c_hr:'Pengembangan SDM',c_ops:'Operasional',c_comp:'Kompetisi',
  fTitle:'Sebutan penilai',assessor:'Asesor',panelist:'Panelis',judge:'Juri',custom:'Kustom',fTarget:'Target penilaian',
@@ -471,13 +471,13 @@ id:{grpMenu:'Menu',grpGen:'Umum',logout:'Keluar',nav:'Navigasi',team:'Tim Operas
  pick:'Pilih foto',rmPhoto:'Hapus foto',photoHint:'JPG, PNG, atau WebP, maksimal 5 MB, foto dipotong persegi otomatis',cName:'Nama kandidat atau objek',phCName:'Contoh: PT Sinar Logistik',
  cType:'Jenis',cSess:'Sesi',t_person:'Orang',t_company:'Perusahaan',t_project:'Proyek',t_product:'Produk',prov:'skor sementara',finS:'skor akhir',noScore:'belum dinilai',rank:n=>`Peringkat ${n}`,
  chg:'Ganti foto',chgA:n=>`Ganti foto profil ${n}`,ppA:n=>`Foto profil ${n}`,eType:'Gunakan foto JPG, PNG, atau WebP',eSize:'Ukuran foto maksimal 5 MB',eRead:'Foto tidak bisa dibaca, coba file lain',
- eCName:'Nama minimal 2 karakter',cAdded:'Kandidat ditambahkan',photoOk:'Foto profil diperbarui',savedD:(n,j)=>`${n}, sebutan penilai ${j}`,langSet:'Bahasa diubah ke Bahasa Indonesia'},
+ eCName:'Nama minimal 2 karakter',noSes:'Belum ada sesi yang terbuka',noSesP:'Buat sesi lebih dulu, lalu tambahkan kandidat',cAdded:'Kandidat ditambahkan',photoOk:'Foto profil diperbarui',savedD:(n,j)=>`${n}, sebutan penilai ${j}`,langSet:'Bahasa diubah ke Bahasa Indonesia'},
 en:{grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navigation',team:'Operations Team',ws:'Workspace',home:'Home',openMenu:'Open navigation menu',notif:'Notifications',notifA:'Notifications, 3 unread',aMain:'Main navigation',aHome:'chooseX home',aAcct:'Account menu',aStats:'Statistics',aChart:'Stacked bar chart of evaluation activity',
  title:'Admin Dashboard',heroP:'Monitor sessions, coordinate evaluators, and review results in one place',newS:'Create New Session',
  activeS:'Active Evaluation Sessions',seeAll:'View all',thName:'Session name',thStatus:'Status',thProg:'Completion',thDue:'Deadline',
  actChart:'Evaluation Activity',range:'Range',day:'Day',week:'Week',tip:'Hover a bar to see its breakdown',
  recent:'Recent Activity',history:'View history',weights:'Criteria Weights',setW:'Set weights',of100:'of 100%',
- note:'Sample data for design preview, uploaded photos stay only in this browser until the backend is ready, and figures will connect to real-time session data during development',
+ note:'Every figure on this page is sample data for the simulation, changes never reach a real account',
  dlgT:'Create New Evaluation Session',close:'Close',fName:'Session name',phName:'Example: Product Design Selection 2027',fCat:'Category',
  c_proc:'Procurement',c_recr:'Recruitment',c_hr:'HR Development',c_ops:'Operations',c_comp:'Competition',
  fTitle:'Evaluator title',assessor:'Assessor',panelist:'Panelist',judge:'Judge',custom:'Custom',fTarget:'Evaluation target',
@@ -499,7 +499,7 @@ en:{grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navigation',team:'Oper
  pick:'Choose photo',rmPhoto:'Remove photo',photoHint:'JPG, PNG, or WebP, up to 5 MB, cropped square automatically',cName:'Candidate or object name',phCName:'Example: Sinar Logistics Ltd',
  cType:'Type',cSess:'Session',t_person:'Person',t_company:'Company',t_project:'Project',t_product:'Product',prov:'provisional score',finS:'final score',noScore:'not scored yet',rank:n=>`Rank ${n}`,
  chg:'Change photo',chgA:n=>`Change profile photo for ${n}`,ppA:n=>`Profile photo of ${n}`,eType:'Use a JPG, PNG, or WebP photo',eSize:'Photo must be 5 MB or smaller',eRead:'The photo could not be read, try another file',
- eCName:'Name must be at least 2 characters',cAdded:'Candidate added',photoOk:'Profile photo updated',savedD:(n,j)=>`${n}, evaluator title ${j}`,langSet:'Language changed to English'}
+ eCName:'Name must be at least 2 characters',noSes:'No open session yet',noSesP:'Create a session first, then add candidates',cAdded:'Candidate added',photoOk:'Profile photo updated',savedD:(n,j)=>`${n}, evaluator title ${j}`,langSet:'Language changed to English'}
 };
 let lang='id';try{lang=localStorage.getItem('choosex-lang')==='en'?'en':'id'}catch(e){}
 const L=k=>T[lang][k];
@@ -529,12 +529,14 @@ const mkS=o=>defG(o,{
   get nc(){return cands.filter(c=>c.s===this.n).length},
   get t(){return this.ev*this.nc||this.t0||0},
   get d(){return cands.filter(c=>c.s===this.n).reduce((a,c)=>a+c.a,0)}});
+/* Tenggat contoh dihitung dari hari ini supaya simulasi tidak terlihat kedaluwarsa. Samakan dengan penilai/data.js */
+const dueIn=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
 const sesi=[
-  {n:'Seleksi Vendor Logistik',k:'proc',s:'on',due:'2026-12-22'},
-  {n:'Rekrutmen Analis Data',k:'recr',s:'on',due:'2026-12-23'},
-  {n:'Promosi Supervisor Area',k:'hr',s:'on',due:'2026-12-26'},
-  {n:'Audit Layanan Cabang',k:'ops',s:'on',due:'2026-12-28'},
-  {n:'Kompetisi Inovasi Produk',k:'comp',s:'final',due:'2026-12-16'}
+  {n:'Seleksi Vendor Logistik',k:'proc',s:'on',due:dueIn(2)},
+  {n:'Rekrutmen Analis Data',k:'recr',s:'on',due:dueIn(3)},
+  {n:'Promosi Supervisor Area',k:'hr',s:'on',due:dueIn(6)},
+  {n:'Audit Layanan Cabang',k:'ops',s:'on',due:dueIn(8)},
+  {n:'Kompetisi Inovasi Produk',k:'comp',s:'final',due:dueIn(-4)}
 ].map(mkS);
 const acts=[['RP','Raka Pratama','done','Seleksi Vendor Logistik','09:40'],['NP','Nara Putri','act','Audit Layanan Cabang','09:15'],['NP','Nara Putri','add','Rekrutmen Analis Data','08:57'],['AS','Arif Santoso','reopen','Promosi Supervisor Area','08:30']];
 const SERK=[['final',C.blue],['draf',C.violet],['revisi',C.orange],['tertunda',C.amber],['ditolak',C.red]];
@@ -574,10 +576,10 @@ const build=m=>{const day=k=>{const d=new Date(today);d.setDate(today.getDate()-
   if(m==='hari')return Array.from({length:20},(_,k)=>day(k));
   return Array.from({length:12},(_,w)=>{const end=new Date(today);end.setDate(today.getDate()-(11-w)*7);const r={d:end};for(const key in DAYS)r[key]=0;
     for(let k=0;k<20;k++){const back=19-k,wk=11-Math.floor(back/7);if(wk===w)for(const key in DAYS)r[key]+=DAYS[key][k]||0}return r})};
-const drawW=()=>{const sum=W.reduce((a,b)=>a+b,0),n=L('w');
+const drawW=()=>{const sum=W.reduce((a,b)=>a+b,0),n=L('w').map(esc);
   $('wSum').textContent=sum+'%';$('wOk').textContent=sum===100?L('valid'):L('must');
   $('split').innerHTML=W.map((v,i)=>`<i style="background:${WC[i]};flex-grow:${v}" title="${n[i]} ${v}%"></i>`).join('');
-  $('split').setAttribute('aria-label',L('comp')+': '+W.map((v,i)=>`${n[i]} ${v}%`).join(', '));
+  $('split').setAttribute('aria-label',L('comp')+': '+W.map((v,i)=>`${L('w')[i]} ${v}%`).join(', '));
   $('wLegend').innerHTML=W.map((v,i)=>`<span class="chip"><i style="background:${WC[i]}"></i>${n[i]} ${v}%</span>`).join('');
 };
 const drawActs=()=>{$('acts').innerHTML=acts.slice(0,4).map(([i,w,v,o,t])=>`<li><span class="avatar">${esc(i)}</span><div><p><b>${esc(w)}</b> ${L('acts')[v]}</p><small>${esc(o)}</small></div><time>${L('ago')(t)}</time></li>`).join('')};
@@ -619,7 +621,7 @@ $('cands').addEventListener('change',async e=>{const inp=e.target.closest('input
 const dlgC=$('dlgC'),formC=$('formC');let newImg='';
 const prevC=()=>{const n=$('cNama').value.trim()||'?';$('cPrev').style.background=newImg?'#0a0d14':`linear-gradient(135deg,${hueOf(n)},#101828)`;
   $('cPrev').innerHTML=newImg?`<img src="${newImg}" alt="">`:esc(initials(n));$('cRm').hidden=!newImg};
-$('addC').addEventListener('click',()=>{$('cSesi').innerHTML=sesi.map((x,i)=>x.s==='final'?'':`<option value="${i}">${esc(x.n)}</option>`).join('');$('errC').textContent='';newImg='';prevC();dlgC.showModal();$('cNama').focus()});
+$('addC').addEventListener('click',()=>{if(!sesi.some(x=>x.s!=='final')){toast({type:'error',title:L('noSes'),desc:L('noSesP')});return}$('cSesi').innerHTML=sesi.map((x,i)=>x.s==='final'?'':`<option value="${i}">${esc(x.n)}</option>`).join('');$('errC').textContent='';newImg='';prevC();dlgC.showModal();$('cNama').focus()});
 $('closeC').addEventListener('click',()=>dlgC.close());$('cancelC').addEventListener('click',()=>dlgC.close());
 $('cNama').addEventListener('input',prevC);
 $('cFile').addEventListener('change',async e=>{$('errC').textContent='';try{newImg=await readPhoto(e.target.files[0]);prevC()}catch(m){$('errC').textContent=m}e.target.value=''});
@@ -636,7 +638,7 @@ const wPaint=()=>{const sum=draft.reduce((a,b)=>a+b,0),ok=sum===100;
   $('wPrev').innerHTML=draft.map((v,i)=>v?`<i style="background:${WC[i]};flex-grow:${v}"></i>`:'').join('');
   draft.forEach((v,i)=>{const r=$('wRows').children[i];r.querySelector('input').value=v;r.querySelector('[data-d="-1"]').disabled=v<=0;r.querySelector('[data-d="1"]').disabled=v>=100});
 };
-$('editW').addEventListener('click',()=>{draft=[...W];const n=L('w');
+$('editW').addEventListener('click',()=>{draft=[...W];const n=L('w').map(esc);
   $('wRows').innerHTML=draft.map((v,i)=>`<div class="wrow"><span class="nm"><i style="background:${WC[i]}"></i>${n[i]}</span><span class="stepper"><button type="button" data-d="-1" aria-label="${L('dec')} ${n[i]}">−</button><input type="number" min="0" max="100" inputmode="numeric" id="w${i}" aria-label="${n[i]} (%)" value="${v}"><button type="button" data-d="1" aria-label="${L('inc')} ${n[i]}">+</button></span></div>`).join('');
   $('errW').textContent='';wPaint();dlgW.showModal()});
 $('wRows').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const i=[...$('wRows').children].indexOf(b.closest('.wrow'));

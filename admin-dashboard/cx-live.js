@@ -31,7 +31,7 @@
         other: 'Server menolak perubahan, data dimuat ulang'
       },
       saving: 'Menyimpan ke server', saved: 'Tersimpan di server', loadFail: 'Data gagal dimuat dari server',
-      noOrg: 'Akun ini belum punya ruang kerja admin', noOrgD: 'Aplikasi penilai untuk panelis menyusul di tahap berikutnya',
+      noOrg: 'Akun ini belum punya ruang kerja admin',
       note: 'Data langsung dari server dan diperbarui otomatis saat ada nilai masuk',
       ago: function (t) { return t === 'now' ? 'Baru saja' : t; }, today: 'Hari ini', yest: 'Kemarin',
       acts: { inv: 'mengundang penilai', status: 'mengubah status sesi', crit: 'mengubah kriteria', obj: 'memperbarui kandidat', code: 'membuat kode sesi', join: 'bergabung ke sesi', excl: 'mengecualikan penilaian', tie: 'menyelesaikan seri', other: 'memperbarui sesi' },
@@ -53,7 +53,7 @@
         other: 'The server rejected the change, data was reloaded'
       },
       saving: 'Saving to server', saved: 'Saved on the server', loadFail: 'Could not load data from the server',
-      noOrg: 'This account has no admin workspace yet', noOrgD: 'The panelist scoring app arrives in the next phase',
+      noOrg: 'This account has no admin workspace yet',
       note: 'Live data from the server, updated automatically as scores arrive',
       ago: function (t) { return t === 'now' ? 'Just now' : t; }, today: 'Today', yest: 'Yesterday',
       acts: { inv: 'invited an evaluator', status: 'changed a session status', crit: 'changed the criteria', obj: 'updated a candidate', code: 'created a session code', join: 'joined a session', excl: 'excluded an evaluation', tie: 'resolved a tie', other: 'updated a session' },
@@ -78,6 +78,11 @@
       return (diff === 0 ? D.today : diff === 1 ? D.yest : X.fS(d)) + ', ' + hm;
     };
   });
+
+  /* Kriteria awal untuk sesi pertama, saat belum ada sesi lain yang bisa dijadikan contoh.
+     Disalin sebelum kamus dan bobot dasbor diganti data server */
+  var BASE = { id: X.T.id.w.slice(), en: X.T.en.w.slice(), W: X.W.slice() };
+  var baseCrit = function () { return BASE[X.lang === 'en' ? 'en' : 'id'].map(function (n, i) { return { name: n, weight: BASE.W[i], min: 0, max: 100, step: 1 }; }); };
 
   var S = { sb: null, org: null, data: null, snap: null, busy: false, again: false, applying: false, chan: null, photos: {} };
 
@@ -252,7 +257,7 @@
         ops.push(async function () {
           var tpl = focusCrit.map(function (c) { return { name: c.name, weight: Number(c.weight), min: Number(c.min), max: Number(c.max), step: Number(c.step) }; });
           await CXDB.rpc('cx_create_session', { p_org: S.org, p_title: x.n, p_category: x.k, p_evaluator_title: x.j || null,
-            p_target: x.t0 || null, p_due: x.due || null, p_criteria: tpl.length ? tpl : null });
+            p_target: x.t0 || null, p_due: x.due || null, p_criteria: tpl.length ? tpl : baseCrit() });
         });
         return;
       }
@@ -330,6 +335,11 @@
     try { return (await r.error.context.json()).code || 'EMAIL_FAILED'; } catch (e) { return 'EMAIL_FAILED'; }
   }
 
+  /* Kode yang masih berlaku dan pernah dibuka di browser ini, kosong bila belum ada */
+  function known(x) {
+    try { var c = JSON.parse(localStorage.getItem('choosex-code-' + x._id)); return c && new Date(c.expires_at) > new Date() ? c.code : ''; } catch (e) { return ''; }
+  }
+
   /* Kode sesi: kode asli hanya ada saat dibuat, disimpan di browser admin agar dialog bisa dibuka lagi */
   async function code(x, fresh) {
     var key = 'choosex-code-' + x._id, c = null;
@@ -376,6 +386,6 @@
     S.sb.auth.signOut().finally(function () { location.href = '../index.html'; });
   });
 
-  window.CXlive = { sync: function () { sync(); }, load: load, code: code, invite: invite, inviteEmail: inviteEmail, msg: msg };
+  window.CXlive = { sync: function () { sync(); }, load: load, code: code, known: known, invite: invite, inviteEmail: inviteEmail, msg: msg };
   boot();
 })();

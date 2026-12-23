@@ -307,6 +307,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* Tautan QR sesi membawa ?kode=CX-XXXXXX: setelah masuk, penilai langsung dibawa ke sesi itu di aplikasi penilai */
 const JOIN=(/^CX-[A-Z0-9]{6}$/i.exec(new URLSearchParams(location.search).get('kode')||'')||[''])[0].toUpperCase();
 const DASH=JOIN?'../penilai/index.html?kode='+JOIN:'../admin-dashboard/index.html';
+const INV=new URLSearchParams(location.search).get('invite')||'';
 const err2=e=>({ok:false,code:CXDB.code(e)});
 const AUTH=LIVE?{
   /* Langkah 1 cek kata sandi, langkah 2 kode email. Sesi akhir dibuat oleh verifyOtp */
@@ -328,7 +329,11 @@ const AUTH=LIVE?{
     const r=await sb.auth.verifyOtp({email,token:code,type:purpose==='signup'?'signup':purpose==='recovery'?'recovery':'email'});
     return r.error?err2(r.error):{ok:true}}catch(e){return err2(e)}},
   async setPassword(password){try{const sb=await CXDB.ready();const r=await sb.auth.updateUser({password});if(r.error)return err2(r.error);await sb.auth.signOut({scope:'local'});return{ok:true}}catch(e){return err2(e)}},
-  async oauth(provider){try{const sb=await CXDB.ready();
+  async oauth(provider){try{
+    /* Tanpa pengecekan ini, penyedia yang belum aktif membawa pengunjung ke halaman galat mentah */
+    const c=window.CX_CONFIG,s=await(await fetch(c.supabaseUrl+'/auth/v1/settings',{headers:{apikey:c.supabaseAnonKey}})).json();
+    if(!(s.external||{})[provider==='microsoft'?'azure':provider])return{ok:false,code:'PROVIDER_OFF'};
+    const sb=await CXDB.ready();
     const r=await sb.auth.signInWithOAuth({provider:provider==='microsoft'?'azure':provider,options:{redirectTo:new URL(DASH,location.href).href}});
     return r.error?err2(r.error):{ok:true}}catch(e){return err2(e)}},
   /* Setelah terverifikasi: siapkan profil dan ruang kerja, terima undangan bila ada di URL */
@@ -342,7 +347,7 @@ const AUTH=LIVE?{
     if(inv.length)return{ok:true,to:'../penilai/'};
     /* Penilai tanpa ruang kerja admin langsung ke aplikasi penilai */
     const nx=new URLSearchParams(location.search).get('next');
-    return{ok:true,to:nx==='penilai'||!b.org_role?'../penilai/':DASH}}
+    return{ok:true,to:JOIN?DASH:nx==='penilai'||!b.org_role?'../penilai/':DASH}}
 }:{
   async signIn(email,password){await wait(900);return{ok:true}},
   async signUp(name,email,password,role){await wait(1000);return{ok:true}},
@@ -496,7 +501,7 @@ async function check(){
   if(r.ok){
     otpState='ok';clearInterval(S.timer);$('petals').classList.add('merge');
     setTimeout(()=>{$('badge').classList.add('on');setHead('ok');$('otpBack').style.opacity='0';$('hbub').textContent=L('bub').ok;
-      const b=$('okBtn');label(b,S.purpose==='recovery'?'toNewpw':JOIN?'toEval':'toDash');b.classList.add('on');b.focus({preventScroll:true})},420);
+      const b=$('okBtn');label(b,S.purpose==='recovery'?'toNewpw':JOIN||INV?'toEval':'toDash');b.classList.add('on');b.focus({preventScroll:true})},420);
   }else{
     $('petals').classList.remove('on');
     setTimeout(()=>{otpState='bad';S.bad=r.code&&r.code!=='CODE_INVALID'?r.code:'';setHead('bad');const bx=$('boxes');$('entry').classList.remove('hide');bx.classList.add('bad','shake');
@@ -512,7 +517,7 @@ $('okBtn').addEventListener('click',async()=>{if(S.purpose==='recovery'){show('v
   const b=$('okBtn');if(S.busy)return;let r={ok:false};await load(b,'b_ok',async()=>{r=await AUTH.finish()});
   if(!r.ok){toast(eMsg(r.code));return}location.href=r.to||DASH});
 if(LIVE)document.querySelectorAll('.soon').forEach(e=>e.hidden=true);
-if(JOIN||new URLSearchParams(location.search).get('invite'))$('role').querySelector('[data-r="evaluator"]')?.click();
+if(JOIN||INV)$('role').querySelector('[data-r="evaluator"]')?.click();
 $('otpBack').addEventListener('click',()=>{clearInterval(S.timer);otpState='input';show(S.purpose==='signup'?'v-register':S.purpose==='recovery'?'v-forgot':'v-login','back')});
 
 document.addEventListener('keydown',e=>{if(S.view!=='v-otp'||otpState!=='input'||!/^\d$/.test(e.key))return;if($('boxes').contains(document.activeElement))return;const t=$('boxes').querySelector('input:not(.f)');if(t){e.preventDefault();t.focus();t.value=e.key;t.dispatchEvent(new Event('input'))}});

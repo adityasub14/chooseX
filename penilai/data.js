@@ -18,12 +18,14 @@
     { id: 'citra', name: 'Citra Wulandari', email: 'citraw@contoh.id', ss: [0, 1], joined: [] },
     { id: 'laras', name: 'Laras Ayuningtyas', email: 'larasa@contoh.id', ss: [3, 4], joined: ['s3', 's4'] }
   ];
+  /* Tenggat contoh dihitung dari hari ini, sama dengan data contoh dasbor */
+  var dueIn = function (n) { var d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-CA'); };
   var SES = [
-    { t: 'Seleksi Vendor Logistik', s: 'active', due: '2026-12-22' },
-    { t: 'Rekrutmen Analis Data', s: 'active', due: '2026-12-23' },
-    { t: 'Promosi Supervisor Area', s: 'active', due: '2026-12-26' },
-    { t: 'Audit Layanan Cabang', s: 'active', due: '2026-12-28' },
-    { t: 'Kompetisi Inovasi Produk', s: 'finalized', due: '2026-12-16' }
+    { t: 'Seleksi Vendor Logistik', s: 'active', due: dueIn(2) },
+    { t: 'Rekrutmen Analis Data', s: 'active', due: dueIn(3) },
+    { t: 'Promosi Supervisor Area', s: 'active', due: dueIn(6) },
+    { t: 'Audit Layanan Cabang', s: 'active', due: dueIn(8) },
+    { t: 'Kompetisi Inovasi Produk', s: 'finalized', due: dueIn(-4) }
   ];
   var OBJ = [
     ['PT Sinar Logistik', 'company', 0], ['Lintas Kargo Nusantara', 'company', 0],
@@ -153,7 +155,9 @@
   var ses = null;
   try { ses = JSON.parse(localStorage.getItem('choosex-auth')); } catch (e) {}
   var user = ses && (ses.user || (ses.currentSession && ses.currentSession.user));
-  var toLogin = function () { location.replace('../auth/?next=penilai'); };
+  /* Kode sesi dari QR ikut dibawa ke halaman masuk supaya tidak hilang */
+  var kode = (/^CX-[A-Z0-9]{6}$/i.exec(new URLSearchParams(location.search).get('kode') || '') || [''])[0];
+  var toLogin = function () { location.replace('../auth/?next=penilai' + (kode ? '&kode=' + kode : '')); };
   if (!user) { toLogin(); user = { id: 'guest', email: '', user_metadata: {} }; }
   var meta = user.user_metadata || {};
 
@@ -167,7 +171,12 @@
     demo: null,
     me: function () { return { id: user.id, name: meta.full_name || user.email, email: user.email || '', joined: [] }; },
     lookup: function (code) { return call('cx_lookup_code', { p_code: code }); },
-    assignments: function () { return call('cx_my_assignments', {}); },
+    /* Draf tanpa nilai dikirim server sebagai null, aplikasi mengharapkan objek kosong */
+    assignments: async function () {
+      var list = (await call('cx_my_assignments', {})) || [];
+      list.forEach(function (a) { a.criteria = a.criteria || []; if (a.evaluation) a.evaluation.scores = a.evaluation.scores || {}; });
+      return list;
+    },
     saveDraft: function (id, scores) { return call('cx_save_draft', { p_assignment: id, p_scores: scores }); },
     submit: function (id, scores, key) { return call('cx_submit_evaluation', { p_assignment: id, p_scores: scores, p_idempotency_key: key }); }
   };
