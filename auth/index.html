@@ -312,7 +312,10 @@ const err2=e=>({ok:false,code:CXDB.code(e)});
 const AUTH=LIVE?{
   /* Langkah 1 cek kata sandi, langkah 2 kode email. Sesi akhir dibuat oleh verifyOtp */
   async signIn(email,password){try{const sb=await CXDB.ready();
-    const a=await sb.auth.signInWithPassword({email,password});if(a.error)return err2(a.error);
+    const a=await sb.auth.signInWithPassword({email,password});
+    if(a.error){const x=err2(a.error);if(x.code!=='EMAIL_NOT_CONFIRMED')return x;
+      /* Pendaftaran belum selesai: kirim ulang kode daftar. Bila dibatasi karena baru saja dikirim, kode sebelumnya masih berlaku */
+      const c=await this.resend(email,'signup');return c.ok||c.code==='RATE_LIMIT'?{ok:true,purpose:'signup',notice:c.ok?'':c.code}:c}
     await sb.auth.signOut({scope:'local'});
     const b=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});if(b.error)return err2(b.error);
     return{ok:true}}catch(e){return err2(e)}},
@@ -449,13 +452,13 @@ $('role').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
 /* Forms */
 $('f-login').addEventListener('submit',e=>{e.preventDefault();clearErr();const f=e.target,em=$('li-email').value.trim(),pw=$('li-pw').value;let ok=true;
   if(!emailOk(em)){err(f,'email',em?'eEmail':'eEmailReq');ok=false}if(pw.length<8){err(f,'pw',pw?'ePw':'ePwReq');ok=false}if(!ok)return;
-  busy(f,async()=>{const r=await AUTH.signIn(em,pw);if(r.ok){S.email=em;S.purpose='login';show('v-otp')}else if(r.code==='INVALID_CREDENTIALS')err(f,'pw',r.code);else formErr(f,r.code)})});
+  busy(f,async()=>{const r=await AUTH.signIn(em,pw);if(r.ok){S.email=em;S.purpose=r.purpose||'login';S.back='v-login';show('v-otp');if(r.notice)toast(eMsg(r.notice))}else if(r.code==='INVALID_CREDENTIALS')err(f,'pw',r.code);else formErr(f,r.code)})});
 $('f-register').addEventListener('submit',e=>{e.preventDefault();clearErr();const f=e.target,nm=$('rg-name').value.trim(),em=$('rg-email').value.trim(),pw=$('rg-pw').value;let ok=true;
   if(!nm){err(f,'name','eName');ok=false}if(!emailOk(em)){err(f,'email',em?'eEmail':'eEmailReq');ok=false}if(pw.length<8){err(f,'pw',pw?'ePw':'ePwReq');ok=false}if(!ok)return;
-  busy(f,async()=>{const r=await AUTH.signUp(nm,em,pw,S.role);if(r.ok){S.email=em;S.purpose='signup';show('v-otp')}else if(r.code==='EMAIL_EXISTS')err(f,'email',r.code);else formErr(f,r.code)})});
+  busy(f,async()=>{const r=await AUTH.signUp(nm,em,pw,S.role);if(r.ok){S.email=em;S.purpose='signup';S.back='v-register';show('v-otp')}else if(r.code==='EMAIL_EXISTS')err(f,'email',r.code);else formErr(f,r.code)})});
 $('f-forgot').addEventListener('submit',e=>{e.preventDefault();clearErr();const f=e.target,em=$('fg-email').value.trim();
   if(!emailOk(em)){err(f,'email',em?'eEmail':'eEmailReq');return}
-  busy(f,async()=>{const r=await AUTH.sendRecovery(em);if(r.ok){S.email=em;S.purpose='recovery';show('v-otp')}else formErr(f,r.code)})});
+  busy(f,async()=>{const r=await AUTH.sendRecovery(em);if(r.ok){S.email=em;S.purpose='recovery';S.back='v-forgot';show('v-otp')}else formErr(f,r.code)})});
 $('f-newpw').addEventListener('submit',e=>{e.preventDefault();clearErr();const f=e.target,a=$('np-pw').value,b=$('np-pw2').value;
   if(a.length<8){err(f,'pw',a?'ePw':'ePwReq');return}if(a!==b){err(f,'pw2','eMatch');return}
   busy(f,async()=>{const r=await AUTH.setPassword(a);if(r.ok){toast(L('pwSaved'));$('li-email').value=S.email;show('v-login','back')}else formErr(f,r.code)})});
@@ -518,7 +521,7 @@ $('okBtn').addEventListener('click',async()=>{if(S.purpose==='recovery'){show('v
   if(!r.ok){toast(eMsg(r.code));return}location.href=r.to||DASH});
 if(LIVE)document.querySelectorAll('.soon').forEach(e=>e.hidden=true);
 if(JOIN||INV)$('role').querySelector('[data-r="evaluator"]')?.click();
-$('otpBack').addEventListener('click',()=>{clearInterval(S.timer);otpState='input';show(S.purpose==='signup'?'v-register':S.purpose==='recovery'?'v-forgot':'v-login','back')});
+$('otpBack').addEventListener('click',()=>{clearInterval(S.timer);otpState='input';show(S.back||'v-login','back')});
 
 document.addEventListener('keydown',e=>{if(S.view!=='v-otp'||otpState!=='input'||!/^\d$/.test(e.key))return;if($('boxes').contains(document.activeElement))return;const t=$('boxes').querySelector('input:not(.f)');if(t){e.preventDefault();t.focus();t.value=e.key;t.dispatchEvent(new Event('input'))}});
 /* Language */
