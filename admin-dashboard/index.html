@@ -370,7 +370,7 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
   <form id="form" novalidate>
     <div class="mh"><h3 id="dlgT" data-i="dlgT">Buat Sesi Penilaian Baru</h3><button type="button" class="pillbtn" id="close" data-i="close">Tutup</button></div>
     <div class="mb">
-      <label><span data-i="fName">Nama sesi</span><input id="fNama" name="nama" data-ip="phName" placeholder="Contoh: Seleksi Desain Produk 2027" maxlength="80" autocomplete="off"></label>
+      <label><span data-i="fName">Nama sesi</span><input id="fNama" name="nama" maxlength="80" autocomplete="off"></label>
       <label><span data-i="fCat">Kategori</span><select id="fKat" name="kategori"><option value="comp" data-i="c_comp">Kompetisi</option><option value="proc" data-i="c_proc">Pengadaan</option><option value="recr" data-i="c_recr">Rekrutmen</option><option value="hr" data-i="c_hr">Pengembangan SDM</option><option value="ops" data-i="c_ops">Operasional</option></select></label>
       <details class="more" id="fMore"><summary data-i="more">Pengaturan lain, boleh dilewati</summary>
       <div class="row2">
@@ -378,7 +378,7 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
         <label><span data-i="fTarget">Target penilaian</span><input id="fTarget" name="target" type="number" min="1" max="999" value="20" inputmode="numeric"></label>
       </div>
       <label><span data-i="fTitle">Sebutan penilai</span><select id="fJudul" name="sebutan"><option>Evaluator</option><option data-i="assessor">Asesor</option><option data-i="panelist">Panelis</option><option>Rater</option><option>Reviewer</option><option data-i="judge">Juri</option><option value="custom" data-i="custom">Kustom</option></select></label>
-      <label id="customWrap" hidden><span data-i="fCustom">Sebutan kustom</span><input id="fCustom" name="custom" maxlength="30" data-ip="phCustom" placeholder="Contoh: Kurator"></label>
+      <label id="customWrap" hidden><span data-i="fCustom">Sebutan kustom</span><input id="fCustom" name="custom" maxlength="30"></label>
       <span class="hint" data-i="hint">Sebutan penilai hanya mengubah label, tidak mengubah hak akses</span>
       </details>
       <p class="err" id="err" role="alert"></p>
@@ -399,7 +399,7 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
           <span class="hint" data-i="photoHint">JPG, PNG, atau WebP, maksimal 5 MB, foto dipotong persegi otomatis</span>
         </div>
       </div>
-      <label><span data-i="cName">Nama kandidat atau objek</span><input id="cNama" name="cnama" maxlength="60" autocomplete="off" data-ip="phCName" placeholder="Contoh: PT Sinar Logistik"></label>
+      <label><span data-i="cName">Nama kandidat atau objek</span><input id="cNama" name="cnama" maxlength="60" autocomplete="off"></label>
       <div class="row2">
         <label><span data-i="cType">Jenis</span><select id="cJenis" name="cjenis"><option value="person" data-i="t_person">Orang</option><option value="company" data-i="t_company">Perusahaan</option><option value="project" data-i="t_project">Proyek</option><option value="product" data-i="t_product">Produk</option></select></label>
         <label><span data-i="cSess">Sesi</span><select id="cSesi" name="csesi"></select></label>
@@ -459,10 +459,10 @@ id:{grpMenu:'Menu',grpGen:'Umum',logout:'Keluar',nav:'Navigasi',team:'Tim Operas
  actChart:'Aktivitas Penilaian',range:'Rentang',day:'Hari',week:'Minggu',tip:'Arahkan ke batang untuk melihat rinciannya',
  recent:'Aktivitas Terbaru',history:'Lihat riwayat',weights:'Bobot Kriteria',setW:'Atur kriteria',of100:'dari 100%',
  note:'Semua angka di halaman ini data contoh untuk simulasi, perubahan tidak masuk ke akun mana pun',
- dlgT:'Buat Sesi Penilaian Baru',close:'Tutup',fName:'Nama sesi',phName:'Contoh: Seleksi Desain Produk 2027',fCat:'Kategori',
+ dlgT:'Buat Sesi Penilaian Baru',close:'Tutup',fName:'Nama sesi',fCat:'Kategori',
  c_proc:'Pengadaan',c_recr:'Rekrutmen',c_hr:'Pengembangan SDM',c_ops:'Operasional',c_comp:'Kompetisi',
  fTitle:'Sebutan penilai',assessor:'Asesor',panelist:'Panelis',judge:'Juri',custom:'Kustom',fTarget:'Target penilaian',
- fCustom:'Sebutan kustom',phCustom:'Contoh: Kurator',hint:'Sebutan penilai hanya mengubah label, tidak mengubah hak akses',cancel:'Batal',save:'Buat sesi',more:'Pengaturan lain, boleh dilewati',
+ fCustom:'Sebutan kustom',hint:'Sebutan penilai hanya mengubah label, tidak mengubah hak akses',cancel:'Batal',save:'Buat sesi',more:'Pengaturan lain, boleh dilewati',
  menu:['Beranda','Sesi Penilaian','Kandidat & Objek','Tim Penilai','Hasil Penilaian','Laporan','Audit','Pengaturan'],
  st:[['Total Sesi','sudah final'],['Sesi Aktif','tenggat dalam 7 hari'],['Total Penilai','sudah bergabung'],['Penilaian Selesai',n=>`dari ${n} penilaian`]],
  sesi2:'2 sesi',showing:(a,b)=>`Menampilkan ${a} dari ${b} sesi`,on:'Aktif',draft:'Draf',final:'Final',pause:'Dijeda',evDone:'penilaian selesai',slideFin:'Geser untuk finalisasi',finalized:'Hasil sudah final dan terkunci',isFinal:'Sesi ini sudah difinalkan. Penilaian terkunci',notReady:n=>`Masih ada ${n} penilaian yang belum selesai, jadi hasilnya belum bisa difinalkan`,finToast:'Hasil difinalkan dan dikunci',finHint:'Setelah difinalkan, penilaian dikunci dan membuka ulang butuh izin admin yang tercatat di audit',noDue:'Belum diatur',meter:(d,t)=>`${d} dari ${t} penilaian`,
@@ -477,7 +477,7 @@ id:{grpMenu:'Menu',grpGen:'Umum',logout:'Keluar',nav:'Navigasi',team:'Tim Operas
  saved:'Sesi dibuat',topC:'Kandidat Teratas',
  setWT:'Atur Kriteria dan Bobot',wHint:'Nama kriteria bisa langsung diketik, klik tombol minus atau plus untuk mengubah 1%, tahan Shift untuk 5%, angka juga bisa diketik langsung',saveW:'Simpan kriteria',wSes:'Sesi',wName:n=>`Nama kriteria ${n}`,wAdd:'Tambah kriteria',wDel:'Hapus',wLock:'Kriteria sesi ini terkunci karena sudah ada nilai masuk atau sesi sudah ditutup',eWN:'Nama kriteria minimal 2 karakter',eWD:'Ada dua kriteria dengan nama yang sama',dec:'Kurangi',inc:'Tambah',eW:n=>`Total bobot sekarang ${n}%, harus tepat 100%`,wSaved:'Kriteria disimpan',
  cands:'Kandidat & Objek',candsP:(a,b)=>`${a} dari ${b} kandidat sudah dinilai, diurutkan dari skor tertinggi`,addC:'Tambah kandidat',dlgCT:'Tambah Kandidat atau Objek',
- pick:'Pilih foto',rmPhoto:'Hapus foto',photoHint:'JPG, PNG, atau WebP, maksimal 5 MB, foto dipotong persegi otomatis',cName:'Nama kandidat atau objek',phCName:'Contoh: PT Sinar Logistik',
+ pick:'Pilih foto',rmPhoto:'Hapus foto',photoHint:'JPG, PNG, atau WebP, maksimal 5 MB, foto dipotong persegi otomatis',cName:'Nama kandidat atau objek',
  cType:'Jenis',cSess:'Sesi',t_person:'Orang',t_company:'Perusahaan',t_project:'Proyek',t_product:'Produk',prov:'skor sementara',finS:'skor akhir',noScore:'belum dinilai',rank:n=>`Peringkat ${n}`,
  chg:'Ganti foto',chgA:n=>`Ganti foto profil ${n}`,ppA:n=>`Foto profil ${n}`,eType:'Gunakan foto JPG, PNG, atau WebP',eSize:'Ukuran foto maksimal 5 MB',eRead:'Foto tidak bisa dibaca, coba file lain',
  eCName:'Nama minimal 2 karakter',noSes:'Belum ada sesi yang terbuka',noSesP:'Buat sesi lebih dulu, lalu tambahkan kandidat',cAdded:'Kandidat ditambahkan',photoOk:'Foto profil diperbarui',savedD:(n,j)=>`${n}, sebutan penilai ${j}`,langSet:'Bahasa diubah ke Bahasa Indonesia'},
@@ -487,10 +487,10 @@ en:{grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navigation',team:'Oper
  actChart:'Evaluation Activity',range:'Range',day:'Day',week:'Week',tip:'Hover a bar to see its breakdown',
  recent:'Recent Activity',history:'View history',weights:'Criteria Weights',setW:'Edit criteria',of100:'of 100%',
  note:'Every figure on this page is sample data for the simulation, changes never reach a real account',
- dlgT:'Create New Evaluation Session',close:'Close',fName:'Session name',phName:'Example: Product Design Selection 2027',fCat:'Category',
+ dlgT:'Create New Evaluation Session',close:'Close',fName:'Session name',fCat:'Category',
  c_proc:'Procurement',c_recr:'Recruitment',c_hr:'HR Development',c_ops:'Operations',c_comp:'Competition',
  fTitle:'Evaluator title',assessor:'Assessor',panelist:'Panelist',judge:'Judge',custom:'Custom',fTarget:'Evaluation target',
- fCustom:'Custom title',phCustom:'Example: Curator',hint:'The evaluator title only changes the label, not permissions',cancel:'Cancel',save:'Create session',more:'More settings, optional',
+ fCustom:'Custom title',hint:'The evaluator title only changes the label, not permissions',cancel:'Cancel',save:'Create session',more:'More settings, optional',
  menu:['Home','Evaluation Sessions','Candidates & Objects','Evaluator Team','Results','Reports','Audit','Settings'],
  st:[['Total Sessions','already final'],['Active Sessions','due within 7 days'],['Total Evaluators','have joined'],['Evaluations Completed',n=>`of ${n} evaluations`]],
  sesi2:'2 sessions',showing:(a,b)=>`Showing ${a} of ${b} sessions`,on:'Active',draft:'Draft',final:'Final',pause:'Paused',evDone:'evaluations completed',slideFin:'Slide to finalize',finalized:'Results are final and locked',isFinal:'This session is finalized. Evaluations are locked',notReady:n=>`${n} evaluations are still incomplete, so results cannot be finalized yet`,finToast:'Results finalized and locked',finHint:'Once finalized, evaluations are locked and reopening needs admin permission recorded in the audit log',noDue:'Not set',meter:(d,t)=>`${d} of ${t} evaluations`,
@@ -505,7 +505,7 @@ en:{grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navigation',team:'Oper
  saved:'Session created',topC:'Top Candidates',
  setWT:'Edit Criteria and Weights',wHint:'Type to rename a criterion, click minus or plus to change by 1%, hold Shift for 5%, or type a number',saveW:'Save criteria',wSes:'Session',wName:n=>`Criterion ${n} name`,wAdd:'Add criterion',wDel:'Remove',wLock:'Criteria for this session are locked because a score is in or the session is closed',eWN:'Criterion names need at least 2 characters',eWD:'Two criteria share the same name',dec:'Decrease',inc:'Increase',eW:n=>`Total weight is ${n}%, it must be exactly 100%`,wSaved:'Criteria saved',
  cands:'Candidates & Objects',candsP:(a,b)=>`${a} of ${b} candidates scored, sorted by highest score`,addC:'Add candidate',dlgCT:'Add Candidate or Object',
- pick:'Choose photo',rmPhoto:'Remove photo',photoHint:'JPG, PNG, or WebP, up to 5 MB, cropped square automatically',cName:'Candidate or object name',phCName:'Example: Sinar Logistics Ltd',
+ pick:'Choose photo',rmPhoto:'Remove photo',photoHint:'JPG, PNG, or WebP, up to 5 MB, cropped square automatically',cName:'Candidate or object name',
  cType:'Type',cSess:'Session',t_person:'Person',t_company:'Company',t_project:'Project',t_product:'Product',prov:'provisional score',finS:'final score',noScore:'not scored yet',rank:n=>`Rank ${n}`,
  chg:'Change photo',chgA:n=>`Change profile photo for ${n}`,ppA:n=>`Profile photo of ${n}`,eType:'Use a JPG, PNG, or WebP photo',eSize:'Photo must be 5 MB or smaller',eRead:'The photo could not be read, try another file',
  eCName:'Name must be at least 2 characters',noSes:'No open session yet',noSesP:'Create a session first, then add candidates',cAdded:'Candidate added',photoOk:'Profile photo updated',savedD:(n,j)=>`${n}, evaluator title ${j}`,langSet:'Language changed to English'}
@@ -556,7 +556,6 @@ const drawStatic=()=>{
   document.documentElement.lang=lang;
   document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=L(e.dataset.i)});
   document.querySelectorAll('[data-ia]').forEach(e=>e.setAttribute('aria-label',L(e.dataset.ia)));
-  document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=L(e.dataset.ip));
   document.querySelectorAll('[data-it]').forEach(e=>e.title=L(e.dataset.it));
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===lang)));
   document.title='chooseX - '+L('title');

@@ -27,10 +27,10 @@ id:{
  liveNow:'Sedang menilai sekarang',liveP:n=>`${n} orang aktif dalam 10 menit terakhir`,
  thPerson:'Nama',thSess:'Sesi',thInv:'Undangan',thProg2:'Tugas selesai',acc:'Diterima',sent:'Terkirim',exp:'Kedaluwarsa',
  resend:'Kirim ulang',copyLink:'Salin tautan',
- invT:t=>`Undang ${t}`,invB:'Undang',noEvT:'Belum ada penilai',noEvP:'Undang penilai lewat email, WhatsApp, atau tautan, lalu status mereka muncul di sini',invNoS:'Undangan selalu terhubung ke satu sesi, jadi buat sesi dulu',emailQ:'Email penilai',emailPh:'nama@email.com',forS:'Untuk sesi',dEmail:'Kami kirim langsung ke emailnya',dWa:'Pesan sudah terisi, kamu yang kirim',dLink:'Salin lalu bagikan sendiri',invMore:'Undang penilai lain',invLater:'Penilai sudah bisa bergabung, tetapi baru bisa menilai setelah sesi diaktifkan',mailT:'Undangan Terkirim',email:'Email',name:'Nama (opsional)',method:'Cara undang',viaLink:'Tautan',viaEmail:'Email',
+ invT:t=>`Undang ${t}`,invB:'Undang',noEvT:'Belum ada penilai',noEvP:'Undang penilai lewat email, WhatsApp, atau tautan, lalu status mereka muncul di sini',invNoS:'Undangan selalu terhubung ke satu sesi, jadi buat sesi dulu',emailQ:'Email penilai',forS:'Untuk sesi',dEmail:'Kami kirim langsung ke emailnya',dWa:'Pesan sudah terisi, kamu yang kirim',dLink:'Salin lalu bagikan sendiri',invMore:'Undang penilai lain',invLater:'Penilai sudah bisa bergabung, tetapi baru bisa menilai setelah sesi diaktifkan',mailT:'Undangan Terkirim',email:'Email',name:'Nama (opsional)',method:'Cara undang',viaLink:'Tautan',viaEmail:'Email',
  eEmail:'Masukkan email yang valid',eSess:'Pilih minimal satu sesi',eDup:'Email ini sudah diundang ke sesi tersebut',
  send:'Buat undangan',sendE:'Kirim email',sending:'Memproses',invAgain:'Kirim Ulang Undangan',invReady:'Undangan Siap',
- viaWa:'WhatsApp',phone:'Nomor WhatsApp (opsional)',phoneH:'Kosongkan untuk memilih kontak di WhatsApp',ePhone:'Nomor WhatsApp belum benar, contoh 0812 3456 7890',
+ viaWa:'WhatsApp',phone:'Nomor WhatsApp (opsional)',phoneH:'Kosongkan untuk memilih kontak di WhatsApp',ePhone:'Nomor WhatsApp belum benar',
  emailH:'Penilai harus masuk dengan email ini',againH:'Tautan lama tidak berlaku lagi setelah undangan baru dibuat',
  openWa:'Buka WhatsApp',copyMsg:'Salin pesan',copiedS:'Tersalin',msgL:'Pesan undangan',
  mailOk:e=>`Email undangan sudah dikirim ke ${e}`,mailDemo:'Mode contoh, email tidak benar-benar dikirim',
@@ -87,10 +87,10 @@ en:{
  liveNow:'Scoring right now',liveP:n=>`${n} people active in the last 10 minutes`,
  thPerson:'Name',thSess:'Sessions',thInv:'Invitation',thProg2:'Tasks done',acc:'Accepted',sent:'Sent',exp:'Expired',
  resend:'Resend',copyLink:'Copy link',
- invT:t=>`Invite ${t}`,invB:'Invite',noEvT:'No evaluators yet',noEvP:'Invite evaluators by email, WhatsApp, or link, then track their status here',invNoS:'Every invitation belongs to a session, so create a session first',emailQ:'Evaluator email',emailPh:'name@email.com',forS:'For session',dEmail:'We send it straight to their inbox',dWa:'The message is ready, you send it',dLink:'Copy it and share it yourself',invMore:'Invite another evaluator',invLater:'Evaluators can join now, but can only score once the session is active',mailT:'Invitation Sent',email:'Email',name:'Name (optional)',method:'Invite by',viaLink:'Link',viaEmail:'Email',
+ invT:t=>`Invite ${t}`,invB:'Invite',noEvT:'No evaluators yet',noEvP:'Invite evaluators by email, WhatsApp, or link, then track their status here',invNoS:'Every invitation belongs to a session, so create a session first',emailQ:'Evaluator email',forS:'For session',dEmail:'We send it straight to their inbox',dWa:'The message is ready, you send it',dLink:'Copy it and share it yourself',invMore:'Invite another evaluator',invLater:'Evaluators can join now, but can only score once the session is active',mailT:'Invitation Sent',email:'Email',name:'Name (optional)',method:'Invite by',viaLink:'Link',viaEmail:'Email',
  eEmail:'Enter a valid email',eSess:'Choose at least one session',eDup:'This email is already invited to that session',
  send:'Create invitation',sendE:'Send email',sending:'Working',invAgain:'Resend Invitation',invReady:'Invitation Ready',
- viaWa:'WhatsApp',phone:'WhatsApp number (optional)',phoneH:'Leave empty to pick a contact in WhatsApp',ePhone:'That WhatsApp number does not look right, for example +62 812 3456 7890',
+ viaWa:'WhatsApp',phone:'WhatsApp number (optional)',phoneH:'Leave empty to pick a contact in WhatsApp',ePhone:'That WhatsApp number does not look right',
  emailH:'The evaluator must log in with this email',againH:'The old link stops working once a new invitation is created',
  openWa:'Open WhatsApp',copyMsg:'Copy message',copiedS:'Copied',msgL:'Invitation message',
  mailOk:e=>`Invitation email sent to ${e}`,mailDemo:'Sample mode, no email is actually sent',
@@ -274,7 +274,7 @@ function pTim(){
 `:`<section class="card noev"><b>${t('noEvT')}</b><p>${t('noEvP')}</p><button class="btn" data-act="inv">${t('invite')(T0)}</button></section>`)+`<div class="grid2 even">
   <section class="card"><div class="ph"><div><h2>${t('titleLbl')}</h2><p>${t('titleHint')}</p></div></div>
    <div class="tbody"><div class="titles" role="group" aria-label="${t('titleLbl')}">${[...TITLES,'custom'].map(x=>`<button type="button" class="fchip" data-title="${x}" aria-pressed="${k===x}">${x==='custom'?X.L('custom'):titleLbl(x)}</button>`).join('')}</div>
-   ${k==='custom'?`<label><span>${t('customT')}</span><input id="tcust" maxlength="30" value="${esc(store.get('titleCustom',''))}" placeholder="${X.L('phCustom')}"></label>`:''}</div></section>
+   ${k==='custom'?`<label><span>${t('customT')}</span><input id="tcust" maxlength="30" value="${esc(store.get('titleCustom',''))}"></label>`:''}</div></section>
   <section class="card"${EV.length?'':' hidden'}><div class="ph"><div><h2>${t('liveNow')}</h2><p>${t('liveP')(live.length)}</p></div></div>
    <div class="live"><div class="agroup">${live.slice(0,5).map(e=>`<span class="avatar" title="${esc(e.n)}" style="background:${X.hueOf(e.n)};color:#fff">${esc(X.initials(e.n))}</span>`).join('')}${live.length>5?`<span class="avatar more">+${live.length-5}</span>`:''}</div>
    <small>${live.slice(0,3).map(e=>esc(e.n)).join(', ')}${live.length>3?` +${live.length-3}`:''}</small></div></section>
@@ -300,11 +300,11 @@ function openInv(row,pre){
   if(!dlgInv.open)dlgInv.showModal();dlgInv.querySelector('[data-ns]').focus();return}
  const sel=open.includes(pre)?pre:-1;
  dlgInv.innerHTML=`<form novalidate><div class="mh"><h3 id="invT">${again?t('invAgain'):t('invT')(T0)}</h3><button type="button" class="pillbtn" data-x>${X.L('close')}</button></div>
-  <div class="mb"><label><span>${t('emailQ')}</span><input id="ie" type="email" autocomplete="off" autocapitalize="off" placeholder="${t('emailPh')}" value="${again?esc(row.e):''}"${again?' readonly':''}><small class="hint">${t('emailH')}</small></label>
+  <div class="mb"><label><span>${t('emailQ')}</span><input id="ie" type="email" autocomplete="off" autocapitalize="off" value="${again?esc(row.e):''}"${again?' readonly':''}><small class="hint">${t('emailH')}</small></label>
   ${again?'':`<label><span>${t('name')}</span><input id="in" maxlength="60" autocomplete="off"></label>`}
   <div>${lb(t('forS'))}<div class="checks">${mine.length?mine.map(i=>`<span class="schip">${esc(list[i].n)}</span>`).join(''):open.map(i=>`<label class="check"><input type="checkbox" value="${i}"${i===sel?' checked':''}>${esc(list[i].n)}</label>`).join('')}</div></div>
   <div>${lb(t('method'))}<div class="ways" role="group" aria-label="${t('method')}">${[['email','viaEmail','dEmail'],['wa','viaWa','dWa'],['link','viaLink','dLink']].map(([k,l,d])=>`<button type="button" data-m="${k}" aria-pressed="${k===m}"><b>${t(l)}</b><small>${t(d)}</small></button>`).join('')}</div></div>
-  <label id="iwL" hidden><span>${t('phone')}</span><input id="iw" type="tel" inputmode="tel" autocomplete="off" placeholder="0812 3456 7890"><small class="hint">${t('phoneH')}</small></label>
+  <label id="iwL" hidden><span>${t('phone')}</span><input id="iw" type="tel" inputmode="tel" autocomplete="off"><small class="hint">${t('phoneH')}</small></label>
   ${again?`<p class="hint" style="margin:0">${t('againH')}</p>`:''}
   <p class="err" id="ierr" role="alert"></p></div>
   <div class="mf"><button type="button" class="btn ghost" data-x>${X.L('cancel')}</button><button class="btn" type="submit" id="isub">${t('sendE')}</button></div></form>`;
