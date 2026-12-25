@@ -5,7 +5,7 @@ const X=window.CX;if(!X)throw new Error('CX belum siap');
 const $=id=>document.getElementById(id),esc=X.esc;
 const nd=s=>String(s).replace(/\./g,'');
 const U={
-id:{sideMin:'Ciutkan',sideMinA:'Ciutkan menu samping',sidePin:'Sematkan',sidePinA:'Sematkan menu samping',q:'Cari sesi, kandidat, atau penilai',qS:'Cari',qA:'Pencarian cepat',gP:'Halaman',gS:'Sesi',gC:'Kandidat',gE:'Penilai',none:q=>`Tidak ada yang cocok dengan “${q}”`,
+id:{sideMin:'Ciutkan',sideMinA:'Ciutkan menu samping',sidePin:'Sematkan',sidePinA:'Sematkan menu samping',q:'Cari sesi, kandidat, atau penilai',qS:'Cari',qA:'Pencarian cepat',gA:'Tindakan',tA:'Buka',aInv:'Undang penilai',aNew:'Buat sesi baru',aCand:'Tambah kandidat',gP:'Halaman',gS:'Sesi',gC:'Kandidat',gE:'Penilai',none:q=>`Tidak ada yang cocok dengan “${q}”`,
   tP:'Halaman',tS:'Sesi',tC:'Kandidat',tE:'Penilai',
   wkT:'Aktivitas Penilaian',wkP:'Skor masuk tujuh hari terakhir, semua sesi',wkP20:'Skor masuk 20 hari terakhir, semua sesi',range:'Rentang',r7:'7 hari',r20:'20 hari',tot20:'skor masuk dalam 20 hari',hover:'Arahkan ke kapsul untuk melihat rincian per status',tap:'Ketuk kapsul untuk melihat rincian per status',filt:'Saring status',lgPast20:'Hari lain',lgRoom20:'Ruang sampai hari tersibuk',wkA:'Grafik kapsul skor masuk',
   up:'naik dari tujuh hari sebelumnya',dn:'turun dari tujuh hari sebelumnya',flat:'sama dengan tujuh hari sebelumnya',scores:'skor',
@@ -14,7 +14,7 @@ id:{sideMin:'Ciutkan',sideMinA:'Ciutkan menu samping',sidePin:'Sematkan',sidePin
   fn:['Diundang','Bergabung','Mulai mengajukan','Tugas tuntas'],ofInv:p=>`${p}% dari diundang`,cv:p=>`${p}% lanjut`,people:'orang',
   hmT:'Peta Skor per Kriteria',hmP:'Rata-rata skor tiap kriteria, makin terang makin tinggi',hmTop:n=>`, 10 teratas dari ${n} kandidat`,hmS:'Pilih sesi',cand:'Kandidat',final:'Skor akhir',
   na:'belum',lo:'Rendah',hi:'Tinggi',evd:n=>`${n} penilai mengajukan`,noC:'Sesi ini belum punya kandidat'},
-en:{sideMin:'Collapse',sideMinA:'Collapse the sidebar',sidePin:'Pin',sidePinA:'Pin the sidebar',q:'Search sessions, candidates, or evaluators',qS:'Search',qA:'Quick search',gP:'Pages',gS:'Sessions',gC:'Candidates',gE:'Evaluators',none:q=>`Nothing matches “${q}”`,
+en:{sideMin:'Collapse',sideMinA:'Collapse the sidebar',sidePin:'Pin',sidePinA:'Pin the sidebar',q:'Search sessions, candidates, or evaluators',qS:'Search',qA:'Quick search',gA:'Actions',tA:'Open',aInv:'Invite evaluator',aNew:'Create new session',aCand:'Add candidate',gP:'Pages',gS:'Sessions',gC:'Candidates',gE:'Evaluators',none:q=>`Nothing matches “${q}”`,
   tP:'Page',tS:'Session',tC:'Candidate',tE:'Evaluator',
   wkT:'Evaluation Activity',wkP:'Scores received in the last seven days, all sessions',wkP20:'Scores received in the last 20 days, all sessions',range:'Range',r7:'7 days',r20:'20 days',tot20:'scores received in 20 days',hover:'Hover a capsule to see the breakdown by status',tap:'Tap a capsule to see the breakdown by status',filt:'Filter status',lgPast20:'Other days',lgRoom20:'Room to the busiest day',wkA:'Capsule chart of scores received',
   up:'up from the previous seven days',dn:'down from the previous seven days',flat:'same as the previous seven days',scores:'scores',
@@ -56,6 +56,7 @@ const fold=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/
 const hl=(t,k)=>{const i=fold(t).indexOf(k);if(i<0||!k)return esc(t);return esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+k.length))+'</mark>'+esc(t.slice(i+k.length))};
 const ROUTES=['beranda','sesi','kandidat','tim','hasil','laporan','audit','pengaturan'];
 const index=()=>[
+  ...[['aInv',()=>CXpages.invite()],['aNew',()=>X.newSession()],['aCand',()=>X.addCand()]].map(([k,go])=>({g:'gA',t:'tA',n:L(k),m:'',go})),
   ...X.L('menu').map((n,i)=>({g:'gP',t:'tP',n,m:'',go:()=>{location.hash='#'+ROUTES[i]}})),
   ...X.sesi.map((s,i)=>({g:'gS',t:'tS',n:s.n,m:`${X.L('c_'+s.k)}, ${X.L(s.s)}`,go:()=>X.openS(i)})),
   ...X.cands.map(c=>({g:'gC',t:'tC',n:c.n,m:c.s,go:()=>{location.hash='#kandidat'}})),
@@ -65,7 +66,7 @@ const paint=()=>{
   if(!k){pop.hidden=true;q.setAttribute('aria-expanded','false');opts=[];return}
   const groups={};for(const o of index()){if(fold(o.n).includes(k)||fold(o.m).includes(k)){(groups[o.g]=groups[o.g]||[]);if(groups[o.g].length<4)groups[o.g].push(o)}}
   opts=[];let h='';
-  for(const g of ['gP','gS','gC','gE'])if(groups[g]){h+=`<div class="grp" role="presentation">${L(g)}</div>`;
+  for(const g of ['gA','gP','gS','gC','gE'])if(groups[g]){h+=`<div class="grp" role="presentation">${L(g)}</div>`;
     for(const o of groups[g]){const i=opts.push(o)-1;h+=`<button type="button" class="opt" role="option" id="xo${i}" data-o="${i}" aria-selected="${i===sel}"><div><b>${hl(o.n,k)}</b>${o.m?`<small>${hl(o.m,k)}</small>`:''}</div><span class="tg">${L(o.t)}</span></button>`}}
   if(!opts.length)h=`<div class="none">${esc(L('none')(q.value.trim()))}</div>`;
   sel=Math.min(sel,Math.max(0,opts.length-1));
@@ -153,7 +154,7 @@ const drawHeat=()=>{
 const grow=root=>requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('[data-h]').forEach(i=>{i.style.height=i.dataset.h})));
 
 const ph=()=>{q.placeholder=L(innerWidth<600?'qS':'q')};addEventListener('resize',ph);
-const render=()=>{ph();sideSet();q.setAttribute('aria-label',L('qA'));badges();drawWeek();drawFunnel();drawHeat()};
+const render=()=>{ph();sideSet();q.setAttribute('aria-label',L('qA'));badges();drawWeek();drawFunnel();drawHeat();window.CXmulai&&CXmulai.render()};
 window.CXui={render};
 render();
 addEventListener('hashchange',()=>{if((location.hash.slice(1)||'beranda')==='beranda'){drawWeek();drawFunnel()}});

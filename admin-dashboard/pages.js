@@ -10,7 +10,7 @@ const P={
 id:{
  sesiT:'Sesi Penilaian',sesiP:'Kelola sesi, kode masuk, dan status penilaian',
  kandT:'Kandidat & Objek',kandP:'Semua orang, perusahaan, proyek, atau produk yang dinilai',
- timT:t=>`Tim ${t}`,timP:'Undang penilai, pantau status undangan, dan atur sebutannya',
+ timT:t=>`Tim ${t}`,timP:'Undang penilai dan pantau siapa saja yang sudah bergabung',
  hasilT:'Hasil Penilaian',hasilP:'Peringkat berbobot yang dihitung di server dari skor yang sah',
  lapT:'Laporan',lapP:'Buat laporan PDF atau Excel berisi skor, peringkat, kriteria, dan progres',
  audT:'Audit',audP:'Jejak perubahan skor, pengajuan, izin, sesi, dan finalisasi',
@@ -27,7 +27,7 @@ id:{
  liveNow:'Sedang menilai sekarang',liveP:n=>`${n} orang aktif dalam 10 menit terakhir`,
  thPerson:'Nama',thSess:'Sesi',thInv:'Undangan',thProg2:'Tugas selesai',acc:'Diterima',sent:'Terkirim',exp:'Kedaluwarsa',
  resend:'Kirim ulang',copyLink:'Salin tautan',
- invT:t=>`Undang ${t} Baru`,email:'Email',name:'Nama (opsional)',method:'Cara undang',viaLink:'Tautan',viaEmail:'Email',
+ invT:t=>`Undang ${t}`,invB:'Undang',noEvT:'Belum ada penilai',noEvP:'Undang penilai lewat email, WhatsApp, atau tautan, lalu status mereka muncul di sini',invNoS:'Undangan selalu terhubung ke satu sesi, jadi buat sesi dulu',emailQ:'Email penilai',emailPh:'nama@email.com',forS:'Untuk sesi',dEmail:'Kami kirim langsung ke emailnya',dWa:'Pesan sudah terisi, kamu yang kirim',dLink:'Salin lalu bagikan sendiri',invMore:'Undang penilai lain',invLater:'Penilai sudah bisa bergabung, tetapi baru bisa menilai setelah sesi diaktifkan',mailT:'Undangan Terkirim',email:'Email',name:'Nama (opsional)',method:'Cara undang',viaLink:'Tautan',viaEmail:'Email',
  eEmail:'Masukkan email yang valid',eSess:'Pilih minimal satu sesi',eDup:'Email ini sudah diundang ke sesi tersebut',
  send:'Buat undangan',sendE:'Kirim email',sending:'Memproses',invAgain:'Kirim Ulang Undangan',invReady:'Undangan Siap',
  viaWa:'WhatsApp',phone:'Nomor WhatsApp (opsional)',phoneH:'Kosongkan untuk memilih kontak di WhatsApp',ePhone:'Nomor WhatsApp belum benar, contoh 0812 3456 7890',
@@ -70,7 +70,7 @@ id:{
 en:{
  sesiT:'Evaluation Sessions',sesiP:'Manage sessions, join codes, and evaluation status',
  kandT:'Candidates & Objects',kandP:'Every person, company, project, or product being evaluated',
- timT:t=>`${t} Team`,timP:'Invite evaluators, track invitation status, and set their title',
+ timT:t=>`${t} Team`,timP:'Invite evaluators and see who has joined',
  hasilT:'Results',hasilP:'Weighted rankings calculated on the server from valid scores',
  lapT:'Reports',lapP:'Create PDF or Excel reports with scores, rankings, criteria, and progress',
  audT:'Audit',audP:'Trail of score changes, submissions, permissions, sessions, and finalization',
@@ -87,7 +87,7 @@ en:{
  liveNow:'Scoring right now',liveP:n=>`${n} people active in the last 10 minutes`,
  thPerson:'Name',thSess:'Sessions',thInv:'Invitation',thProg2:'Tasks done',acc:'Accepted',sent:'Sent',exp:'Expired',
  resend:'Resend',copyLink:'Copy link',
- invT:t=>`Invite New ${t}`,email:'Email',name:'Name (optional)',method:'Invite by',viaLink:'Link',viaEmail:'Email',
+ invT:t=>`Invite ${t}`,invB:'Invite',noEvT:'No evaluators yet',noEvP:'Invite evaluators by email, WhatsApp, or link, then track their status here',invNoS:'Every invitation belongs to a session, so create a session first',emailQ:'Evaluator email',emailPh:'name@email.com',forS:'For session',dEmail:'We send it straight to their inbox',dWa:'The message is ready, you send it',dLink:'Copy it and share it yourself',invMore:'Invite another evaluator',invLater:'Evaluators can join now, but can only score once the session is active',mailT:'Invitation Sent',email:'Email',name:'Name (optional)',method:'Invite by',viaLink:'Link',viaEmail:'Email',
  eEmail:'Enter a valid email',eSess:'Choose at least one session',eDup:'This email is already invited to that session',
  send:'Create invitation',sendE:'Send email',sending:'Working',invAgain:'Resend Invitation',invReady:'Invitation Ready',
  viaWa:'WhatsApp',phone:'WhatsApp number (optional)',phoneH:'Leave empty to pick a contact in WhatsApp',ePhone:'That WhatsApp number does not look right, for example +62 812 3456 7890',
@@ -183,7 +183,7 @@ function pSesi(){
   ${st.v==='papan'?board(all.filter(x=>x.n.toLowerCase().includes(st.q.toLowerCase()))):rows.length?`<div class="tscroll"><table class="tbl"><thead><tr>${sortTh('name',X.L('thName'),st.sort)}${sortTh('status',X.L('thStatus'),st.sort)}${sortTh('prog',X.L('thProg'),st.sort)}<th class="hide-sm">${t('thCode')}</th>${sortTh('ev',t('thEval'),st.sort)}${sortTh('due',X.L('thDue'),st.sort)}<th style="text-align:right">${t('thAct')}</th></tr></thead><tbody>
   ${rows.map(x=>`<tr><td><b>${esc(x.n)}</b><small>${esc(X.L('c_'+x.k))}</small></td><td><span class="pill p-${x.s}">${X.L(x.s)}</span></td><td>${X.ticks(x.d,x.t,24)}</td>
    <td class="hide-sm"><span class="code">${x.code}</span></td><td>${x.ev}</td><td class="due">${x.due?X.fD(parseD(x.due)):X.L('noDue')}</td>
-   <td><div class="rowbtns"><button class="mini" data-det="${x.i}">${t('detail')}</button><button class="mini" data-code="${x.i}">${t('codeB')}</button>${x.s==='final'?`<span class="klock">${t('locked')}</span>`:x.s==='on'?`<button class="mini" data-tg="${x.i}">${t('pauseB')}</button>`:`<button class="mini pri" data-tg="${x.i}">${t('activate')}</button>`}</div></td></tr>`).join('')}
+   <td><div class="rowbtns">${x.s==='final'?'':`<button class="mini" data-invs="${x.i}">${t('invB')}</button>`}<button class="mini" data-det="${x.i}">${t('detail')}</button><button class="mini" data-code="${x.i}">${t('codeB')}</button>${x.s==='final'?`<span class="klock">${t('locked')}</span>`:x.s==='on'?`<button class="mini" data-tg="${x.i}">${t('pauseB')}</button>`:`<button class="mini pri" data-tg="${x.i}">${t('activate')}</button>`}</div></td></tr>`).join('')}
   </tbody></table></div>`:empty()}</section>`;
  const q=$('sq');q.addEventListener('input',()=>{st.q=q.value;pSesi();const n=$('sq');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
 }
@@ -198,7 +198,7 @@ function board(list){
    <b>${esc(x.n)}</b>
    <div class="kp"><div class="kbar"><i style="width:${pc}%"></i></div><span>${x.d}/${x.t}</span></div>
    <div class="km"><span>${t('evL')(x.ev)}</span><span>${t('dueL')} ${x.due?X.fS(parseD(x.due)):X.L('noDue')}</span></div>
-   <div class="kf"><button class="mini" data-det="${x.i}">${t('detail')}</button>${k==='final'?`<span class="klock">${t('locked')}</span>`:NEXT[k].map(n=>`<button class="mini${n==='on'?' pri':''}" data-mv="${x.i}" data-to="${n}" aria-label="${t('moveTo')} ${X.L(n)}">${t({on:'activate',pause:'pauseB',final:'finB'}[n])}</button>`).join('')}</div>
+   <div class="kf">${x.s==='final'?'':`<button class="mini" data-invs="${x.i}">${t('invB')}</button>`}<button class="mini" data-det="${x.i}">${t('detail')}</button>${k==='final'?`<span class="klock">${t('locked')}</span>`:NEXT[k].map(n=>`<button class="mini${n==='on'?' pri':''}" data-mv="${x.i}" data-to="${n}" aria-label="${t('moveTo')} ${X.L(n)}">${t({on:'activate',pause:'pauseB',final:'finB'}[n])}</button>`).join('')}</div>
   </article>`}).join('')}<div class="kdrop">${t(matchMedia('(hover:hover)').matches?'emptyCol':'emptyColT')}</div></div></div>`}).join('')}</div>`;
 }
 const moveS=(i,to)=>{const x=X.sesi[i];if(!x||x.s===to)return;
@@ -253,22 +253,16 @@ function pKand(){
 const TITLES=['Evaluator','Asesor','Panelis','Rater','Reviewer','Juri'];
 const titleLbl=k=>X.lang==='en'?({Asesor:'Assessor',Panelis:'Panelist',Juri:'Judge'}[k]||k):k;
 const curTitle=()=>{const k=store.get('title','Evaluator');return k==='custom'?(store.get('titleCustom','')||'Evaluator'):titleLbl(k)};
+/* Tanpa sebutan khusus, halaman memakai kata Penilai seperti di menu */
+const evWord=()=>{const c=curTitle();return c==='Evaluator'&&X.lang!=='en'?'Penilai':c};
 function pTim(){
- const st=S.tim,T0=curTitle(),k=store.get('title','Evaluator');
+ const st=S.tim,T0=evWord(),k=store.get('title','Evaluator');
  const cnt=s=>s==='all'?EV.length:EV.filter(e=>e.st===s).length;
  const rows=EV.map((e,i)=>({...e,i})).filter(e=>(st.f==='all'||e.st===st.f)&&(e.n+e.e).toLowerCase().includes(st.q.toLowerCase()));
  const live=EV.filter(e=>e.st==='acc'&&e.d<e.tot);
- host.innerHTML=head(t('timT')(T0),t('timP'),`<button class="btn" data-act="inv">${t('invite')(T0)}</button>`)+
- `<section class="strip">${[[t('stTotal')(T0),EV.length],[t('stAcc'),cnt('acc')],[t('stSent'),cnt('sent')],[t('stExp'),cnt('exp')]].map(([l,n])=>`<div class="card stat"><div class="lbl">${l}</div><div class="num">${String(n).padStart(2,'0')}</div></div>`).join('')}</section>
- <div class="grid2 even">
-  <section class="card"><div class="ph"><div><h2>${t('titleLbl')}</h2><p>${t('titleHint')}</p></div></div>
-   <div class="tbody"><div class="titles" role="group" aria-label="${t('titleLbl')}">${[...TITLES,'custom'].map(x=>`<button type="button" class="fchip" data-title="${x}" aria-pressed="${k===x}">${x==='custom'?X.L('custom'):titleLbl(x)}</button>`).join('')}</div>
-   ${k==='custom'?`<label><span>${t('customT')}</span><input id="tcust" maxlength="30" value="${esc(store.get('titleCustom',''))}" placeholder="${X.L('phCustom')}"></label>`:''}</div></section>
-  <section class="card"><div class="ph"><div><h2>${t('liveNow')}</h2><p>${t('liveP')(live.length)}</p></div></div>
-   <div class="live"><div class="agroup">${live.slice(0,5).map(e=>`<span class="avatar" title="${esc(e.n)}" style="background:${X.hueOf(e.n)};color:#fff">${esc(X.initials(e.n))}</span>`).join('')}${live.length>5?`<span class="avatar more">+${live.length-5}</span>`:''}</div>
-   <small>${live.slice(0,3).map(e=>esc(e.n)).join(', ')}${live.length>3?` +${live.length-3}`:''}</small></div></section>
- </div>
- <section class="card"><div class="toolbar"><input type="search" id="tq" placeholder="${t('search')}" value="${esc(st.q)}" aria-label="${t('search')}">
+ host.innerHTML=head(t('timT')(T0),t('timP'),EV.length?`<button class="btn" data-act="inv">${t('invite')(T0)}</button>`:'')+
+ (EV.length?`<section class="strip">${[[t('stTotal')(T0),EV.length],[t('stAcc'),cnt('acc')],[t('stSent'),cnt('sent')],[t('stExp'),cnt('exp')]].map(([l,n])=>`<div class="card stat"><div class="lbl">${l}</div><div class="num">${String(n).padStart(2,'0')}</div></div>`).join('')}</section>
+<section class="card"><div class="toolbar"><input type="search" id="tq" placeholder="${t('search')}" value="${esc(st.q)}" aria-label="${t('search')}">
   <div class="fchips" role="group">${['all','acc','sent','exp'].map(s=>`<button type="button" class="fchip" data-tf="${s}" aria-pressed="${st.f===s}">${s==='all'?t('all'):t(s)}<span class="n">${cnt(s)}</span></button>`).join('')}</div>
   <span class="tmeta">${t('results')(rows.length)}</span></div>
   ${rows.length?`<div class="tscroll"><table class="tbl"><thead><tr><th>${t('thPerson')}</th><th class="hide-sm">${t('thSess')}</th><th>${t('thInv')}</th><th class="hide-sm">${t('thProg2')}</th><th style="text-align:right">${t('thAct')}</th></tr></thead><tbody>
@@ -276,23 +270,40 @@ function pTim(){
    <td class="hide-sm"><div class="schips">${e.ss.map(s=>X.sesi[s]?`<span class="schip">${esc(X.sesi[s].n)}</span>`:'').join('')}</div></td>
    <td><span class="pill p-${e.st}">${t(e.st)}</span></td><td class="hide-sm">${X.ticks(e.d,e.tot,20)}</td>
    <td><div class="rowbtns">${e.st!=='acc'?`<button class="mini pri" data-resend="${e.i}">${t('resend')}</button>`:''}</div></td></tr>`).join('')}
-  </tbody></table></div>`:empty()}</section>`;
- const q=$('tq');q.addEventListener('input',()=>{st.q=q.value;pTim();const n=$('tq');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
+  </tbody></table></div>`:empty()}</section>
+`:`<section class="card noev"><b>${t('noEvT')}</b><p>${t('noEvP')}</p><button class="btn" data-act="inv">${t('invite')(T0)}</button></section>`)+`<div class="grid2 even">
+  <section class="card"><div class="ph"><div><h2>${t('titleLbl')}</h2><p>${t('titleHint')}</p></div></div>
+   <div class="tbody"><div class="titles" role="group" aria-label="${t('titleLbl')}">${[...TITLES,'custom'].map(x=>`<button type="button" class="fchip" data-title="${x}" aria-pressed="${k===x}">${x==='custom'?X.L('custom'):titleLbl(x)}</button>`).join('')}</div>
+   ${k==='custom'?`<label><span>${t('customT')}</span><input id="tcust" maxlength="30" value="${esc(store.get('titleCustom',''))}" placeholder="${X.L('phCustom')}"></label>`:''}</div></section>
+  <section class="card"${EV.length?'':' hidden'}><div class="ph"><div><h2>${t('liveNow')}</h2><p>${t('liveP')(live.length)}</p></div></div>
+   <div class="live"><div class="agroup">${live.slice(0,5).map(e=>`<span class="avatar" title="${esc(e.n)}" style="background:${X.hueOf(e.n)};color:#fff">${esc(X.initials(e.n))}</span>`).join('')}${live.length>5?`<span class="avatar more">+${live.length-5}</span>`:''}</div>
+   <small>${live.slice(0,3).map(e=>esc(e.n)).join(', ')}${live.length>3?` +${live.length-3}`:''}</small></div></section>
+ </div>`;
+ const q=$('tq');if(q)q.addEventListener('input',()=>{st.q=q.value;pTim();const n=$('tq');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
  const tc=$('tcust');if(tc)tc.addEventListener('change',()=>{store.set('titleCustom',tc.value.trim());pTim();saveTitle()});
 }
 const dlgInv=document.createElement('dialog');dlgInv.setAttribute('aria-labelledby','invT');document.body.appendChild(dlgInv);
 /* 0812, 62812, dan +62 812 menjadi 62812 untuk wa.me. Kosong berarti admin memilih kontak sendiri */
 const waNum=v=>{let n=v.replace(/[\s().-]/g,'');if(!n)return'';if(!/^\+?\d+$/.test(n))return null;n=n[0]==='+'?n.slice(1):n.startsWith('00')?n.slice(2):n[0]==='0'?'62'+n.slice(1):n[0]==='8'?'62'+n:n;return/^[1-9]\d{8,14}$/.test(n)?n:null};
 const waUrl=(n,msg)=>`https://wa.me/${n}?text=${encodeURIComponent(msg)}`;
+/* Sesi yang baru dibuat mungkin masih disimpan, jadi tunggu sampai punya id dari server */
+const liveIds=async l=>{for(let k=0;k<50;k++){const ids=l.map(o=>o._id||(X.sesi.find(x=>x.n===o.n&&x._id)||{})._id);if(ids.every(Boolean))return ids;await new Promise(r=>setTimeout(r,160))}throw new Error('SESSION_NOT_FOUND')};
 /* row terisi = kirim ulang undangan yang belum diterima, email dan sesinya sudah pasti */
-function openInv(row){
- let m='email',busy=false;const T0=curTitle(),list=X.sesi.slice(),again=!!row,lb=s=>`<span class="invl">${s}</span>`;
- const mine=again?row.ss.filter(i=>list[i]):[];
+/* pre = nomor sesi yang langsung dipilih. Kalau hanya ada satu sesi terbuka, sesi itu dipakai tanpa bertanya */
+function openInv(row,pre){
+ let m='email',busy=false;const T0=evWord(),list=X.sesi.slice(),again=!!row,lb=s=>`<span class="invl">${s}</span>`;
+ const open=list.map((x,i)=>i).filter(i=>list[i].s!=='final'),mine=again?row.ss.filter(i=>list[i]):open.length===1?open:[];
+ if(!again&&!open.length){
+  dlgInv.innerHTML=`<div class="mh"><h3 id="invT">${t('invT')(T0)}</h3><button type="button" class="pillbtn" data-x>${X.L('close')}</button></div><div class="mb"><p class="invnote">${t('invNoS')}</p></div><div class="mf"><button type="button" class="btn" data-ns>${X.L('newS')}</button></div>`;
+  dlgInv.querySelector('[data-x]').onclick=()=>dlgInv.close();
+  dlgInv.querySelector('[data-ns]').onclick=()=>{dlgInv.close();X.newSession()};
+  if(!dlgInv.open)dlgInv.showModal();dlgInv.querySelector('[data-ns]').focus();return}
+ const sel=open.includes(pre)?pre:-1;
  dlgInv.innerHTML=`<form novalidate><div class="mh"><h3 id="invT">${again?t('invAgain'):t('invT')(T0)}</h3><button type="button" class="pillbtn" data-x>${X.L('close')}</button></div>
-  <div class="mb"><label><span>${t('email')}</span><input id="ie" type="email" autocomplete="off" placeholder="${t('email')}" value="${again?esc(row.e):''}"${again?' readonly':''}><small class="hint">${t('emailH')}</small></label>
+  <div class="mb"><label><span>${t('emailQ')}</span><input id="ie" type="email" autocomplete="off" autocapitalize="off" placeholder="${t('emailPh')}" value="${again?esc(row.e):''}"${again?' readonly':''}><small class="hint">${t('emailH')}</small></label>
   ${again?'':`<label><span>${t('name')}</span><input id="in" maxlength="60" autocomplete="off"></label>`}
-  <div>${lb(t('session'))}<div class="checks">${again?mine.map(i=>`<span class="schip">${esc(list[i].n)}</span>`).join(''):list.map((x,i)=>x.s==='final'?'':`<label class="check"><input type="checkbox" value="${i}">${esc(x.n)}</label>`).join('')}</div></div>
-  <div>${lb(t('method'))}<div class="seg" role="group" aria-label="${t('method')}">${[['email','viaEmail'],['wa','viaWa'],['link','viaLink']].map(([k,l])=>`<button type="button" data-m="${k}" aria-pressed="${k===m}">${t(l)}</button>`).join('')}</div></div>
+  <div>${lb(t('forS'))}<div class="checks">${mine.length?mine.map(i=>`<span class="schip">${esc(list[i].n)}</span>`).join(''):open.map(i=>`<label class="check"><input type="checkbox" value="${i}"${i===sel?' checked':''}>${esc(list[i].n)}</label>`).join('')}</div></div>
+  <div>${lb(t('method'))}<div class="ways" role="group" aria-label="${t('method')}">${[['email','viaEmail','dEmail'],['wa','viaWa','dWa'],['link','viaLink','dLink']].map(([k,l,d])=>`<button type="button" data-m="${k}" aria-pressed="${k===m}"><b>${t(l)}</b><small>${t(d)}</small></button>`).join('')}</div></div>
   <label id="iwL" hidden><span>${t('phone')}</span><input id="iw" type="tel" inputmode="tel" autocomplete="off" placeholder="0812 3456 7890"><small class="hint">${t('phoneH')}</small></label>
   ${again?`<p class="hint" style="margin:0">${t('againH')}</p>`:''}
   <p class="err" id="ierr" role="alert"></p></div>
@@ -303,7 +314,7 @@ function openInv(row){
  const form=q('form');
  form.oninput=()=>err('');
  form.onsubmit=async ev=>{ev.preventDefault();if(busy)return;
-  const e=q('#ie').value.trim().toLowerCase();let ss=again?mine:[...dlgInv.querySelectorAll('.checks input:checked')].map(c=>+c.value);
+  const e=q('#ie').value.trim().toLowerCase();let ss=mine.length?mine:[...dlgInv.querySelectorAll('.checks input:checked')].map(c=>+c.value);
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e))return err(t('eEmail'),q('#ie'));
   if(!ss.length)return err(t('eSess'));
   if(!again){const has=new Set(EV.filter(x=>x.e.toLowerCase()===e).flatMap(x=>x.ss));ss=ss.filter(i=>!has.has(i));if(!ss.length)return err(t('eDup'))}
@@ -312,27 +323,28 @@ function openInv(row){
   busy=true;err('');const sb=q('#isub'),lbl=sb.textContent;sb.disabled=true;sb.textContent=t('sending');
   let link,mail=null;
   try{
-   if(X.live){const r=await window.CXlive.invite({email:e,name:nm,sessions:ss.map(i=>list[i]._id)});link=r.link;if(m==='email')mail=await window.CXlive.inviteEmail(r.tokens)}
+   if(X.live){const r=await window.CXlive.invite({email:e,name:nm,sessions:await liveIds(ss.map(i=>list[i]))});link=r.link;if(m==='email')mail=await window.CXlive.inviteEmail(r.tokens)}
    else{const ex=EV.find(x=>x.e===e);if(ex){ex.ss=[...new Set([...ex.ss,...ss])];if(again)ex.st='sent'}else EV.unshift(X.mkE({n:nm,e,ss,st:'sent',d:0}));saveEV();link=new URL('../penilai/?demo',location.href).href}
   }catch(x){busy=false;sb.disabled=false;sb.textContent=lbl;return err(window.CXlive?window.CXlive.msg(x):String(x.message||x))}
   if(location.hash==='#tim')pTim();
-  if(form.isConnected)invDone({m,e,num,link,mail,msg:t('invMsg')(nm,X.L('team'),T0,ss.map(i=>list[i].n),link,e)});
+  if(form.isConnected)invDone({m,e,num,link,mail,msg:t('invMsg')(nm,X.L('team'),T0,ss.map(i=>list[i].n),link,e),later:ss.some(i=>(X.sesi.find(x=>x.n===list[i].n)||list[i]).s!=='on')});
  };
  if(!dlgInv.open)dlgInv.showModal();(again?q('[data-m]'):q('#ie')).focus();
 }
 /* Langkah kedua: hasil pengiriman dan pesan siap bagikan. Tautan WhatsApp dibuka lewat klik langsung agar tidak diblokir browser */
-function invDone({m,e,num,link,mail,msg}){
+function invDone({m,e,num,link,mail,msg,later}){
  const bad=m==='email'&&X.live&&mail,ok=m==='email'&&!bad;
  const note=ok?(X.live?t('mailOk')(e):t('mailDemo')):bad?(t('mailErr')[mail]||t('mailErr').other):t(m==='wa'?'waNote':'linkNote');
- const wa=`<a class="btn${ok||m==='link'?' ghost':''}" id="iwa" target="_blank" rel="noopener noreferrer">${t('openWa')}</a>`;
- dlgInv.innerHTML=`<div class="mh"><h3 id="invT">${t('invReady')}</h3><button type="button" class="pillbtn" data-x>${X.L('close')}</button></div>
-  <div class="mb"><p class="invnote${bad?' bad':''}" role="status">${esc(note)}</p><div><span class="invl">${t('msgL')}</span><div class="invmsg" tabindex="0"></div></div></div>
-  <div class="mf invf"><button type="button" class="btn ghost" data-cl>${t('copyLink')}</button><button type="button" class="btn ghost" data-cm>${t('copyMsg')}</button>${wa}</div>`;
- const q=s=>dlgInv.querySelector(s);q('.invmsg').textContent=msg;q('#iwa').href=waUrl(num,msg);
+ const wa=`<a class="btn${m==='link'?' ghost':''}" id="iwa" target="_blank" rel="noopener noreferrer">${t('openWa')}</a>`;
+ dlgInv.innerHTML=`<div class="mh"><h3 id="invT">${t(ok&&X.live?'mailT':'invReady')}</h3><button type="button" class="pillbtn" data-x>${X.L('close')}</button></div>
+  <div class="mb"><p class="invnote${bad?' bad':''}" role="status">${esc(note)}</p>${later?`<p class="hint" style="margin:0">${t('invLater')}</p>`:''}<div${ok?' hidden':''}><span class="invl">${t('msgL')}</span><div class="invmsg" tabindex="0"></div></div></div>
+  <div class="mf invf"><button type="button" class="btn ghost" data-cl>${t('copyLink')}</button><button type="button" class="btn ghost" data-cm${ok?' hidden':''}>${t('copyMsg')}</button>${ok?'':wa}<button type="button" class="btn${ok?'':' ghost'}" data-again>${t('invMore')}</button></div>`;
+ const q=s=>dlgInv.querySelector(s);q('.invmsg').textContent=msg;if(!ok)q('#iwa').href=waUrl(num,msg);
  q('[data-x]').onclick=()=>dlgInv.close();
+ q('[data-again]').onclick=()=>openInv();
  const cp=(b,txt,done)=>b.onclick=async()=>{const old=b.textContent;try{await navigator.clipboard.writeText(txt);b.textContent=done;setTimeout(()=>{b.textContent=old},2200)}catch(x){const r=document.createRange();r.selectNodeContents(q('.invmsg'));const s=getSelection();s.removeAllRanges();s.addRange(r)}};
  cp(q('[data-cl]'),link,t('copiedS'));cp(q('[data-cm]'),msg,t('copiedS'));
- (ok?q('[data-x]'):m==='link'?q('[data-cl]'):q('#iwa')).focus();
+ (ok?q('[data-again]'):m==='link'?q('[data-cl]'):q('#iwa')).focus();
 }
 
 /* ---------- Halaman: Hasil Penilaian ---------- */
@@ -566,6 +578,7 @@ host.addEventListener('click',e=>{
  else if(d.act==='imp')CXimpor.open();
  else if(d.act==='kmore'){S.kand.n+=60;pKand()}
  else if(d.act==='inv')openInv();
+ else if(d.invs)openInv(null,+d.invs);
  else if(d.act==='present')openPresent();
  else if(d.act==='editw')X.editW(S.hasil.s);
  else if(d.act==='ssave'){const o=$('set-org');if(o)SET.org=o.value.trim()||DEF.org;if(X.live)return void saveSet('savedS',b);store.set('settings',SET);X.redraw();toast({type:'success',title:t('savedS')})}
@@ -606,7 +619,7 @@ const drawBnav=()=>{bnav.setAttribute('aria-label',X.lang==='en'?'Quick navigati
  bnav.innerHTML=BN.map(([h],i)=>`<a href="#${h}"${r===h?' class="on" aria-current="page"':''}>${short[i]}</a>`).join('')+`<button type="button" class="${['beranda','sesi','hasil','tim'].includes(r)?'':'on'}" data-more>${X.lang==='en'?'More':'Lainnya'}</button>`;
  bnav.querySelector('[data-more]').onclick=()=>document.getElementById('app').classList.add('open')};
 const render0=render;
-window.CXpages={setOrg,presetTitle,VIS,resetKand:()=>{S.kand={q:'',s:'all',ty:'all',n:60}},render:()=>{render0();drawBnav();if(!pres.hidden){drawPresent();pres.querySelector('[data-x]').focus()}}};
+window.CXpages={invite:i=>openInv(null,i),setOrg,presetTitle,VIS,resetKand:()=>{S.kand={q:'',s:'all',ty:'all',n:60}},render:()=>{render0();drawBnav();if(!pres.hidden){drawPresent();pres.querySelector('[data-x]').focus()}}};
 addEventListener('hashchange',drawBnav);
 drawBnav();
 X.redraw();

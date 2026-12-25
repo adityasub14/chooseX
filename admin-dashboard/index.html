@@ -371,19 +371,19 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
     <div class="mh"><h3 id="dlgT" data-i="dlgT">Buat Sesi Penilaian Baru</h3><button type="button" class="pillbtn" id="close" data-i="close">Tutup</button></div>
     <div class="mb">
       <label><span data-i="fName">Nama sesi</span><input id="fNama" name="nama" data-ip="phName" placeholder="Contoh: Seleksi Desain Produk 2027" maxlength="80" autocomplete="off"></label>
+      <label><span data-i="fCat">Kategori</span><select id="fKat" name="kategori"><option value="comp" data-i="c_comp">Kompetisi</option><option value="proc" data-i="c_proc">Pengadaan</option><option value="recr" data-i="c_recr">Rekrutmen</option><option value="hr" data-i="c_hr">Pengembangan SDM</option><option value="ops" data-i="c_ops">Operasional</option></select></label>
+      <details class="more" id="fMore"><summary data-i="more">Pengaturan lain, boleh dilewati</summary>
       <div class="row2">
-        <label><span data-i="fCat">Kategori</span><select id="fKat" name="kategori"><option value="proc" data-i="c_proc">Pengadaan</option><option value="recr" data-i="c_recr">Rekrutmen</option><option value="hr" data-i="c_hr">Pengembangan SDM</option><option value="ops" data-i="c_ops">Operasional</option><option value="comp" data-i="c_comp">Kompetisi</option></select></label>
         <label><span data-i="thDue">Tenggat</span><input id="fTgl" name="tenggat" type="date"></label>
-      </div>
-      <div class="row2">
-        <label><span data-i="fTitle">Sebutan penilai</span><select id="fJudul" name="sebutan"><option>Evaluator</option><option data-i="assessor">Asesor</option><option data-i="panelist">Panelis</option><option>Rater</option><option>Reviewer</option><option data-i="judge">Juri</option><option value="custom" data-i="custom">Kustom</option></select></label>
         <label><span data-i="fTarget">Target penilaian</span><input id="fTarget" name="target" type="number" min="1" max="999" value="20" inputmode="numeric"></label>
       </div>
+      <label><span data-i="fTitle">Sebutan penilai</span><select id="fJudul" name="sebutan"><option>Evaluator</option><option data-i="assessor">Asesor</option><option data-i="panelist">Panelis</option><option>Rater</option><option>Reviewer</option><option data-i="judge">Juri</option><option value="custom" data-i="custom">Kustom</option></select></label>
       <label id="customWrap" hidden><span data-i="fCustom">Sebutan kustom</span><input id="fCustom" name="custom" maxlength="30" data-ip="phCustom" placeholder="Contoh: Kurator"></label>
       <span class="hint" data-i="hint">Sebutan penilai hanya mengubah label, tidak mengubah hak akses</span>
+      </details>
       <p class="err" id="err" role="alert"></p>
     </div>
-    <div class="mf"><button type="button" class="btn ghost" id="cancel" data-i="cancel">Batal</button><button class="btn" type="submit" data-i="save">Simpan sebagai Draf</button></div>
+    <div class="mf"><button type="button" class="btn ghost" id="cancel" data-i="cancel">Batal</button><button class="btn" type="submit" data-i="save">Buat sesi</button></div>
   </form>
 </dialog>
 
@@ -462,7 +462,7 @@ id:{grpMenu:'Menu',grpGen:'Umum',logout:'Keluar',nav:'Navigasi',team:'Tim Operas
  dlgT:'Buat Sesi Penilaian Baru',close:'Tutup',fName:'Nama sesi',phName:'Contoh: Seleksi Desain Produk 2027',fCat:'Kategori',
  c_proc:'Pengadaan',c_recr:'Rekrutmen',c_hr:'Pengembangan SDM',c_ops:'Operasional',c_comp:'Kompetisi',
  fTitle:'Sebutan penilai',assessor:'Asesor',panelist:'Panelis',judge:'Juri',custom:'Kustom',fTarget:'Target penilaian',
- fCustom:'Sebutan kustom',phCustom:'Contoh: Kurator',hint:'Sebutan penilai hanya mengubah label, tidak mengubah hak akses',cancel:'Batal',save:'Simpan sebagai Draf',
+ fCustom:'Sebutan kustom',phCustom:'Contoh: Kurator',hint:'Sebutan penilai hanya mengubah label, tidak mengubah hak akses',cancel:'Batal',save:'Buat sesi',more:'Pengaturan lain, boleh dilewati',
  menu:['Beranda','Sesi Penilaian','Kandidat & Objek','Tim Penilai','Hasil Penilaian','Laporan','Audit','Pengaturan'],
  st:[['Total Sesi','sudah final'],['Sesi Aktif','tenggat dalam 7 hari'],['Total Penilai','sudah bergabung'],['Penilaian Selesai',n=>`dari ${n} penilaian`]],
  sesi2:'2 sesi',showing:(a,b)=>`Menampilkan ${a} dari ${b} sesi`,on:'Aktif',draft:'Draf',final:'Final',pause:'Dijeda',evDone:'penilaian selesai',slideFin:'Geser untuk finalisasi',finalized:'Hasil sudah final dan terkunci',isFinal:'Sesi ini sudah difinalkan. Penilaian terkunci',notReady:n=>`Masih ada ${n} penilaian yang belum selesai, jadi hasilnya belum bisa difinalkan`,finToast:'Hasil difinalkan dan dikunci',finHint:'Setelah difinalkan, penilaian dikunci dan membuka ulang butuh izin admin yang tercatat di audit',noDue:'Belum diatur',meter:(d,t)=>`${d} dari ${t} penilaian`,
@@ -474,7 +474,7 @@ id:{grpMenu:'Menu',grpGen:'Umum',logout:'Keluar',nav:'Navigasi',team:'Tim Operas
  syncing:'Menyinkronkan',syncingD:'Mengirim ulang 2 skor tertunda',synced:'Sinkron berhasil',syncedD:'2 skor dari Raka Pratama sudah tersimpan di server',
  n3:'3 notifikasi baru',n3D:'2 penilaian selesai, 1 sesi mendekati tenggat',wD:'Halaman konfigurasi kriteria menyusul di tahap berikutnya',
  e1:'Nama sesi minimal 3 karakter',e2:'Target penilaian harus antara 1 dan 999',e3:'Isi sebutan kustom untuk penilai',
- saved:'Sesi disimpan sebagai draf',topC:'Kandidat Teratas',
+ saved:'Sesi dibuat',topC:'Kandidat Teratas',
  setWT:'Atur Kriteria dan Bobot',wHint:'Nama kriteria bisa langsung diketik, klik tombol minus atau plus untuk mengubah 1%, tahan Shift untuk 5%, angka juga bisa diketik langsung',saveW:'Simpan kriteria',wSes:'Sesi',wName:n=>`Nama kriteria ${n}`,wAdd:'Tambah kriteria',wDel:'Hapus',wLock:'Kriteria sesi ini terkunci karena sudah ada nilai masuk atau sesi sudah ditutup',eWN:'Nama kriteria minimal 2 karakter',eWD:'Ada dua kriteria dengan nama yang sama',dec:'Kurangi',inc:'Tambah',eW:n=>`Total bobot sekarang ${n}%, harus tepat 100%`,wSaved:'Kriteria disimpan',
  cands:'Kandidat & Objek',candsP:(a,b)=>`${a} dari ${b} kandidat sudah dinilai, diurutkan dari skor tertinggi`,addC:'Tambah kandidat',dlgCT:'Tambah Kandidat atau Objek',
  pick:'Pilih foto',rmPhoto:'Hapus foto',photoHint:'JPG, PNG, atau WebP, maksimal 5 MB, foto dipotong persegi otomatis',cName:'Nama kandidat atau objek',phCName:'Contoh: PT Sinar Logistik',
@@ -490,7 +490,7 @@ en:{grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navigation',team:'Oper
  dlgT:'Create New Evaluation Session',close:'Close',fName:'Session name',phName:'Example: Product Design Selection 2027',fCat:'Category',
  c_proc:'Procurement',c_recr:'Recruitment',c_hr:'HR Development',c_ops:'Operations',c_comp:'Competition',
  fTitle:'Evaluator title',assessor:'Assessor',panelist:'Panelist',judge:'Judge',custom:'Custom',fTarget:'Evaluation target',
- fCustom:'Custom title',phCustom:'Example: Curator',hint:'The evaluator title only changes the label, not permissions',cancel:'Cancel',save:'Save as Draft',
+ fCustom:'Custom title',phCustom:'Example: Curator',hint:'The evaluator title only changes the label, not permissions',cancel:'Cancel',save:'Create session',more:'More settings, optional',
  menu:['Home','Evaluation Sessions','Candidates & Objects','Evaluator Team','Results','Reports','Audit','Settings'],
  st:[['Total Sessions','already final'],['Active Sessions','due within 7 days'],['Total Evaluators','have joined'],['Evaluations Completed',n=>`of ${n} evaluations`]],
  sesi2:'2 sessions',showing:(a,b)=>`Showing ${a} of ${b} sessions`,on:'Active',draft:'Draft',final:'Final',pause:'Paused',evDone:'evaluations completed',slideFin:'Slide to finalize',finalized:'Results are final and locked',isFinal:'This session is finalized. Evaluations are locked',notReady:n=>`${n} evaluations are still incomplete, so results cannot be finalized yet`,finToast:'Results finalized and locked',finHint:'Once finalized, evaluations are locked and reopening needs admin permission recorded in the audit log',noDue:'Not set',meter:(d,t)=>`${d} of ${t} evaluations`,
@@ -502,7 +502,7 @@ en:{grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navigation',team:'Oper
  syncing:'Syncing',syncingD:'Resending 2 pending scores',synced:'Sync complete',syncedD:'2 scores from Raka Pratama are saved on the server',
  n3:'3 new notifications',n3D:'2 evaluations completed, 1 session nearing its deadline',wD:'The criteria setup page comes in the next phase',
  e1:'Session name must be at least 3 characters',e2:'Evaluation target must be between 1 and 999',e3:'Enter a custom evaluator title',
- saved:'Session saved as draft',topC:'Top Candidates',
+ saved:'Session created',topC:'Top Candidates',
  setWT:'Edit Criteria and Weights',wHint:'Type to rename a criterion, click minus or plus to change by 1%, hold Shift for 5%, or type a number',saveW:'Save criteria',wSes:'Session',wName:n=>`Criterion ${n} name`,wAdd:'Add criterion',wDel:'Remove',wLock:'Criteria for this session are locked because a score is in or the session is closed',eWN:'Criterion names need at least 2 characters',eWD:'Two criteria share the same name',dec:'Decrease',inc:'Increase',eW:n=>`Total weight is ${n}%, it must be exactly 100%`,wSaved:'Criteria saved',
  cands:'Candidates & Objects',candsP:(a,b)=>`${a} of ${b} candidates scored, sorted by highest score`,addC:'Add candidate',dlgCT:'Add Candidate or Object',
  pick:'Choose photo',rmPhoto:'Remove photo',photoHint:'JPG, PNG, or WebP, up to 5 MB, cropped square automatically',cName:'Candidate or object name',phCName:'Example: Sinar Logistics Ltd',
@@ -627,6 +627,8 @@ const readPhoto=file=>new Promise((ok,no)=>{
 });
 $('cands').addEventListener('change',async e=>{const inp=e.target.closest('input[data-c]');if(!inp)return;const c=cands.find(x=>x.id===+inp.dataset.c);
   try{c.img=await readPhoto(inp.files[0]);drawCands();hook();toast({type:'success',title:L('photoOk'),desc:c.n})}catch(m){if(m)toast({type:'error',title:m,desc:c.n})}});
+/* Panel langkah di Beranda sudah menandai langkah yang selesai, jadi pesan singkat tidak perlu menutupinya */
+const setupOn=()=>{const b=$('setup');return !!b&&!b.hidden&&(location.hash===''||location.hash==='#beranda')};
 /* Add candidate dialog */
 const dlgC=$('dlgC'),formC=$('formC');let newImg='';
 const prevC=()=>{const n=$('cNama').value.trim()||'?';$('cPrev').style.background=newImg?'#0a0d14':`linear-gradient(135deg,${hueOf(n)},#101828)`;
@@ -639,7 +641,7 @@ $('cRm').addEventListener('click',()=>{newImg='';prevC()});
 formC.addEventListener('submit',e=>{e.preventDefault();const n=$('cNama').value.trim();
   if(n.length<2){$('errC').textContent=L('eCName');$('cNama').focus();return}
   cands.push(mkC({id:++cid,n,t:$('cJenis').value,s:sesi[+$('cSesi').value].n,cr:null,a:0,img:newImg}));
-  drawCands();hook();dlgC.close();formC.reset();newImg='';toast({type:'success',title:L('cAdded'),desc:n})});
+  window.CX.redraw();dlgC.close();formC.reset();newImg='';setupOn()||toast({type:'success',title:L('cAdded'),desc:n})});
 
 /* Kriteria per sesi. Mode demo memakai satu susunan kriteria untuk semua sesi contoh */
 const critOf=s=>s&&s._crit||{N:L('w'),W,C:WC};
@@ -739,7 +741,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 
 /* New session dialog */
 const dlg=$('dlg'),form=$('form');
-$('newBtn').addEventListener('click',()=>{$('err').textContent='';window.CXpages&&window.CXpages.presetTitle();dlg.showModal();$('fNama').focus()});
+$('newBtn').addEventListener('click',()=>{$('fMore').open=false;$('err').textContent='';window.CXpages&&window.CXpages.presetTitle();dlg.showModal();$('fNama').focus()});
 $('close').addEventListener('click',()=>dlg.close());
 $('cancel').addEventListener('click',()=>dlg.close());
 $('fJudul').addEventListener('change',e=>{$('customWrap').hidden=e.target.value!=='custom'});
@@ -748,17 +750,17 @@ form.addEventListener('submit',e=>{
   const sel=$('fJudul'),nama=$('fNama').value.trim(),target=parseInt($('fTarget').value,10);
   const judul=sel.value==='custom'?$('fCustom').value.trim():sel.options[sel.selectedIndex].text;
   if(nama.length<3){$('err').textContent=L('e1');$('fNama').focus();return}
-  if(!(target>=1&&target<=999)){$('err').textContent=L('e2');$('fTarget').focus();return}
-  if(!judul){$('err').textContent=L('e3');$('fCustom').focus();return}
+  if(!(target>=1&&target<=999)){$('fMore').open=true;$('err').textContent=L('e2');$('fTarget').focus();return}
+  if(!judul){$('fMore').open=true;$('err').textContent=L('e3');$('fCustom').focus();return}
   sesi.push(mkS({n:nama,k:$('fKat').value,s:'draft',t0:target,due:$('fTgl').value,j:judul}));
   if(!LIVE)acts.unshift(['NP','Nara Putri','newd',nama,'now']);
-  drawStats();drawSesi();drawActs();hook();
-  dlg.close();form.reset();$('customWrap').hidden=true;
-  toast({type:'success',title:L('saved'),desc:L('savedD')(nama,judul)});
+  window.CX.redraw();
+  dlg.close();window.CXmulai&&CXmulai.show();form.reset();$('customWrap').hidden=true;
+  setupOn()||toast({type:'success',title:L('saved'),desc:nama});
 });
 
 window.CX={addCands:list=>{cands.forEach(c=>delete c.fresh);list.forEach(o=>cands.push(mkC({id:++cid,cr:null,a:0,img:'',fresh:true,...o})));window.CX.redraw()},live:LIVE,mkS,mkC,drawAll:()=>drawAll(),setDays:o=>{for(const k in DAYS)DAYS[k]=o[k]||{}},L,get lang(){return lang},T,sesi,cands,acts,evs,mkE,W,WC,C,toast,esc,ppHTML,ticks,fD,fS,fN,decN,initials,hueOf,readPhoto,openS,
-  newSession:()=>$('newBtn').click(),addCand:()=>$('addC').click(),editW,critOf,
+  newSession:()=>$('newBtn').click(),addCand:i=>{$('addC').click();if(i>=0&&dlgC.open)$('cSesi').value=String(i)},editW,critOf,
   redraw:()=>{drawStats();drawSesi();drawCands();drawActs();drawW();window.CXui&&window.CXui.render();hook()},drawStatic,build,SERK};
 drawAll();
 }
@@ -773,6 +775,7 @@ drawAll();
 <script src="motion.js"></script>
 <script src="hud.js"></script>
 <script src="xui.js"></script>
+<script src="mulai.js"></script>
 <script src="cx-live.js"></script>
 </body>
 </html>

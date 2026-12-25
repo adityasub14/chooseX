@@ -219,6 +219,7 @@
     X.T.id.notifA = 'Notifikasi, ' + nToday + ' aktivitas hari ini'; X.T.en.notifA = 'Notifications, ' + nToday + ' activities today';
 
     S.snap = snapshot();
+    S.loaded = true;
     X.drawAll();
     S.applying = false;
   }
@@ -400,6 +401,6 @@
     S.sb.auth.signOut().finally(function () { location.href = '../index.html'; });
   });
 
-  window.CXlive = { sync: function () { sync(); }, load: load, code: code, known: known, invite: invite, inviteEmail: inviteEmail, saveCrit: saveCrit, saveSettings: saveSettings, setVis: setVis, focus: function () { return S.focus; }, wall: inTz, msg: msg };
+  window.CXlive = { loaded: function () { return !!S.loaded; }, sync: function () { sync(); }, load: load, code: code, known: known, invite: invite, inviteEmail: inviteEmail, saveCrit: saveCrit, saveSettings: saveSettings, setVis: setVis, focus: function () { return S.focus; }, wall: inTz, msg: msg };
   boot();
 })();
