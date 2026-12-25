@@ -4,23 +4,23 @@
 {
 const X=window.CX,esc=X.esc,view=document.getElementById('v-beranda'),NS=window.CXDB?CXDB.ns:'choosex-';
 const D={
-id:{wait:'Menyiapkan ruang kerja',waitP:'Data sedang dimuat dari server',
-  h0:'Siapkan sesi penilaian pertamamu',p0:'Ikuti langkah di bawah, tombol biru menunjukkan apa yang perlu dikerjakan sekarang',
-  p:n=>n===1?'Tinggal satu langkah lagi sampai penilai bisa mulai':`Tinggal ${n} langkah lagi sampai penilai bisa mulai`,
-  done:'Selesai',next:'Sekarang',later:'Buat sesi dulu',hide:'Sembunyikan',list:'Langkah menyiapkan sesi',
-  sT:'Buat sesi',sP:'Beri nama kegiatan yang mau dinilai',sB:'Buat sesi',sE:'Atur kriteria',sD:n=>`${n} kriteria penilaian sudah siap`,
-  cT:'Tambah kandidat',cP:'Masukkan orang, tim, atau proyek yang akan dinilai',cB:'Tambah kandidat',cM:'Tambah lagi',cD:n=>`${n} kandidat`,
-  iT:'Undang penilai',iP:'Tulis email penilai, lalu kirim undangannya lewat email atau WhatsApp',iB:'Undang penilai',iM:'Undang lagi',iD:(n,j)=>`${n} diundang, ${j} sudah bergabung`,
-  aT:'Aktifkan sesi',aP:'Buka sesi supaya penilai bisa mulai memberi nilai',aB:'Aktifkan sesi',aW:'Bisa diaktifkan setelah ada kandidat dan penilai',aD:'Sesi sudah dibuka',
+id:{wait:'Menyiapkan ruang kerja',
+  h0:'Siapkan sesi penilaian pertamamu',
+  p:n=>`Tinggal ${n} langkah lagi`,
+  done:'Selesai',hide:'Sembunyikan',list:'Langkah menyiapkan sesi',
+  sT:'Buat sesi',sB:'Buat sesi',sE:'Atur kriteria',sD:n=>`${n} kriteria`,
+  cT:'Tambah kandidat',cB:'Tambah kandidat',cM:'Tambah lagi',cD:n=>`${n} kandidat`,
+  iT:'Undang penilai',iB:'Undang penilai',iM:'Undang lagi',iD:(n,j)=>`${n} diundang, ${j} sudah bergabung`,
+  aT:'Aktifkan sesi',aB:'Aktifkan sesi',aW:'Perlu kandidat dan penilai dulu',aD:'Sesi sudah dibuka',
   ok:'Sesi diaktifkan',okP:'Penilai yang sudah bergabung bisa mulai menilai'},
-en:{wait:'Preparing your workspace',waitP:'Loading data from the server',
-  h0:'Set up your first evaluation session',p0:'Follow the steps below, the blue button shows what to do now',
-  p:n=>n===1?'One step left before evaluators can start':`${n} steps left before evaluators can start`,
-  done:'Done',next:'Now',later:'Create a session first',hide:'Hide',list:'Session setup steps',
-  sT:'Create a session',sP:'Name the activity to be evaluated',sB:'Create session',sE:'Edit criteria',sD:n=>`${n} scoring criteria are ready`,
-  cT:'Add candidates',cP:'Enter the people, teams, or projects to be evaluated',cB:'Add candidate',cM:'Add more',cD:n=>`${n} ${n===1?'candidate':'candidates'}`,
-  iT:'Invite evaluators',iP:'Enter an evaluator email, then send the invitation by email or WhatsApp',iB:'Invite evaluator',iM:'Invite more',iD:(n,j)=>`${n} invited, ${j} joined`,
-  aT:'Activate the session',aP:'Open the session so evaluators can start scoring',aB:'Activate session',aW:'Available once there are candidates and evaluators',aD:'The session is open',
+en:{wait:'Preparing your workspace',
+  h0:'Set up your first evaluation session',
+  p:n=>`${n} ${n===1?'step':'steps'} left`,
+  done:'Done',hide:'Hide',list:'Session setup steps',
+  sT:'Create a session',sB:'Create session',sE:'Edit criteria',sD:n=>`${n} criteria`,
+  cT:'Add candidates',cB:'Add candidate',cM:'Add more',cD:n=>`${n} ${n===1?'candidate':'candidates'}`,
+  iT:'Invite evaluators',iB:'Invite evaluator',iM:'Invite more',iD:(n,j)=>`${n} invited, ${j} joined`,
+  aT:'Activate the session',aB:'Activate session',aW:'Needs candidates and evaluators first',aD:'The session is open',
   ok:'Session activated',okP:'Evaluators who have joined can start scoring'}};
 const box=document.createElement('section');box.className='card setup';box.id='setup';box.hidden=true;
 view.querySelector('.hero').after(box);
@@ -39,17 +39,17 @@ function render(){
   view.classList.toggle('fresh',fresh);box.hidden=!(fresh||cur);
   if(box.hidden){box.innerHTML='';last='';return}
   let h;
-  if(wait)h=`<div class="suh"><div><h1>${t.wait}</h1><p>${t.waitP}</p></div></div>`;
+  if(wait)h=`<div class="suh"><div><h1>${t.wait}</h1></div></div>`;
   else{
     const o=cur,st=[
-      {k:'new',ok:!!o,T:o?esc(o.s.n):t.sT,P:o?t.sD(X.critOf(o.s).N.length):t.sP,b:o?t.sE:t.sB,a:o?'crit':'new'},
-      {k:'cand',ok:!!o&&o.c>0,T:t.cT,P:o&&o.c?t.cD(o.c):t.cP,b:o&&o.c?t.cM:t.cB,a:'cand'},
-      {k:'inv',ok:!!o&&o.ev>0,T:t.iT,P:o&&o.ev?t.iD(o.ev,o.join):t.iP,b:o&&o.ev?t.iM:t.iB,a:'inv'},
-      {k:'act',ok:!!o&&o.open,T:t.aT,P:o&&o.open?t.aD:o&&o.c&&o.ev?t.aP:t.aW,b:t.aB,a:'act'}];
+      {k:'new',ok:!!o,T:o?esc(o.s.n):t.sT,P:o?t.sD(X.critOf(o.s).N.length):'',b:o?t.sE:t.sB,a:o?'crit':'new'},
+      {k:'cand',ok:!!o&&o.c>0,T:t.cT,P:o&&o.c?t.cD(o.c):'',b:o&&o.c?t.cM:t.cB,a:'cand'},
+      {k:'inv',ok:!!o&&o.ev>0,T:t.iT,P:o&&o.ev?t.iD(o.ev,o.join):'',b:o&&o.ev?t.iM:t.iB,a:'inv'},
+      {k:'act',ok:!!o&&o.open,T:t.aT,P:o&&o.open?t.aD:o&&o.c&&o.ev?'':t.aW,b:t.aB,a:'act'}];
     const now=st.findIndex(x=>!x.ok),left=st.filter(x=>!x.ok).length,H=fresh?'h1':'h2';
-    h=`<div class="suh"><div><${H}>${o?esc(o.s.n):t.h0}</${H}><p>${o?t.p(left):t.p0}</p></div>${fresh?'':`<button type="button" class="mini" data-su="hide">${t.hide}</button>`}</div>
+    h=`<div class="suh"><div><${H}>${o?esc(o.s.n):t.h0}</${H}>${o?`<p>${t.p(left)}</p>`:''}</div>${fresh?'':`<button type="button" class="mini" data-su="hide">${t.hide}</button>`}</div>
     <ul class="sul" aria-label="${t.list}">${st.map((x,i)=>{const lock=!o&&i>0||x.k==='act'&&!x.ok&&!(o&&o.c&&o.ev),c=x.ok?'ok':i===now?'now':'';
-      return `<li class="${c}"${i===now?' aria-current="step"':''}><div class="sut">${x.ok?`<span class="sutag">${t.done}</span>`:i===now?`<span class="sutag on">${t.next}</span>`:''}<b>${i===0&&o?t.sT:x.T}</b><small>${!o&&i>0?t.later:x.P}</small></div>${x.k==='act'&&x.ok?'':`<button type="button" class="btn${i===now?'':' ghost'}" data-su="${x.a}"${lock?' disabled':''}>${x.b}</button>`}</li>`}).join('')}</ul>`;
+      return `<li class="${c}"${i===now?' aria-current="step"':''}><div class="sut">${x.ok?`<span class="sutag">${t.done}</span>`:''}<b>${i===0&&o?t.sT:x.T}</b>${x.P&&(o||i===0)?`<small>${x.P}</small>`:''}</div>${x.k==='act'&&x.ok?'':`<button type="button" class="btn${i===now?'':' ghost'}" data-su="${x.a}"${lock?' disabled':''}>${x.b}</button>`}</li>`}).join('')}</ul>`;
   }
   if(h===last)return;last=h;
   const f=box.contains(document.activeElement);box.innerHTML=h;

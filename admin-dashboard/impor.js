@@ -5,22 +5,22 @@ const X=window.CX,esc=X.esc,MAXR=5000,MAXB=2*1024*1024,SHOW=100;
 const KINDS=['person','company','project','product'];
 const Q={
 id:{title:'Impor Kandidat dari CSV',steps:['Unggah','Cocokkan kolom','Tinjau','Impor'],stepA:(a,b)=>`Langkah ${a} dari 4: ${b}`,
- upT:'Unggah berkas',upP:'CSV dengan judul kolom di baris pertama, maksimal 5000 baris dan 2 MB',drop:'Taruh berkas CSV di sini',or:'atau',choose:'pilih berkas',sample:'Pakai berkas contoh',sampleN:'contoh kandidat',
+ upT:'Unggah berkas',upP:'CSV dengan judul kolom, maksimal 5000 baris',drop:'Taruh berkas CSV di sini',or:'atau',choose:'pilih berkas',sample:'Pakai berkas contoh',sampleN:'contoh kandidat',
  mapT:'Cocokkan kolom',mapP:(f,n)=>`${f}, ${n} baris data`,fName:'Nama kandidat atau objek',fKind:'Jenis',fSes:'Sesi',req:'Wajib',none:'Tidak ada di berkas',pick:'Pilih kolom',ex:'Contoh isi',empty:'kosong',
  defK:'Jenis bila kosong atau tidak dikenal',defS:'Sesi bila kosong',
- revT:'Tinjau data',revP:'Hanya baris yang siap yang akan diimpor',all:'Semua',ok:'Siap',skip:'Dilewati',row:'Baris',res:'Keterangan',showing:(a,b)=>`Menampilkan ${a} dari ${b} baris`,noRow:'Tidak ada baris di kelompok ini',
+ revT:'Tinjau data',all:'Semua',ok:'Siap',skip:'Dilewati',row:'Baris',res:'Keterangan',showing:(a,b)=>`Menampilkan ${a} dari ${b} baris`,noRow:'Tidak ada baris di kelompok ini',
  rShort:'Nama kurang dari 2 karakter',rLong:'Nama lebih dari 60 karakter',rDupF:n=>`Sama dengan baris ${n}`,rDup:'Sudah ada di sesi ini',rNoS:s=>`Sesi "${s}" tidak ditemukan`,rFin:'Sesi sudah final dan terkunci',rKind:'Jenis diisi otomatis',
  doneT:n=>`${n} kandidat berhasil diimpor`,doneP:n=>n?`${n} baris dilewati`:'Semua baris masuk',see:'Lihat kandidat',again:'Impor berkas lain',
- back:'Kembali',toMap:'Cocokkan kolom',toRev:'Tinjau data',doImp:n=>`Impor ${n} kandidat`,close:'Tutup',cancel:'Batal',
+ back:'Kembali',toMap:'Cocokkan kolom',toRev:'Tinjau data',doImp:n=>`Impor ${n} kandidat`,close:'Tutup',
  eType:'Gunakan berkas CSV. Dari Excel, pilih Simpan sebagai lalu CSV',eBig:'Ukuran berkas maksimal 2 MB',eRows:n=>`Berkas berisi ${n} baris, maksimal 5000`,eEmpty:'Berkas tidak berisi baris data',eQuote:'Tanda kutip di berkas tidak lengkap, periksa lagi isinya',eRead:'Berkas tidak bisa dibaca, coba berkas lain',eName:'Pilih kolom untuk nama kandidat',eSes:'Belum ada sesi yang bisa menerima kandidat',col:n=>`Kolom ${n}`},
 en:{title:'Import Candidates from CSV',steps:['Upload','Map columns','Review','Import'],stepA:(a,b)=>`Step ${a} of 4: ${b}`,
- upT:'Upload a file',upP:'CSV with column headers in the first row, up to 5000 rows and 2 MB',drop:'Drop a CSV file here',or:'or',choose:'choose a file',sample:'Use sample file',sampleN:'sample candidates',
+ upT:'Upload a file',upP:'CSV with column headers, up to 5000 rows',drop:'Drop a CSV file here',or:'or',choose:'choose a file',sample:'Use sample file',sampleN:'sample candidates',
  mapT:'Map columns',mapP:(f,n)=>`${f}, ${n} data rows`,fName:'Candidate or object name',fKind:'Type',fSes:'Session',req:'Required',none:'Not in the file',pick:'Choose a column',ex:'Sample value',empty:'empty',
  defK:'Type when empty or unknown',defS:'Session when empty',
- revT:'Review the data',revP:'Only rows that are ready will be imported',all:'All',ok:'Ready',skip:'Skipped',row:'Row',res:'Notes',showing:(a,b)=>`Showing ${a} of ${b} rows`,noRow:'No rows in this group',
+ revT:'Review the data',all:'All',ok:'Ready',skip:'Skipped',row:'Row',res:'Notes',showing:(a,b)=>`Showing ${a} of ${b} rows`,noRow:'No rows in this group',
  rShort:'Name is shorter than 2 characters',rLong:'Name is longer than 60 characters',rDupF:n=>`Same as row ${n}`,rDup:'Already in this session',rNoS:s=>`Session "${s}" was not found`,rFin:'Session is final and locked',rKind:'Type filled in automatically',
  doneT:n=>`${n} ${n===1?'candidate':'candidates'} imported`,doneP:n=>n?`${n} ${n===1?'row':'rows'} skipped`:'Every row was added',see:'View candidates',again:'Import another file',
- back:'Back',toMap:'Map columns',toRev:'Review data',doImp:n=>`Import ${n} ${n===1?'candidate':'candidates'}`,close:'Close',cancel:'Cancel',
+ back:'Back',toMap:'Map columns',toRev:'Review data',doImp:n=>`Import ${n} ${n===1?'candidate':'candidates'}`,close:'Close',
  eType:'Use a CSV file. In Excel, choose Save as and then CSV',eBig:'The file must be 2 MB or smaller',eRows:n=>`The file has ${n} rows, the limit is 5000`,eEmpty:'The file has no data rows',eQuote:'A quotation mark in the file is not closed, check its contents',eRead:'The file could not be read, try another file',eName:'Choose the column with candidate names',eSes:'No session can accept candidates yet',col:n=>`Column ${n}`}
 };
 const q=k=>Q[X.lang==='en'?'en':'id'][k];
@@ -85,18 +85,18 @@ const VIEW=[
   <div class="row2 idef"><label><span>${q('defK')}</span><select data-d="defK">${KINDS.map(k=>`<option value="${k}"${st.defK===k?' selected':''}>${X.L('t_'+k)}</option>`).join('')}</select></label>
   <label><span>${q('defS')}</span><select data-d="defS">${openS().map(o=>`<option value="${o.i}"${st.defS===o.i?' selected':''}>${esc(o.x.n)}</option>`).join('')}</select></label></div>`},
  ()=>{const bad=st.list.filter(o=>o.why).length,c={all:st.list.length,ok:st.list.length-bad,skip:bad},v=st.list.filter(o=>st.f==='all'||(st.f==='ok')===!o.why),s=v.slice(0,SHOW);
-  return `<h4 tabindex="-1">${q('revT')}</h4><p class="isub">${q('revP')}</p>
+  return `<h4 tabindex="-1">${q('revT')}</h4>
   <div class="fchips" role="group" aria-label="${q('revT')}">${['all','ok','skip'].map(k=>`<button type="button" class="fchip" data-f="${k}" aria-pressed="${st.f===k}">${q(k)}<span class="n">${c[k]}</span></button>`).join('')}</div>
   <div class="ilist" tabindex="0" role="region" aria-label="${q('revT')}">${s.length?`<table><thead><tr><th>${q('row')}</th><th>${X.L('cName')}</th><th>${q('fKind')}</th><th>${q('fSes')}</th><th>${q('res')}</th></tr></thead><tbody>${s.map(o=>`<tr class="${o.why?'no':''}"><td>${o.n}</td><td><b>${esc(o.name)||q('empty')}</b></td><td>${X.L('t_'+o.kind)}</td><td>${esc(o.ses)}</td><td>${o.why?`<span class="iwhy">${esc(o.why)}</span>`:`<span class="iok">${q('ok')}</span>${o.note?`<small>${o.note}</small>`:''}`}</td></tr>`).join('')}</tbody></table>`:`<p class="inone">${q('noRow')}</p>`}</div>
   ${v.length>SHOW?`<p class="isub">${q('showing')(SHOW,v.length)}</p>`:''}`},
  ()=>`<div class="idone"><h4 tabindex="-1">${q('doneT')(st.done.n)}</h4><p class="isub">${q('doneP')(st.done.skip)}</p><ul>${st.done.by.map(([n,c])=>`<li><span>${esc(n)}</span><b>${c}</b></li>`).join('')}</ul></div>`
 ];
-const FOOT=[()=>btn('sample',q('sample'),'ghost',!openS().length)+btn('close',q('cancel'),'ghost'),
+const FOOT=[()=>btn('sample',q('sample'),'ghost',!openS().length),
  ()=>btn('back',q('back'),'ghost')+btn('rev',q('toRev')),
  ()=>{const n=st.list.filter(o=>!o.why).length;return btn('back',q('back'),'ghost')+btn('go',q('doImp')(n),'',!n)},
  ()=>btn('again',q('again'),'ghost')+btn('see',q('see'))];
 function draw(keep){
- dlg.innerHTML=`<div class="mh"><h3 id="impT">${q('title')}</h3><button type="button" class="pillbtn" data-a="close">${q('close')}</button></div>
+ dlg.innerHTML=`<div class="mh"><h3 id="impT">${q('title')}</h3><button type="button" class="xbtn" data-a="close" aria-label="${q('close')}">×</button></div>
  <div class="mb">${rail()}<div class="ibody">${VIEW[st.step]()}</div><p class="err" role="alert">${esc(st.err)}</p></div><div class="mf">${FOOT[st.step]()}</div>`;
  if(keep){const n=dlg.querySelector(keep);n&&n.focus()}else{const h=dlg.querySelector('h4');h.setAttribute('aria-label',`${q('stepA')(st.step+1,q('steps')[st.step])}, ${h.textContent}`);h.focus()}}
 

@@ -33,18 +33,6 @@ const reveal=()=>{
   h.innerHTML=txt.split(/\s+/).map((w,i)=>`<span class="hw" style="animation-delay:${i*.08}s">${w.replace(/[<&]/g,c=>c==='<'?'&lt;':'&amp;')}</span>`).join(' ');
 };
 
-/* Ticker live di bawah, diambil dari aktivitas terbaru */
-const tick=document.createElement('div');tick.className='hudtick';tick.setAttribute('aria-hidden','true');
-tick.innerHTML='<span class="lv"><b>LIVE</b></span><div class="tr"></div>';document.body.appendChild(tick);
-const fillTick=()=>{
-  let items=[];const X=window.CX;
-  try{if(X&&X.acts)items=X.acts.slice(0,8).map(a=>[a[1],(X.L('acts')||{})[a[2]]||'',a[3],a[4]==='now'?(X.lang==='en'?'now':'baru'):String(a[4]||'')])}catch(e){}
-  const e=s=>String(s).replace(/[<&]/g,c=>c==='<'?'&lt;':'&amp;');
-  if(!items.length)return;
-  const one=items.map(i=>`<span class="it"><b>${e(i[0])}</b><span>${e(i[1])}</span><span class="o">${e(i[2])}</span><em>${e(i[3])}</em></span><span class="sp"></span>`).join('');
-  tick.querySelector('.tr').innerHTML=one+one+one+one;
-};
-
 /* Cincin HUD bersegmen di statistik progres */
 const ring=(pct)=>{const n=36,r=38,c=43;let s='';for(let i=0;i<n;i++){const a0=(i/n)*Math.PI*2-Math.PI/2,a1=a0+(Math.PI*2/n)*.62;
   s+=`<path class="${i/n<pct/100?'seg1':'seg0'}" d="M${c+r*Math.cos(a0)} ${c+r*Math.sin(a0)} A${r} ${r} 0 0 1 ${c+r*Math.cos(a1)} ${c+r*Math.sin(a1)}" fill="none" stroke-width="4"/>`}
@@ -103,6 +91,6 @@ let q=0;const refresh=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;decorate
 new MutationObserver(refresh).observe(document.querySelector('.content')||document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected','hidden']});
 addEventListener('resize',placeTabs);
 addEventListener('hashchange',()=>{runBar();setTimeout(reveal,30);refresh()});
-document.querySelectorAll('.seg.lang button').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{reveal();fillTick();refresh()},30)));
-fillTick();reveal();refresh();runBar();
+document.querySelectorAll('.seg.lang button').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{reveal();refresh()},30)));
+reveal();refresh();runBar();
 }

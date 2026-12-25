@@ -415,7 +415,7 @@ const dScan = $('dScan'); let stream = null, scanning = 0;
 const loadLib = () => window.jsQR ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'jsqr.js'; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('NETWORK')); }; document.head.appendChild(s); });
 async function openScan() {
   const run = ++scanning, msg = m => { $('scanM').textContent = m; };
-  $('scanX').textContent = L('close'); msg(L('scanWait')); dScan.showModal();
+  $('scanX').setAttribute('aria-label', L('close')); msg(L('scanWait')); dScan.showModal();
   let st;
   try {
     [st] = await Promise.all([navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(s => { if (run === scanning) stream = s; else s.getTracks().forEach(t => t.stop()); return s; }), loadLib()]);
@@ -445,7 +445,7 @@ $('scanX').addEventListener('click', () => dScan.close());
 const dAcc = $('dAcc');
 function openAcc() {
   const demo = D.demo;
-  dAcc.innerHTML = `<div class="row"><h2>${L('accT')}</h2><button type="button" class="link" data-act="closeAcc">${L('close')}</button></div>
+  dAcc.innerHTML = `<div class="row"><h2>${L('accT')}</h2><button type="button" class="xbtn" data-act="closeAcc" aria-label="${L('close')}">×</button></div>
   <div class="who">${face(me.name)}<div class="grow"><b>${esc(me.name)}</b><small>${esc(me.email)}</small></div></div>
   ${demo ? `<p class="cap left">${L('swap')}</p><div class="stackv tight">${demo.accounts.filter(a => a.id !== me.id).map(a => `<button type="button" class="card obj" data-acc="${a.id}">${face(a.name)}<div class="grow"><b>${esc(a.name)}</b><small>${esc(a.email)}</small></div></button>`).join('')}</div><button type="button" class="btn ghost" data-act="reset">${L('reset')}</button>` : ''}
   <a class="btn text" href="../index.html">${L('out')}</a>`;

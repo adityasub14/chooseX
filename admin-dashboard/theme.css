@@ -3,82 +3,81 @@
 [hidden]{display:none!important}
 :root{
   --bg:#06080d;--side:#080b12;--panel:#0d121c;--panel2:#131a27;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);
-  --r:22px;--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1)
+  --r:16px;--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1)
 }
-body{font-size:15px;background:
+body{font-size:13px;background:
   radial-gradient(900px 520px at 85% -10%,rgba(47,107,255,.16),transparent 60%),
   radial-gradient(700px 500px at -10% 110%,rgba(120,80,255,.08),transparent 60%),var(--bg);background-attachment:fixed}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
   background-size:64px 64px;mask-image:radial-gradient(ellipse at 70% 0%,#000 10%,transparent 65%);-webkit-mask-image:radial-gradient(ellipse at 70% 0%,#000 10%,transparent 65%)}
-.app{position:relative;z-index:1;grid-template-columns:264px minmax(0,1fr)}
+.app{position:relative;z-index:1;grid-template-columns:220px minmax(0,1fr)}
 
 /* Sidebar: tetap di tempat, tidak ikut tergulir */
-aside{position:fixed;left:0;top:0;bottom:0;width:264px;height:auto;padding:28px 18px 18px;background:rgba(8,11,18,.82);backdrop-filter:blur(14px);border-right:1px solid var(--line);z-index:20}
+aside{position:fixed;left:0;top:0;bottom:0;width:220px;height:auto;padding:20px 14px 14px;background:rgba(8,11,18,.82);backdrop-filter:blur(14px);border-right:1px solid var(--line);z-index:20}
 main{grid-column:2}
-.navlbl{margin:36px 12px 10px}
+
 nav{position:relative;gap:4px}
-nav a{position:relative;z-index:1;min-height:46px;padding:12px 14px;border-radius:12px;transition:color .25s var(--ease)}
+nav a{position:relative;z-index:1;min-height:38px;padding:8px 12px;border-radius:10px;transition:color .25s var(--ease)}
 nav a.on{background:none;box-shadow:none}
 nav a:hover{background:rgba(255,255,255,.04)}
 .navpill{position:absolute;left:0;right:0;top:0;height:46px;border-radius:12px;z-index:0;pointer-events:none;
   background:linear-gradient(90deg,rgba(47,107,255,.28),rgba(47,107,255,.08));box-shadow:inset 0 0 0 1px rgba(110,150,255,.35),0 8px 30px -12px rgba(47,107,255,.6);
   transition:transform .45s var(--spring),opacity .2s}
 
-header{height:72px;padding:0 48px;background:rgba(6,8,13,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);z-index:15}
-.content{padding:40px 48px 56px;gap:28px;max-width:1360px}
+header{height:58px;padding:0 32px;background:rgba(6,8,13,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);z-index:15}
+.content{padding:26px 32px 40px;gap:18px;max-width:1280px}
 .view{display:contents}
 
 /* Kartu kaca */
 .card{border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
   backdrop-filter:blur(10px);transition:border-color .3s var(--ease),transform .4s var(--ease),box-shadow .4s var(--ease)}
-.card:hover{border-color:rgba(255,255,255,.13);box-shadow:0 24px 60px -30px rgba(0,0,0,.8)}
-.ph{padding:26px 28px 18px}
-.ph h2{font-size:23px}
-.ph p{font-size:13px;margin-top:4px}
-.grid2{gap:28px}
-.stats,.strip{gap:20px}
-.stat{padding:26px 28px}
-.stat .lbl{font-size:14px;color:var(--mute)}
-.stat .num{font-size:52px;margin:14px 0 10px}
-.stat small{font-size:13px}
-.stat:hover{transform:translateY(-3px)}
+a.card:hover,button.card:hover{border-color:rgba(143,180,255,.4)}
+.ph{padding:18px 20px 12px}
+.ph h2{font-size:15px}
+.ph p{font-size:12px;margin-top:4px}
+.grid2{gap:18px}
+.stats,.strip{gap:14px}
+.stat{padding:16px 18px}
+.stat .lbl{font-size:12.5px;color:var(--mute)}
+.stat .num{font-size:28px;margin:8px 0 6px}
+.stat small{font-size:12px}
+a.stat:hover,button.stat:hover{transform:translateY(-2px)}
 
 /* Hero dengan kilau bergerak */
-.hero{padding:44px 44px;border-radius:26px;border:1px solid rgba(110,150,255,.25);
+.hero{padding:22px 24px;border-radius:18px;border:1px solid rgba(110,150,255,.25);
   background:radial-gradient(120% 140% at 100% 0%,rgba(47,107,255,.35),transparent 55%),linear-gradient(180deg,#0e1730,#0a1022)}
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(110deg,transparent 30%,rgba(140,175,255,.14) 45%,transparent 60%);transform:translateX(-100%);animation:sheen 7s var(--ease) 1.2s infinite}
 .hero svg{animation:drift 18s linear infinite alternate}
-h1{font-size:clamp(40px,4.6vw,60px)}
-.hero p{font-size:16px;margin-top:6px}
+h1{font-size:clamp(22px,2.2vw,28px)}
 @keyframes sheen{0%{transform:translateX(-100%)}40%,100%{transform:translateX(100%)}}
 @keyframes drift{to{transform:translateX(-40px)}}
 
 /* Tombol */
-.btn{height:48px;border-radius:14px;padding:0 22px;transition:transform .2s var(--ease),background .2s,box-shadow .3s}
+.btn{height:38px;border-radius:10px;padding:0 16px;transition:transform .2s var(--ease),background .2s,box-shadow .3s}
 .btn:not(.ghost):not(.light){box-shadow:0 10px 30px -10px rgba(47,107,255,.7)}
 .btn:hover{transform:translateY(-1px)}
 .btn:active,.mini:active,.fchip:active,.seg button:active,.pillbtn:active{transform:scale(.97)}
-.btn.light{height:38px}
-.mini{height:36px;border-radius:10px;padding:0 14px;transition:transform .15s var(--ease),background .2s}
+.btn.light{height:32px}
+.mini{height:30px;border-radius:8px;padding:0 11px;transition:transform .15s var(--ease),background .2s}
 
 /* Tabel lebih lega */
-th{padding:12px 16px;background:rgba(255,255,255,.025);border-color:var(--line)}
-td{padding:18px 16px;border-color:var(--line)}
-th:first-child,td:first-child{padding-left:28px}
-th:last-child,td:last-child{padding-right:28px}
+th{padding:9px 12px;background:rgba(255,255,255,.025);border-color:var(--line)}
+td{padding:12px 12px;border-color:var(--line)}
+th:first-child,td:first-child{padding-left:20px}
+th:last-child,td:last-child{padding-right:20px}
 tbody tr{transition:background .2s}
 tbody tr:hover td{background:rgba(47,107,255,.05)}
-td b{font-size:14px}
+td b{font-size:12.5px}
 .ticks .t i{transition:background .35s var(--ease)}
 
-.chartbox{padding:0 28px 26px}
+.chartbox{padding:0 20px 18px}
 .stack{height:200px;margin-top:22px}
-.weights{padding:0 28px 28px}
-.acts{padding:0 28px 12px}
-.acts li{padding:16px 0}
-.cgrid{padding:0 28px 28px;gap:16px}
+.weights{padding:0 20px 20px}
+.acts{padding:0 20px 8px}
+.acts li{padding:10px 0}
+.cgrid{padding:0 20px 20px;gap:12px}
 #kCard .cgrid{grid-template-columns:minmax(0,1fr)}
 #kCard .ctile{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;padding:14px 16px;background:rgba(255,255,255,.025)}
 #kCard .ctile .sc{grid-column:auto;border:0;padding:0;flex-direction:column;align-items:flex-end;gap:2px}
@@ -87,19 +86,17 @@ td b{font-size:14px}
 #wCard{display:none}
 .ctile{border-radius:18px;transition:transform .35s var(--ease),border-color .3s}
 .ctile:hover{transform:translateY(-3px);border-color:rgba(110,150,255,.3)}
-.toolbar{padding:18px 28px;gap:12px}
+.toolbar{padding:12px 20px;gap:12px}
 .chips{gap:10px}
 .phead{padding:8px 2px 0}
-.phead h1{font-size:clamp(36px,4vw,52px);margin-bottom:8px}
-.phead p{font-size:15px}
-.tday{padding:6px 28px 12px}
-.rlist{padding:0 28px 16px}
-.rform{padding:0 28px 28px;gap:20px}
-.spanel{padding:8px 28px 24px}
-.tabs{padding:8px 28px 0}
-.sfoot{padding:18px 28px 22px}
-.rules{padding:0 28px 26px;gap:10px}
-.live{padding:20px 28px}
+.phead h1{font-size:clamp(22px,2vw,26px);margin-bottom:8px}
+.tday{padding:4px 20px 10px}
+.rlist{padding:0 20px 12px}
+.rform{padding:0 20px 20px;gap:20px}
+.spanel{padding:4px 20px 16px}
+.tabs{padding:4px 20px 0}
+.sfoot{padding:14px 20px 16px}
+.rules{padding:0 20px 18px;gap:10px}
 
 /* Dialog dan toast: muncul dengan pegas */
 dialog[open]{animation:pop .4s var(--spring)}
@@ -125,13 +122,13 @@ dialog::backdrop{animation:fade .3s ease}
   main{grid-column:1}
   aside{transform:translateX(-100%);transition:transform .35s var(--ease)}
   .app.open aside{transform:none}
-  header{padding:0 16px;height:64px}
+  header{padding:0 14px;height:56px}
   .content{padding:24px 16px 40px;gap:20px}
-  .hero{padding:28px 22px}
-  .ph{padding:20px 18px 14px}.chartbox,.weights,.acts,.cgrid,.toolbar,.tday,.rlist,.rform,.spanel,.rules,.live{padding-left:18px;padding-right:18px}
+  .hero{padding:18px}
+  .ph{padding:16px 16px 10px}.chartbox,.weights,.acts,.cgrid,.toolbar,.tday,.rlist,.rform,.spanel,.rules{padding-left:18px;padding-right:18px}
   .tabs,.sfoot{padding-left:18px;padding-right:18px}
   th:first-child,td:first-child{padding-left:18px}th:last-child,td:last-child{padding-right:18px}
-  .stat{padding:20px}.stat .num{font-size:40px}
+  .stat{padding:14px}.stat .num{font-size:24px}
 }
 @media(prefers-reduced-motion:reduce){
   .hero::after,.hero svg{animation:none}
@@ -139,9 +136,8 @@ dialog::backdrop{animation:fade .3s ease}
   .navpill{transition:none}
 }
 .rowbtns{flex-wrap:nowrap}
-.agroup .avatar{margin-left:-6px;font-size:11px}
 .ctile .sc b{white-space:nowrap}
-#kgrid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+#kgrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 #kgrid .ctile .sc .rank{text-align:right}
 
 /* ---------- Tampilan HP ---------- */
@@ -151,7 +147,7 @@ dialog::backdrop{animation:fade .3s ease}
   .grid2.even{grid-template-columns:minmax(0,1fr)}
   .bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:25;
     background:rgba(13,18,28,.86);backdrop-filter:blur(16px);border:1px solid var(--line2);border-radius:20px;padding:6px;box-shadow:0 18px 40px -12px rgba(0,0,0,.8)}
-  .bnav a,.bnav button{display:grid;place-items:center;min-height:48px;border-radius:14px;border:0;background:none;color:var(--mute);font:500 13px Inter,sans-serif;transition:background .25s var(--ease),color .25s}
+  .bnav a,.bnav button{display:grid;place-items:center;min-height:44px;border-radius:12px;border:0;background:none;color:var(--mute);font:500 12px Inter,sans-serif;transition:background .25s var(--ease),color .25s}
   .bnav .on{background:rgba(47,107,255,.22);color:#fff;box-shadow:inset 0 0 0 1px rgba(110,150,255,.35)}
   .content{padding-bottom:110px}
   .toasts{bottom:calc(88px + env(safe-area-inset-bottom))}
@@ -159,7 +155,6 @@ dialog::backdrop{animation:fade .3s ease}
 }
 @media(max-width:600px){
   header{gap:8px}
-  .crumb{display:none}
   .hdr-r{margin-left:auto}
   .phead{align-items:stretch}
   .phead .acts2{width:100%}.phead .acts2 .btn{flex:1}
@@ -176,7 +171,7 @@ dialog::backdrop{animation:fade .3s ease}
   .tbl tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;padding:18px;border-bottom:1px solid var(--line)}
   .tbl tr:last-child{border-bottom:0}
   .tbl td{display:block;padding:0!important;border:0;background:none!important}
-  .tbl td.hide-sm{display:block}
+  .tbl td.hide-sm{display:none}
   .tbl td[data-l]:not(:first-child)::before{content:attr(data-l);display:block;color:var(--dim);font-size:11px;margin-bottom:4px}
   .tbl td:first-child{grid-column:1/-1}
   .tbl td:last-child:has(.rowbtns){grid-column:1/-1}
@@ -188,9 +183,9 @@ dialog::backdrop{animation:fade .3s ease}
   .ranks td.hide-sm{display:none}
   .ranks td::before{display:none!important}
   .ranks .rk{width:auto;min-width:32px}
-  .stat .num{font-size:36px}
-  .strip .stat .num{font-size:30px}
+  .stat .num{font-size:22px}
+  .strip .stat .num{font-size:20px}
   .toast{padding:10px 8px 10px 14px;border-radius:16px}
-  .toast small{font-size:12px}
-  .codebig{font-size:34px}
+  .toast small{font-size:11.5px}
+  .codebig{font-size:22px}
 }
