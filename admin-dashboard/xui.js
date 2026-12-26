@@ -8,32 +8,23 @@ const U={
 id:{sideMinA:'Ciutkan menu samping',sidePinA:'Sematkan menu samping',q:'Cari sesi, kandidat, atau penilai',qS:'Cari',qA:'Pencarian cepat',gA:'Tindakan',tA:'Buka',aInv:'Undang penilai',aNew:'Buat sesi baru',aCand:'Tambah kandidat',gP:'Halaman',gS:'Sesi',gC:'Kandidat',gE:'Penilai',none:q=>`Tidak ada yang cocok dengan “${q}”`,
   tP:'Halaman',tS:'Sesi',tC:'Kandidat',tE:'Penilai',
   wkT:'Aktivitas Penilaian',range:'Rentang',r7:'7 hari',r20:'20 hari',filt:'Saring status',wkA:'Grafik kapsul skor masuk',
-  up:'naik dari tujuh hari sebelumnya',dn:'turun dari tujuh hari sebelumnya',flat:'sama dengan tujuh hari sebelumnya',scores:'skor',
+  got:'skor masuk',up:n=>`naik ${n}% dari pekan lalu`,dn:n=>`turun ${n}% dari pekan lalu`,scores:'skor',
   fnT:'Alur Penilai',onlyAct:'Hanya sesi aktif',
   fn:['Diundang','Bergabung','Mulai mengajukan','Tugas tuntas'],people:'orang',
   hmT:'Peta Skor per Kriteria',hmTop:n=>`10 teratas dari ${n}`,hmS:'Pilih sesi',cand:'Kandidat',final:'Skor akhir',
-  na:'belum',lo:'Rendah',hi:'Tinggi',evd:n=>`${n} penilai mengajukan`,noC:'Sesi ini belum punya kandidat'},
+  wt:'bobot',na:'belum',lo:'Rendah',hi:'Tinggi',evd:n=>`${n} penilai mengajukan`,noC:'Sesi ini belum punya kandidat'},
 en:{sideMinA:'Collapse the sidebar',sidePinA:'Pin the sidebar',q:'Search sessions, candidates, or evaluators',qS:'Search',qA:'Quick search',gA:'Actions',tA:'Open',aInv:'Invite evaluator',aNew:'Create new session',aCand:'Add candidate',gP:'Pages',gS:'Sessions',gC:'Candidates',gE:'Evaluators',none:q=>`Nothing matches “${q}”`,
   tP:'Page',tS:'Session',tC:'Candidate',tE:'Evaluator',
   wkT:'Evaluation Activity',range:'Range',r7:'7 days',r20:'20 days',filt:'Filter status',wkA:'Capsule chart of scores received',
-  up:'up from the previous seven days',dn:'down from the previous seven days',flat:'same as the previous seven days',scores:'scores',
+  got:'scores received',up:n=>`up ${n}% from last week`,dn:n=>`down ${n}% from last week`,scores:'scores',
   fnT:'Evaluator Flow',onlyAct:'Active sessions only',
   fn:['Invited','Joined','Started submitting','All done'],people:'people',
   hmT:'Score Map by Criterion',hmTop:n=>`Top 10 of ${n}`,hmS:'Choose session',cand:'Candidate',final:'Final score',
-  na:'none',lo:'Low',hi:'High',evd:n=>`${n} evaluators submitted`,noC:'This session has no candidates yet'}
+  wt:'weight',na:'none',lo:'Low',hi:'High',evd:n=>`${n} evaluators submitted`,noC:'This session has no candidates yet'}
 };
 const L=k=>U[X.lang==='en'?'en':'id'][k];
 const loc=()=>X.lang==='en'?'en-GB':'id-ID';
 const num=v=>X.fN(v);
-
-/* ---------- Badge menu ---------- */
-const badges=()=>{
-  const b={sesi:[X.sesi.filter(s=>s.s==='on').length],kandidat:[X.cands.filter(c=>c.sc==null).length,'warn'],tim:[X.evs.filter(e=>e.st==='sent').length]};
-  document.querySelectorAll('#nav a[data-r]').forEach(a=>{let el=a.querySelector('.nbadge');const v=b[a.dataset.r];
-    if(!v||!v[0]){el&&el.remove();return}
-    if(!el){el=document.createElement('span');el.className='nbadge'+(v[1]?' '+v[1]:'');el.setAttribute('aria-hidden','true');a.appendChild(el)}
-    el.textContent=v[0]>99?'99+':v[0]});
-};
 
 /* ---------- Menu samping bisa diciutkan (desktop) ---------- */
 const app=$('app'),side=$('side');
@@ -94,10 +85,10 @@ const drawWeek=()=>{
   const max=Math.max(...v,1),peak=v.indexOf(max),ch=rng===7&&pt?Math.round((tot-pt)/pt*100):null;
   const wd=d=>nd(new Intl.DateTimeFormat(loc(),{weekday:'short'}).format(d)),fd=d=>X.fS(d);
   const lab=(r,i)=>rng===7?wd(r.d):(i===0||i===rng-1||i%5===4?fd(r.d):'');
-  const cls=ch>0?'':ch<0?' dn':'',txt=ch>0?L('up'):ch<0?L('dn'):L('flat');
+  const cls=ch>0?'':ch<0?' dn':'',txt=ch>0?L('up'):L('dn');
   $('xWeek').innerHTML=`<div class="ph"><h2>${L('wkT')}</h2>
     <div class="seg" role="group" aria-label="${L('range')}"><button type="button" data-g="7" aria-pressed="${rng===7}">${L('r7')}</button><button type="button" data-g="20" aria-pressed="${rng===20}">${L('r20')}</button></div></div>
-  <div class="xbig"><b>${tot}</b>${ch?`<span class="trend${cls}" title="${txt}"><em aria-label="${Math.abs(ch)}% ${txt}">${Math.abs(ch)}%</em></span>`:''}</div>
+  <div class="xbig"><b>${tot}</b><span>${L('got')}</span>${ch?`<span class="trend${cls}"><em>${txt(Math.abs(ch))}</em></span>`:''}</div>
   <div class="pills${rng>7?' many':''}" style="grid-template-columns:repeat(${rng},minmax(0,1fr))" role="group" aria-label="${esc(L('wkA')+': '+wk.map((r,i)=>`${fd(r.d)} ${v[i]}`).join(', '))}">${wk.map((r,i)=>{const h=Math.max(v[i]/max*100,v[i]?8:0).toFixed(1);
     return `<div role="img" class="pl${i===rng-1?' now':''}${i===peak?' peak':''}" tabindex="0" data-x="${i}" style="--h:${h}%" aria-label="${esc(fd(r.d))}: ${v[i]} ${L('scores')}"><span class="bub">${v[i]}${rng===7?' '+L('scores'):''}</span><div class="tr"><i style="--k:${rng>7?i/3:i}" data-h="${h}%"></i></div><span>${esc(lab(r,i))}</span></div>`}).join('')}</div>
   <p class="xtip" id="xTip" aria-live="polite"></p>
@@ -119,7 +110,7 @@ const drawFunnel=()=>{
   const p=n=>s[0]?Math.round(n/s[0]*100):0;
   $('xFunnel').innerHTML=`<div class="ph"><h2>${L('fnT')}</h2>
     <button type="button" class="xsw" role="switch" aria-checked="${onlyAct}" id="xAct"><span class="t" aria-hidden="true"></span>${L('onlyAct')}</button></div>
-  <div class="fun">${s.map((n,i)=>`<a class="fs" href="#tim" data-go="${i?'acc':'all'}"><span class="lb">${L('fn')[i]}</span><b>${n}</b>
+  <div class="fun">${s.map((n,i)=>`<a class="fs" href="#tim" data-go="${i?'acc':'all'}"><span class="lb">${L('fn')[i]}</span><b>${n} <small>${L('people')}</small></b>
     <div class="bar" role="img" aria-label="${esc(L('fn')[i])}: ${n}, ${p(n)}%"><i style="--k:${i}" data-h="${p(n)}%"></i></div></a>`).join('')}</div>`;
   $('xAct').onclick=()=>{onlyAct=!onlyAct;drawFunnel()};
   grow($('xFunnel'));
@@ -136,7 +127,7 @@ const drawHeat=()=>{
   $('xHeat').innerHTML=`<div class="ph"><div><h2>${L('hmT')}</h2>${every.length>10?`<p>${L('hmTop')(every.length)}</p>`:''}</div>
     <select class="xsel" id="xHs" aria-label="${L('hmS')}">${S.map((x,i)=>`<option value="${i}"${i===hs?' selected':''}>${esc(x.n)}</option>`).join('')}</select></div>
   <div class="hwrap" tabindex="0">${cs.length?`<div class="hm" style="${cols}" role="table" aria-label="${esc(L('hmT')+', '+S[hs].n)}">
-    <div class="hrw" role="row"><div class="hh" role="columnheader">${L('cand')}</div>${w.map((n,i)=>`<div class="hh c" role="columnheader">${esc(n)} ${K.W[i]}%</div>`).join('')}<div class="hh c" role="columnheader">${L('final')}</div></div>
+    <div class="hrw" role="row"><div class="hh" role="columnheader">${L('cand')}</div>${w.map((n,i)=>`<div class="hh c" role="columnheader">${esc(n)}<small>${L('wt')} ${K.W[i]}%</small></div>`).join('')}<div class="hh c" role="columnheader">${L('final')}</div></div>
     ${cs.map(c=>`<div class="hrw" role="row" data-open="cand" data-id="${c.id}"><div class="rn" role="rowheader" tabindex="0"><b title="${esc(c.n)}, ${L('evd')(c.a)}">${esc(c.n)}</b></div>${
       c.cr?c.cr.map((v,i)=>`<div class="cl" role="cell" style="--a:${a(v)}" title="${esc(c.n)}, ${esc(w[i])}: ${v}">${v}</div>`).join('')+`<div class="cl tot" role="cell">${num(c.sc)}</div>`
           :w.map(()=>`<div class="cl na" role="cell">${L('na')}</div>`).join('')+`<div class="cl na" role="cell">${L('na')}</div>`}</div>`).join('')}
@@ -149,7 +140,7 @@ const drawHeat=()=>{
 const grow=root=>requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('[data-h]').forEach(i=>{i.style.height=i.dataset.h})));
 
 const ph=()=>{q.placeholder=L(innerWidth<600?'qS':'q')};addEventListener('resize',ph);
-const render=()=>{ph();sideSet();q.setAttribute('aria-label',L('qA'));badges();drawWeek();drawFunnel();drawHeat();window.CXmulai&&CXmulai.render()};
+const render=()=>{ph();sideSet();q.setAttribute('aria-label',L('qA'));drawWeek();drawFunnel();drawHeat();window.CXmulai&&CXmulai.render()};
 window.CXui={render};
 render();
 addEventListener('hashchange',()=>{if((location.hash.slice(1)||'beranda')==='beranda'){drawWeek();drawFunnel()}});

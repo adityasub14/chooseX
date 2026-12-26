@@ -21,9 +21,9 @@ id:{
  codeT:'Kode Sesi',validUntil:'Berlaku sampai',status:'Status',active:'Aktif',revoked:'Dicabut',copy:'Salin kode',revoke:'Cabut & buat baru',
  qrNote:'Penilai tetap harus masuk dan terdaftar di sesi ini',qrDemo:'QR ini membuka aplikasi penilai simulasi',copied:'Kode disalin',copyFail:'Tidak bisa menyalin otomatis, salin manual kodenya',
  revokedT:'Kode lama dicabut',revokedD:(c,h)=>`Kode baru ${c} berlaku ${h} jam`,activated:'Sesi diaktifkan',paused:'Sesi dijeda',vTable:'Tabel',vBoard:'Papan',vA:'Tampilan',boardA:'Papan status sesi, seret kartu untuk mengubah status',emptyCol:'Seret sesi ke sini',emptyColT:'Belum ada sesi',dueL:'Tenggat',evL:n=>`${n} penilai`,lockT:'Sesi final terkunci',lockD:'Membuka ulang butuh izin admin dan tercatat di audit',noDraft:'Sesi sudah punya pengajuan, jadi tidak bisa kembali ke draf',toDraft:'Sesi dikembalikan ke draf',finVia:'Finalisasi dilakukan dengan menggeser tombol di jendela detail',moveTo:'Pindahkan ke',finB:'Finalkan',qrFail:'QR belum bisa dimuat, periksa koneksi internet',
- evalBy:(a,b)=>`${a}/${b} penilai`,type:'Jenis',
+ evalBy:(a,b)=>`${a} dari ${b} penilai`,type:'Jenis',
  titleLbl:'Sebutan penilai',customT:'Sebutan kustom',
- invite:t=>`Undang ${t}`,stTotal:'Semua',stAcc:'Diterima',stSent:'Menunggu',stExp:'Kedaluwarsa',
+ invite:t=>`Undang ${t}`,stTotal:'penilai',stAcc:'sudah bergabung',stSent:'menunggu jawaban',stExp:'undangan kedaluwarsa',
  thPerson:'Nama',thSess:'Sesi',thInv:'Undangan',thProg2:'Tugas selesai',acc:'Diterima',sent:'Terkirim',exp:'Kedaluwarsa',
  resend:'Kirim ulang',copyLink:'Salin tautan',
  invT:t=>`Undang ${t}`,invB:'Undang',noEvT:'Belum ada penilai',invNoS:'Undangan selalu terhubung ke satu sesi, jadi buat sesi dulu',emailQ:'Email penilai',forS:'Untuk sesi',invMore:'Undang penilai lain',invLater:'Penilai baru bisa menilai setelah sesi diaktifkan',mailT:'Undangan Terkirim',email:'Email',name:'Nama (opsional)',method:'Cara undang',viaLink:'Tautan',viaEmail:'Email',
@@ -79,9 +79,9 @@ en:{
  codeT:'Session Code',validUntil:'Valid until',status:'Status',active:'Active',revoked:'Revoked',copy:'Copy code',revoke:'Revoke and renew',
  qrNote:'Evaluators must still sign in and be assigned to this session',qrDemo:'This QR opens the simulated evaluator app',copied:'Code copied',copyFail:'Could not copy automatically, copy the code manually',
  revokedT:'Old code revoked',revokedD:(c,h)=>`New code ${c} is valid for ${h} hours`,activated:'Session activated',paused:'Session paused',vTable:'Table',vBoard:'Board',vA:'View',boardA:'Session status board, drag a card to change its status',emptyCol:'Drag a session here',emptyColT:'No sessions yet',dueL:'Deadline',evL:n=>`${n} evaluators`,lockT:'Final sessions are locked',lockD:'Reopening needs admin permission and is recorded in the audit log',noDraft:'This session already has submissions, so it cannot go back to draft',toDraft:'Session moved back to draft',finVia:'Finalize by sliding the button in the detail window',moveTo:'Move to',finB:'Finalize',qrFail:'The QR could not load, check your internet connection',
- evalBy:(a,b)=>`${a}/${b} evaluators`,type:'Type',
+ evalBy:(a,b)=>`${a} of ${b} evaluators`,type:'Type',
  titleLbl:'Evaluator title',customT:'Custom title',
- invite:t=>`Invite ${t}`,stTotal:'All',stAcc:'Accepted',stSent:'Waiting',stExp:'Expired',
+ invite:t=>`Invite ${t}`,stTotal:'invited',stAcc:'joined',stSent:'waiting to accept',stExp:'invitations expired',
  thPerson:'Name',thSess:'Sessions',thInv:'Invitation',thProg2:'Tasks done',acc:'Accepted',sent:'Sent',exp:'Expired',
  resend:'Resend',copyLink:'Copy link',
  invT:t=>`Invite ${t}`,invB:'Invite',noEvT:'No evaluators yet',invNoS:'Every invitation belongs to a session, so create a session first',emailQ:'Evaluator email',forS:'For session',invMore:'Invite another evaluator',invLater:'Evaluators can only score once the session is active',mailT:'Invitation Sent',email:'Email',name:'Name (optional)',method:'Invite by',viaLink:'Link',viaEmail:'Email',
@@ -191,7 +191,7 @@ function board(list){
   <div class="kl">${xs.map(x=>{const pc=x.t?Math.round(x.d/x.t*100):0;return `<article class="kc${k==='final'?' lock':''}" draggable="${k!=='final'}" data-ks="${x.i}" tabindex="0" role="button" data-open="ses" data-i="${x.i}" aria-label="${esc(x.n)}, ${X.L(k)}">
    <div class="kt"><span class="kcat">${esc(X.L('c_'+x.k))}</span><span class="code">${x.code}</span></div>
    <b>${esc(x.n)}</b>
-   <div class="kp"><div class="kbar"><i style="width:${pc}%"></i></div><span>${x.d}/${x.t}</span></div>
+   <div class="kp"><div class="kbar"><i style="width:${pc}%"></i></div><span>${x.d} ${X.L("of")} ${x.t}</span></div>
    <div class="km"><span>${t('evL')(x.ev)}</span><span>${t('dueL')} ${x.due?X.fS(parseD(x.due)):X.L('noDue')}</span></div>
    <div class="kf">${x.s==='final'?'':`<button class="mini" data-invs="${x.i}">${t('invB')}</button>`}${k==='final'?`<span class="klock">${t('locked')}</span>`:NEXT[k].map(n=>`<button class="mini${n==='on'?' pri':''}" data-mv="${x.i}" data-to="${n}" aria-label="${t('moveTo')} ${X.L(n)}">${t({on:'activate',pause:'pauseB',final:'finB'}[n])}</button>`).join('')}</div>
   </article>`}).join('')}<div class="kdrop">${t(matchMedia('(hover:hover)').matches?'emptyCol':'emptyColT')}</div></div></div>`}).join('')}</div>`;
@@ -252,7 +252,7 @@ function pTim(){
  const cnt=s=>s==='all'?EV.length:EV.filter(e=>e.st===s).length;
  const rows=EV.map((e,i)=>({...e,i})).filter(e=>(st.f==='all'||e.st===st.f)&&(e.n+e.e).toLowerCase().includes(st.q.toLowerCase()));
  host.innerHTML=head(t('timT')(T0),EV.length?`<button class="btn" data-act="inv">${t('invite')(T0)}</button>`:'')+
- (EV.length?`<section class="strip" role="group" aria-label="${t('thInv')}">${[['stTotal','all'],['stAcc','acc'],['stSent','sent'],['stExp','exp']].map(([l,s])=>`<button type="button" class="card stat" data-tf="${s}" aria-pressed="${st.f===s}"><span class="lbl">${t(l)}</span><span class="num">${String(cnt(s)).padStart(2,'0')}</span></button>`).join('')}</section>
+ (EV.length?`<section class="strip" role="group" aria-label="${t('thInv')}">${[['stTotal','all'],['stAcc','acc'],['stSent','sent'],['stExp','exp']].map(([l,s])=>`<button type="button" class="card stat" data-tf="${s}" aria-pressed="${st.f===s}"><span class="num"><b>${cnt(s)}</b> ${t(l)}</span></button>`).join('')}</section>
 <section class="card"><div class="toolbar"><input type="search" id="tq" placeholder="${t('search')}" value="${esc(st.q)}" aria-label="${t('search')}"></div>
   ${rows.length?`<div class="tscroll"><table class="tbl"><thead><tr><th>${t('thPerson')}</th><th class="hide-sm">${t('thSess')}</th><th>${t('thInv')}</th><th class="hide-sm">${t('thProg2')}</th><th style="text-align:right">${t('thAct')}</th></tr></thead><tbody>
   ${rows.map(e=>`<tr tabindex="0" data-open="ev" data-e="${esc(e.e)}"><td><div class="person"><span class="avatar" style="background:${X.hueOf(e.n)};color:#fff">${esc(X.initials(e.n))}</span><div><b>${esc(e.n)}</b><small>${esc(e.e)}</small></div></div></td>
@@ -355,7 +355,7 @@ function pHasil(){
  host.innerHTML=head(t('hasilT'),`<button class="btn ghost" data-act="editw">${X.L('setW')}</button><button class="btn" data-act="present">${t('present')}</button>`)+
  `<section class="card"><div class="toolbar"><select id="hs" aria-label="${t('session')}">${X.sesi.map((x,i)=>`<option value="${i}"${i===S.hasil.s?' selected':''}>${esc(x.n)}</option>`).join('')}</select>
   <span class="${fin?'badge-final':'badge-prov'}">${fin?t('fin'):t('prov')}</span>
-  <span class="tmeta">${t('progressL')}: ${ses.d}/${ses.t}</span></div>
+  <span class="tmeta">${t('progressL')}: ${ses.d} ${X.L("of")} ${ses.t}</span></div>
   <div class="ph" style="padding-bottom:6px"><h2>${t('visibility')}</h2>
   <div class="seg" role="group" aria-label="${t('visibility')}">${['priv','live','final'].map(v=>`<button type="button" data-vis="${v}" title="${t(v==='priv'?'vPrivD':v==='live'?'vLiveD':'vFinalD')}" aria-pressed="${vis===v}">${t(v==='priv'?'vPriv':v==='live'?'vLive':'vFinal')}</button>`).join('')}</div></div>
   ${list.length?`<div class="tscroll"><table class="tbl ranks"><thead><tr><th>${t('thRank')}</th><th>${t('thCand')}</th><th>${t('thScore')}</th><th class="hide-sm">${t('thCrit')}</th><th class="hide-sm">${t('thSub')}</th></tr></thead><tbody>
@@ -382,7 +382,7 @@ function drawPresent(){
  pres.innerHTML=`<div class="top"><img src="${document.querySelector('.brand img').src}" alt=""><div class="tt"><small>${esc(org)}</small><h2>${esc(ses.n)}</h2></div>
   <div class="meta"><span class="${fin?'badge-final':'badge-prov'}">${fin?t('fin'):t('prov')}</span>${fin?'':`<span class="pill p-${ses.s}" aria-label="${t('liveSt')}: ${X.L(ses.s)}">${X.L(ses.s)}</span>`}<button type="button" class="pillbtn px" data-x aria-label="${t('exit')}">×</button></div></div>
   ${view.length?`<ol class="rows">${view.map(x=>`<li class="row${x.r===1?' lead':''}"><span class="n">${x.shared?'='+x.r:x.r}</span>${X.ppHTML(x.c,0)}<div class="who"><b>${esc(x.c.n)}</b>${x.shared?`<small>${t('sharedRank')}</small>`:''}<div class="barp" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,x.w)).toFixed(1)}%"></i></div></div><span class="s">${nfx(x.w)}</span></li>`).join('')}</ol>`:`<div class="none"><b>${t('noCand')}</b></div>`}
-  <div class="foot"><div class="prog"><span>${t('progressL')}</span><div class="pbar" role="progressbar" aria-label="${t('progressL')}" aria-valuemin="0" aria-valuemax="${ses.t}" aria-valuenow="${ses.d}"><i style="width:${pc}%"></i></div><b>${ses.d}/${ses.t}</b></div>
+  <div class="foot"><div class="prog"><span>${t('progressL')}</span><div class="pbar" role="progressbar" aria-label="${t('progressL')}" aria-valuemin="0" aria-valuemax="${ses.t}" aria-valuenow="${ses.d}"><i style="width:${pc}%"></i></div><b>${ses.d} ${X.L("of")} ${ses.t}</b></div>
   ${pgs>1?`<div class="pgr"><button type="button" class="pillbtn" data-pg="-1" aria-label="${t('prev')}">‹</button><span>${t('pageOf')(presPg+1,pgs)}</span><button type="button" class="pillbtn" data-pg="1" aria-label="${t('next')}">›</button></div>`:''}
   <div class="inf"><span>${t('lastUpd')} ${now}</span></div></div>`;
  pres.setAttribute('aria-label',`${t('present')}, ${ses.n}`);pres.querySelector('[data-x]').onclick=closePresent;

@@ -452,7 +452,7 @@ id:{grpMenu:'Menu',grpGen:'Umum',logout:'Keluar',nav:'Navigasi',team:'Tim Operas
  fTitle:'Sebutan penilai',assessor:'Asesor',panelist:'Panelis',judge:'Juri',custom:'Kustom',fTarget:'Target penilaian',
  fCustom:'Sebutan kustom',cancel:'Batal',save:'Buat sesi',more:'Opsi lain',
  menu:['Beranda','Sesi Penilaian','Kandidat & Objek','Tim Penilai','Hasil Penilaian','Laporan','Audit','Pengaturan'],
- st:[['Sesi','final'],['Sesi Aktif','tenggat minggu ini'],['Penilai','bergabung'],['Penilaian Selesai',n=>`dari ${n}`]],
+ of:'dari',st:[['sesi','sudah final','belum ada yang final'],['sesi aktif','tenggat minggu ini','tidak ada tenggat minggu ini'],['penilai','sudah bergabung','belum ada yang bergabung'],['','penilaian selesai']],
  on:'Aktif',draft:'Draf',final:'Final',pause:'Dijeda',evDone:'penilaian selesai',slideFin:'Geser untuk finalisasi',finalized:'Hasil sudah final dan terkunci',notReady:n=>`${n} penilaian belum selesai, belum bisa difinalkan`,finToast:'Hasil difinalkan dan dikunci',finHint:'Setelah final, semua penilaian terkunci',noDue:'Belum diatur',meter:(d,t)=>`${d} dari ${t} penilaian`,
  ser:['Final','Draf','Dibuka ulang','Menunggu sinkron','Ditolak validasi'],scores:'skor',
  w:['Kualitas layanan','Harga penawaran','Pengalaman','Legalitas','Keberlanjutan'],valid:'Valid',must:'Harus 100%',comp:'Komposisi bobot',
@@ -466,7 +466,7 @@ id:{grpMenu:'Menu',grpGen:'Umum',logout:'Keluar',nav:'Navigasi',team:'Tim Operas
  setWT:'Atur Kriteria dan Bobot',saveW:'Simpan kriteria',wSes:'Sesi',wName:n=>`Nama kriteria ${n}`,wAdd:'Tambah kriteria',wDel:'Hapus',wLock:'Terkunci karena sudah ada nilai masuk atau sesi ditutup',eWN:'Nama kriteria minimal 2 karakter',eWD:'Ada dua kriteria dengan nama yang sama',dec:'Kurangi',inc:'Tambah',eW:n=>`Total bobot sekarang ${n}%, harus tepat 100%`,wSaved:'Kriteria disimpan',
  cands:'Kandidat & Objek',addC:'Tambah kandidat',dlgCT:'Tambah Kandidat atau Objek',
  pick:'Pilih foto',rmPhoto:'Hapus foto',photoHint:'JPG, PNG, WebP, maksimal 5 MB',cName:'Nama kandidat atau objek',
- cType:'Jenis',cSess:'Sesi',t_person:'Orang',t_company:'Perusahaan',t_project:'Proyek',t_product:'Produk',prov:'sementara',finS:'final',noScore:'belum dinilai',rank:n=>`#${n}`,
+ cType:'Jenis',cSess:'Sesi',t_person:'Orang',t_company:'Perusahaan',t_project:'Proyek',t_product:'Produk',prov:'sementara',finS:'final',noScore:'belum dinilai',rank:n=>`Peringkat ${n}`,
  chg:'Ganti foto',chgA:n=>`Ganti foto profil ${n}`,ppA:n=>`Foto profil ${n}`,eType:'Gunakan foto JPG, PNG, atau WebP',eSize:'Ukuran foto maksimal 5 MB',eRead:'Foto tidak bisa dibaca, coba file lain',
  eCName:'Nama minimal 2 karakter',noSes:'Belum ada sesi yang terbuka',noSesP:'Buat sesi lebih dulu, lalu tambahkan kandidat',cAdded:'Kandidat ditambahkan',photoOk:'Foto profil diperbarui',savedD:(n,j)=>`${n}, sebutan penilai ${j}`,langSet:'Bahasa diubah ke Bahasa Indonesia'},
 en:{grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navigation',team:'Operations Team',ws:'Workspace',home:'Home',openMenu:'Open navigation menu',notif:'Notifications',notifA:'Notifications, 3 unread',aMain:'Main navigation',aHome:'chooseX home',aAcct:'Account menu',aStats:'Statistics',
@@ -480,7 +480,7 @@ en:{grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navigation',team:'Oper
  fTitle:'Evaluator title',assessor:'Assessor',panelist:'Panelist',judge:'Judge',custom:'Custom',fTarget:'Evaluation target',
  fCustom:'Custom title',cancel:'Cancel',save:'Create session',more:'More options',
  menu:['Home','Evaluation Sessions','Candidates & Objects','Evaluator Team','Results','Reports','Audit','Settings'],
- st:[['Sessions','final'],['Active Sessions','due this week'],['Evaluators','joined'],['Evaluations Done',n=>`of ${n}`]],
+ of:'of',st:[['sessions','are final','none final yet','session','is final'],['active sessions','due this week','none due this week','active session'],['evaluators','have joined','none joined yet','evaluator','has joined'],['','evaluations done']],
  on:'Active',draft:'Draft',final:'Final',pause:'Paused',evDone:'evaluations completed',slideFin:'Slide to finalize',finalized:'Results are final and locked',notReady:n=>`${n} evaluations incomplete, cannot finalize yet`,finToast:'Results finalized and locked',finHint:'Once final, all evaluations are locked',noDue:'Not set',meter:(d,t)=>`${d} of ${t} evaluations`,
  ser:['Final','Draft','Reopened','Awaiting sync','Failed validation'],scores:'scores',
  w:['Service quality','Bid price','Experience','Legal compliance','Sustainability'],valid:'Valid',must:'Must be 100%',comp:'Weight breakdown',
@@ -494,7 +494,7 @@ en:{grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navigation',team:'Oper
  setWT:'Edit Criteria and Weights',saveW:'Save criteria',wSes:'Session',wName:n=>`Criterion ${n} name`,wAdd:'Add criterion',wDel:'Remove',wLock:'Locked because a score is in or the session is closed',eWN:'Criterion names need at least 2 characters',eWD:'Two criteria share the same name',dec:'Decrease',inc:'Increase',eW:n=>`Total weight is ${n}%, it must be exactly 100%`,wSaved:'Criteria saved',
  cands:'Candidates & Objects',addC:'Add candidate',dlgCT:'Add Candidate or Object',
  pick:'Choose photo',rmPhoto:'Remove photo',photoHint:'JPG, PNG, WebP, up to 5 MB',cName:'Candidate or object name',
- cType:'Type',cSess:'Session',t_person:'Person',t_company:'Company',t_project:'Project',t_product:'Product',prov:'provisional',finS:'final',noScore:'not scored yet',rank:n=>`#${n}`,
+ cType:'Type',cSess:'Session',t_person:'Person',t_company:'Company',t_project:'Project',t_product:'Product',prov:'provisional',finS:'final',noScore:'not scored yet',rank:n=>`Rank ${n}`,
  chg:'Change photo',chgA:n=>`Change profile photo for ${n}`,ppA:n=>`Profile photo of ${n}`,eType:'Use a JPG, PNG, or WebP photo',eSize:'Photo must be 5 MB or smaller',eRead:'The photo could not be read, try another file',
  eCName:'Name must be at least 2 characters',noSes:'No open session yet',noSesP:'Create a session first, then add candidates',cAdded:'Candidate added',photoOk:'Profile photo updated',savedD:(n,j)=>`${n}, evaluator title ${j}`,langSet:'Language changed to English'}
 };
@@ -550,15 +550,14 @@ const drawStatic=()=>{
   {const R=(location.hash.slice(1)||'beranda'),a=i=>{const h=ROUTES[i];return `<a href="#${h}" data-r="${h}"${h===R?' class="on" aria-current="page"':''}><span>${L('menu')[i]}</span></a>`};
    $('nav').innerHTML=`<div class="navlbl">${L('grpMenu')}</div>${[0,1,2,3,4,5].map(a).join('')}<div class="navlbl">${L('grpGen')}</div>${[6,7].map(a).join('')}<a href="../index.html" class="out"><span>${L('logout')}</span></a>`}
   };
-const pad2=n=>String(n).padStart(2,'0');
 const drawStats=()=>{
   const act=sesi.filter(x=>x.s==='on'),wk=new Date(today);wk.setDate(wk.getDate()+7);
   const soon=act.filter(x=>x.due&&parseD(x.due)<=wk).length,D=sesi.reduce((a,x)=>a+x.d,0),Tt=sesi.reduce((a,x)=>a+x.t,0);
-  const v=[[sesi.length,sesi.filter(x=>x.s==='final').length],[act.length,soon],[evs.length,evs.filter(e=>e.st==='acc').length],[D,Tt?Math.round(D/Tt*100)+'%':'0%',Tt]];
-  $('stats').innerHTML=v.map(([n,d,x],i)=>{const [t,s]=L('st')[i];
-  return `<a class="card stat" href="#${['sesi','sesi','tim','hasil'][i]}" data-go="${['all','on','all',''][i]}"><div class="lbl">${t}</div><div class="num">${pad2(n)}</div><small><b${i===3?' class="g"':''}>${d}</b> ${typeof s==='function'?s(x):s}</small></a>`}).join('')};
+  const v=[[sesi.length,sesi.filter(x=>x.s==='final').length],[act.length,soon],[evs.length,evs.filter(e=>e.st==='acc').length],[D,Tt]];
+  $('stats').innerHTML=v.map(([n,d],i)=>{const [u,s,no,u1,s1]=L('st')[i];
+  return `<a class="card stat" href="#${['sesi','sesi','tim','hasil'][i]}" data-go="${['all','on','all',''][i]}"${i===3?` data-pct="${d?Math.round(n/d*100):0}"`:''}><div class="num"><b>${n}</b> ${i===3?`${L('of')} ${d}`:n===1&&u1||u}</div><small>${i===3?s:d?`${d} ${d===1&&s1||s}`:no}</small></a>`}).join('')};
 const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-const ticks=(d,t,n=30)=>{const f=t?Math.round(d/t*n):0;let h='';for(let k=0;k<n;k++)h+=`<i${k<f?' class="f"':''}></i>`;return `<div class="ticks" role="meter" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${d}" aria-label="${L('meter')(d,t)}"><div class="t">${h}</div><span>${d}/${t}</span></div>`};
+const ticks=(d,t,n=30)=>{const f=t?Math.round(d/t*n):0;let h='';for(let k=0;k<n;k++)h+=`<i${k<f?' class="f"':''}></i>`;return `<div class="ticks" role="meter" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${d}" aria-label="${L('meter')(d,t)}"><div class="t">${h}</div><span>${d} ${L('of')} ${t}</span></div>`};
 const drawSesi=()=>{
   const act=sesi.filter(x=>x.s==='on');
   $('sesi').innerHTML=act.slice(0,4).map(x=>`<tr tabindex="0" data-s="${sesi.indexOf(x)}"><td><b>${esc(x.n)}</b><small>${esc(L('c_'+x.k))}</small></td><td><span class="pill p-${x.s}">${L(x.s)}</span></td><td class="hide-sm">${ticks(x.d,x.t)}</td><td class="due hide-sm">${x.due?fD(parseD(x.due)):L('noDue')}</td></tr>`).join('');
@@ -669,7 +668,7 @@ const dlgS=$('dlgS'),sl=$('slide'),knob=$('knob');let cur=null;
 const openS=i=>{cur=sesi[i];const x=cur,left=x.t-x.d,can=x.s!=='final'&&x.t>0&&left===0;
   $('dlgST').textContent=x.n;$('sCat').textContent=L('c_'+x.k);
   $('sPill').className='pill p-'+x.s;$('sPill').textContent=L(x.s);
-  $('sNum').textContent=`${x.d}/${x.t}`;$('sOf').textContent=L('evDone');
+  $('sNum').textContent=`${x.d} ${L("of")} ${x.t}`;$('sOf').textContent=L('evDone');
   $('sTicks').innerHTML=ticks(x.d,x.t,48).replace('class="ticks"','class="ticks lg"');
   $('sWarn').hidden=!left||x.s==='final';$('sWarn').textContent=L('notReady')(left);
   sl.className='slide'+(can?'':' off')+(x.s==='final'?' done':'');knob.disabled=!can;setPos(x.s==='final'?1:0);

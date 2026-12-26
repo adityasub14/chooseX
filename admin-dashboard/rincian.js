@@ -4,8 +4,8 @@
 {
 const X=window.CX,esc=X.esc;
 const D={
-id:{score:'Skor',photo:'Ganti foto',ses:'Sesi',tasks:'Tugas selesai',again:'Kirim ulang',by:(a,b)=>`${a}/${b} penilai`,acc:'Diterima',sent:'Terkirim',exp:'Kedaluwarsa'},
-en:{score:'Score',photo:'Change photo',ses:'Session',tasks:'Tasks done',again:'Resend',by:(a,b)=>`${a}/${b} evaluators`,acc:'Accepted',sent:'Sent',exp:'Expired'}};
+id:{score:'Skor',photo:'Ganti foto',ses:'Sesi',tasks:'Tugas selesai',again:'Kirim ulang',by:(a,b)=>`${a} dari ${b} penilai`,acc:'Diterima',sent:'Terkirim',exp:'Kedaluwarsa'},
+en:{score:'Score',photo:'Change photo',ses:'Session',tasks:'Tasks done',again:'Resend',by:(a,b)=>`${a} of ${b} evaluators`,acc:'Accepted',sent:'Sent',exp:'Expired'}};
 const t=k=>D[X.lang==='en'?'en':'id'][k];
 const dlg=document.createElement('dialog');dlg.className='rinci';dlg.setAttribute('aria-labelledby','rnT');document.body.appendChild(dlg);
 const top=(pic,name,sub)=>`<div class="mh"><div class="rnh">${pic}<div><h3 id="rnT">${esc(name)}</h3><small>${sub}</small></div></div><button type="button" class="xbtn" data-x aria-label="${X.L('close')}">×</button></div>`;
@@ -30,7 +30,7 @@ function cand(id){
 function ev(mail){
   const e=X.evs.find(x=>x.e===mail);if(!e)return;
   show(top(`<span class="avatar" style="background:${X.hueOf(e.n)};color:#fff">${esc(X.initials(e.n))}</span>`,e.n,esc(e.e))+`<div class="mb">
-    <div class="rnk"><b>${e.d}/${e.tot}</b><span>${t('tasks')}</span><span class="r pill p-${e.st}">${t(e.st)}</span></div>
+    <div class="rnk"><b>${e.d} ${X.L('of')} ${e.tot}</b><span>${t('tasks')}</span><span class="r pill p-${e.st}">${t(e.st)}</span></div>
     ${e.ss.map(sesRow).join('')}</div>${e.st==='acc'?'':`<div class="mf"><button type="button" class="btn" data-again>${t('again')}</button></div>`}`);
   const b=dlg.querySelector('[data-again]');if(b)b.onclick=()=>{dlg.close();window.CXpages.resend(mail)};
 }

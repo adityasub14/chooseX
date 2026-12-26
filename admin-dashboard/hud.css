@@ -57,8 +57,6 @@ a.card:hover::after,button.card:hover::after,.ctile:hover::after{opacity:.85}
 
 /* Garis bawah angka statistik yang berjalan */
 .stat .num{position:relative}
-.stat .hline{display:block;height:2px;border-radius:1px;background:rgba(143,180,255,.14);overflow:hidden;margin:2px 0 10px}
-.stat .hline i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f6bff,#9cc0ff);box-shadow:0 0 8px rgba(77,134,255,.8);transition:width 1.2s cubic-bezier(.22,1,.36,1)}
 
 /* Baris tabel: sapuan cahaya saat disorot */
 .tbl tbody tr{position:relative;transition:background .3s}

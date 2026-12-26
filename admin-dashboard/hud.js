@@ -37,24 +37,9 @@ const reveal=()=>{
 const ring=(pct)=>{const n=36,r=38,c=43;let s='';for(let i=0;i<n;i++){const a0=(i/n)*Math.PI*2-Math.PI/2,a1=a0+(Math.PI*2/n)*.62;
   s+=`<path class="${i/n<pct/100?'seg1':'seg0'}" d="M${c+r*Math.cos(a0)} ${c+r*Math.sin(a0)} A${r} ${r} 0 0 1 ${c+r*Math.cos(a1)} ${c+r*Math.sin(a1)}" fill="none" stroke-width="4"/>`}
   return `<svg viewBox="0 0 86 86">${s}<g class="rot"><circle cx="43" cy="43" r="30" fill="none" stroke="rgba(143,180,255,.25)" stroke-width="1" stroke-dasharray="14 9"/></g></svg><b>${pct}%</b>`};
-/* Panjang garis dari data asli: persen di kartu, bagian dari angka kartu, atau porsi dari kartu pertama di grup */
-const nOf=el=>parseInt(String(el&&el.textContent||'').replace(/\D/g,''),10);
-const statPct=(st,num)=>{
-  const g=st.querySelector('small b.g');if(g){const v=parseInt(g.textContent,10);if(isFinite(v))return v}
-  const n=nOf(num),b=st.querySelector('small b');const bv=nOf(b);
-  if(b&&isFinite(bv)&&n>0&&bv<=n)return Math.round(bv/n*100);
-  const first=st.parentElement&&st.parentElement.querySelector('.stat .num');const f=nOf(first);
-  if(first&&first!==num&&f>0&&isFinite(n))return Math.min(100,Math.round(n/f*100));
-  return 100};
 const decorateStats=()=>{
-  document.querySelectorAll('.stat').forEach(st=>{
-    const num=st.querySelector('.num');
-    if(num&&!st.querySelector('.hline')){const l=document.createElement('span');l.className='hline';l.innerHTML='<i></i>';num.after(l);
-      const pct=statPct(st,num);
-      requestAnimationFrame(()=>requestAnimationFrame(()=>{l.firstChild.style.width=pct+'%'}))}
-    const g=st.querySelector('small b.g');
-    if(g&&!st.querySelector('.hring')){const pct=parseInt(g.textContent,10);if(isFinite(pct)){const r=document.createElement('div');r.className='hring';r.setAttribute('aria-hidden','true');r.innerHTML=ring(pct);st.appendChild(r);st.classList.add('has-ring')}}
-  });
+  document.querySelectorAll('.stat[data-pct]').forEach(st=>{if(st.querySelector('.hring'))return;
+    const r=document.createElement('div');r.className='hring';r.setAttribute('aria-hidden','true');r.innerHTML=ring(+st.dataset.pct);st.appendChild(r);st.classList.add('has-ring')});
 };
 
 /* Cincin dekoratif di hero beranda */
