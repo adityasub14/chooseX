@@ -964,7 +964,7 @@ p{text-wrap:pretty}
   .links.open .only-m{display:flex!important}
 }
 </style>
-<link rel="stylesheet" href="lib/alat.css?v=1">
+<link rel="stylesheet" href="lib/alat.css?v=2">
 </head>
 <body>
 <a class="tomain" href="#lapangan" data-i="toMain">Langsung ke isi</a>
@@ -1831,14 +1831,14 @@ function observe(){document.querySelectorAll('.rv:not(.in)').forEach(e=>io.obser
 qr();bars();apply();requestAnimationFrame(frame);
 if(!RM)setInterval(tick,2600);setInterval(upd,1000);
 </script>
-<script src="lib/alat.js?v=1"></script>
+<script src="lib/alat.js?v=2"></script>
 <script>
 /* Tombol samping halaman depan, membuka alat dari lib/alat.js */
 (function(){
   const TX={
-    id:{open:'Buka Alat Cepat',close:'Tutup Alat Cepat',sub:'Alat Cepat',
+    id:{open:'Buka Toolkit',close:'Tutup Toolkit',sub:'Toolkit',
       dash:'Dasbor demo',seen:n=>`Terbaca ${n}%`,go:'Buka',acc:'Akun',accS:'Masuk ke chooseX',top:'Kembali ke atas'},
-    en:{open:'Open quick tools',close:'Close quick tools',sub:'Quick tools',
+    en:{open:'Open Toolkit',close:'Close Toolkit',sub:'Toolkit',
       dash:'Dashboard',seen:n=>`${n}% read`,go:'Open',acc:'Account',accS:'Sign in to chooseX',top:'Back to top'}};
   const X=k=>TX[lang][k];
   const A=window.CXalat;
