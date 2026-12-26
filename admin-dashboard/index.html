@@ -460,7 +460,7 @@ id:{grpMenu:'Menu',grpGen:'Umum',logout:'Keluar',nav:'Navigasi',team:'Tim Operas
  ago:t=>t==='now'?'Baru saja':`Hari ini, ${t}`,
  tClose:'Tutup notifikasi',syncFail:'Sinkronisasi gagal',syncFailD:'2 skor dari Raka Pratama belum terkirim',retry:'Coba lagi',
  syncing:'Menyinkronkan',syncingD:'Mengirim ulang 2 skor tertunda',synced:'Sinkron berhasil',syncedD:'2 skor dari Raka Pratama sudah tersimpan di server',
- n3:'3 notifikasi baru',n3D:'2 penilaian selesai, 1 sesi mendekati tenggat',wD:'Halaman konfigurasi kriteria menyusul di tahap berikutnya',
+ wD:'Halaman konfigurasi kriteria menyusul di tahap berikutnya',
  e1:'Nama sesi minimal 3 karakter',e2:'Target penilaian harus antara 1 dan 999',e3:'Isi sebutan kustom untuk penilai',
  saved:'Sesi dibuat',topC:'Kandidat Teratas',
  setWT:'Atur Kriteria dan Bobot',saveW:'Simpan kriteria',wSes:'Sesi',wName:n=>`Nama kriteria ${n}`,wAdd:'Tambah kriteria',wDel:'Hapus',wLock:'Terkunci karena sudah ada nilai masuk atau sesi ditutup',eWN:'Nama kriteria minimal 2 karakter',eWD:'Ada dua kriteria dengan nama yang sama',dec:'Kurangi',inc:'Tambah',eW:n=>`Total bobot sekarang ${n}%, harus tepat 100%`,wSaved:'Kriteria disimpan',
@@ -488,7 +488,7 @@ en:{grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navigation',team:'Oper
  ago:t=>t==='now'?'Just now':`Today, ${t.replace('.',':')}`,
  tClose:'Close notification',syncFail:'Sync failed',syncFailD:'2 scores from Raka Pratama were not sent',retry:'Retry',
  syncing:'Syncing',syncingD:'Resending 2 pending scores',synced:'Sync complete',syncedD:'2 scores from Raka Pratama are saved on the server',
- n3:'3 new notifications',n3D:'2 evaluations completed, 1 session nearing its deadline',wD:'The criteria setup page comes in the next phase',
+ wD:'The criteria setup page comes in the next phase',
  e1:'Session name must be at least 3 characters',e2:'Evaluation target must be between 1 and 999',e3:'Enter a custom evaluator title',
  saved:'Session created',topC:'Top Candidates',
  setWT:'Edit Criteria and Weights',saveW:'Save criteria',wSes:'Session',wName:n=>`Criterion ${n} name`,wAdd:'Add criterion',wDel:'Remove',wLock:'Locked because a score is in or the session is closed',eWN:'Criterion names need at least 2 characters',eWD:'Two criteria share the same name',dec:'Decrease',inc:'Increase',eW:n=>`Total weight is ${n}%, it must be exactly 100%`,wSaved:'Criteria saved',
@@ -708,7 +708,7 @@ const toast=({type='info',title,desc='',action,ms=5000})=>{
 const sync=()=>{toast({title:L('syncing'),desc:L('syncingD'),ms:1200});setTimeout(()=>toast({type:'success',title:L('synced'),desc:L('syncedD')}),1300)};
 if(!LIVE&&!CXDB.demo)setTimeout(()=>toast({type:'error',title:L('syncFail'),desc:L('syncFailD'),action:{label:L('retry'),run:sync},ms:9000}),900);
 document.querySelector('.user').addEventListener('click',()=>{location.hash='#pengaturan'});
-$('notif').addEventListener('click',()=>{if(LIVE)location.hash='#audit';else toast({title:L('n3'),desc:L('n3D')})});
+$('notif').addEventListener('click',()=>{location.hash='#audit'});
 
 
 /* Language switch */

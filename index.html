@@ -1446,6 +1446,9 @@ hCta:'Your first session is minutes away',pCta:'Set the rubric, invite panelists
 fProd:'Product',fUse:'Use Cases',fAcc:'Account',fRights:'All rights reserved',fBy:'Developed by Aditya Subarna',typed:'Merit Scholarship Selection 2027',title:'chooseX - Score Together, Decide with Confidence'}
 };
 let lang='id';try{lang=localStorage.getItem('choosex-lang')==='en'?'en':'id'}catch(e){}
+/* Yang sudah masuk melihat Akun, bukan Masuk / Daftar. Halaman auth/ lalu mengantarnya ke ruang kerjanya */
+let signed=false;try{signed=!!localStorage.getItem('choosex-auth')}catch(e){}
+if(signed){T.id.acct='Akun';T.en.acct='Account'}
 const L=k=>T[lang][k];
 const $=id=>document.getElementById(id);
 /* Scroll-driven motion stays on even when the phone asks for reduced motion (battery saver often turns that on); only ambient loops are calmed in CSS. */
@@ -1838,9 +1841,9 @@ if(!RM)setInterval(tick,2600);setInterval(upd,1000);
 (function(){
   const TX={
     id:{open:'Buka Toolkit',close:'Tutup Toolkit',sub:'Toolkit',
-      dash:'Dasbor demo',seen:n=>`Terbaca ${n}%`,go:'Buka',acc:'Akun',accS:'Masuk ke chooseX',top:'Kembali ke atas'},
+      dash:'Dasbor demo',seen:n=>`Terbaca ${n}%`,go:'Buka',acc:'Akun',accS:signed?'Buka ruang kerja':'Masuk ke chooseX',top:'Kembali ke atas'},
     en:{open:'Open Toolkit',close:'Close Toolkit',sub:'Toolkit',
-      dash:'Dashboard',seen:n=>`${n}% read`,go:'Open',acc:'Account',accS:'Sign in to chooseX',top:'Back to top'}};
+      dash:'Dashboard',seen:n=>`${n}% read`,go:'Open',acc:'Account',accS:signed?'Open your workspace':'Sign in to chooseX',top:'Back to top'}};
   const X=k=>TX[lang][k];
   const A=window.CXalat;
   const G={

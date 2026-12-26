@@ -381,7 +381,7 @@
     try {
       S.sb = await CXDB.ready();
       var ses = await CXDB.session();
-      if (!ses) { location.replace('../auth/'); return; }
+      if (!ses) { var h = location.hash.slice(1); location.replace('../auth/' + (h && h !== 'beranda' ? '?next=' + encodeURIComponent(h) : '')); return; }
       S.sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') location.replace('../auth/'); });
       var b = await CXDB.rpc('cx_bootstrap', {});
       if (!b.org_id) { location.replace('../penilai/'); return; }
