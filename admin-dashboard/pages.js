@@ -8,7 +8,7 @@ const host=$('v-page'),dash=$('v-beranda');
 /* ---------- Kamus / dictionary ---------- */
 const P={
 id:{
- addV:'Beri akses hasil',staffT:'Akses Hasil',thRole:'Peran',rEval:'Penilai',rView:'Penonton',rPres:'Presenter',role:'Peran',roleH:{evaluator:'Memberi nilai lewat aplikasi penilai',viewer:'Melihat hasil sesuai visibilitas sesi',presenter:'Menampilkan hasil di layar, termasuk saat visibilitas Privat'},emailA:'Email',emailVH:'Ia harus masuk dengan email ini',revokeA:'Cabut',cancelA:'Batalkan',invV:'Undang ke Hasil',eRole:'Email ini sudah punya peran lain di sesi tersebut',
+ addV:'Beri akses hasil',ses1:'sesi',staffT:'Akses Hasil',thRole:'Peran',rEval:'Penilai',rView:'Penonton',rPres:'Presenter',role:'Peran',roleH:{evaluator:'Memberi nilai lewat aplikasi penilai',viewer:'Melihat hasil sesuai visibilitas sesi',presenter:'Menampilkan hasil di layar, termasuk saat visibilitas Privat'},emailA:'Email',emailVH:'Ia harus masuk dengan email ini',revokeA:'Cabut',cancelA:'Batalkan',invV:'Undang ke Hasil',eRole:'Email ini sudah punya peran lain di sesi tersebut',
  invMsgV:(n,o,ss,l,e)=>`Halo ${n},\n\n${o} memberi kamu akses ke hasil penilaian ${ss.join(', ')}\n\nBuka tautan ini untuk melihatnya:\n${l}\n\nMasuk atau daftar dengan email ${e}, tautan berlaku 7 hari`,
  needOn:'Aktifkan sesi dulu sebelum menutupnya',closedMv:'Sesi yang ditutup hanya bisa dibuka lagi atau difinalkan',tieDone:'Seri, urutan sudah diputuskan admin',tieB:'Tentukan urutan',openV:'Buka halaman hasil',closeB:'Tutup sesi',closed:'Sesi ditutup',openB:'Buka lagi',
  expA:'Unduh CSV',audMore:'Tampilkan yang lebih lama',audLoad:'Memuat',audFail:'Audit gagal dimuat, coba lagi',notifN:'Berlaku untuk panel notifikasi di browser ini',
@@ -70,7 +70,7 @@ id:{
  dec:'Kurangi',inc:'Tambah'
 },
 en:{
- addV:'Give results access',staffT:'Results Access',thRole:'Role',rEval:'Evaluator',rView:'Viewer',rPres:'Presenter',role:'Role',roleH:{evaluator:'Scores in the evaluator app',viewer:'Sees results according to the session visibility',presenter:'Shows results on a screen, even when visibility is Private'},emailA:'Email',emailVH:'They must log in with this email',revokeA:'Revoke',cancelA:'Cancel',invV:'Invite to Results',eRole:'This email already has another role in that session',
+ addV:'Give results access',ses1:'sessions',staffT:'Results Access',thRole:'Role',rEval:'Evaluator',rView:'Viewer',rPres:'Presenter',role:'Role',roleH:{evaluator:'Scores in the evaluator app',viewer:'Sees results according to the session visibility',presenter:'Shows results on a screen, even when visibility is Private'},emailA:'Email',emailVH:'They must log in with this email',revokeA:'Revoke',cancelA:'Cancel',invV:'Invite to Results',eRole:'This email already has another role in that session',
  invMsgV:(n,o,ss,l,e)=>`Hello ${n},\n\n${o} gave you access to the evaluation results of ${ss.join(', ')}\n\nOpen this link to see them:\n${l}\n\nLog in or sign up with ${e}, the link is valid for 7 days`,
  needOn:'Activate the session before closing it',closedMv:'A closed session can only be opened again or finalized',tieDone:'Tied, order decided by an admin',tieB:'Decide the order',openV:'Open results page',closeB:'Close session',closed:'Session closed',openB:'Open again',
  expA:'Download CSV',audMore:'Show older records',audLoad:'Loading',audFail:'The audit log could not be loaded, try again',notifN:'Applies to the notification panel in this browser',
@@ -195,7 +195,7 @@ const COLS=['draft','on','pause','closed','final'];
 const NEXT={draft:['on'],on:['pause','closed'],pause:['on','closed'],closed:['on','final'],final:[]};
 function board(list){
  return `<div class="kb" role="region" aria-label="${t('boardA')}">${COLS.map(k=>{const xs=list.filter(x=>x.s===k);
-  return `<div class="kcol" data-col="${k}"><div class="kh"><span class="pill p-${k}">${X.L(k)}</span><span class="kn">${xs.length}</span></div>
+  return `<div class="kcol" data-col="${k}"><div class="kh"><span class="pill p-${k}">${X.L(k)}</span><span class="kn">${xs.length} ${t("ses1")}</span></div>
   <div class="kl">${xs.map(x=>{const pc=x.t?Math.round(x.d/x.t*100):0;return `<article class="kc${k==='final'?' lock':''}" draggable="${k!=='final'}" data-ks="${x.i}" tabindex="0" role="button" data-open="ses" data-i="${x.i}" aria-label="${esc(x.n)}, ${X.L(k)}">
    <div class="kt"><span class="kcat">${esc(X.L('c_'+x.k))}</span><span class="code">${x.code}</span></div>
    <b>${esc(x.n)}</b>

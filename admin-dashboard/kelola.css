@@ -46,7 +46,7 @@ dialog.ntf{position:fixed;margin:0;inset:66px 24px auto auto;width:min(360px,cal
 @media(max-width:900px){.kb{grid-template-columns:repeat(5,minmax(250px,80vw))}}
 .ways.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sacc{flex:0 1 46%!important;display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}.sacc .schip{display:inline-flex;align-items:center;gap:4px;padding-right:3px;white-space:normal}
-.chx{min-width:24px;min-height:24px;border-radius:6px;color:#aab4c6;font-size:14px;line-height:1}.chx:hover{background:rgba(255,77,94,.16);color:#ff9aa3}
+.chx{background:none;border:0;cursor:pointer;min-width:24px;min-height:24px;border-radius:6px;color:#aab4c6;font-size:14px;line-height:1}.chx:hover{background:rgba(255,77,94,.16);color:#ff9aa3}
 @media(max-width:600px){.sacc{flex-basis:100%!important;justify-content:flex-start;padding-left:44px}.chx{min-width:32px;min-height:32px}}
 .kt{flex-wrap:wrap}.person small.tie{display:block}
 #notif .count span+span{display:none}

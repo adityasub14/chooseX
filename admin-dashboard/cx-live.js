@@ -140,6 +140,9 @@
     ids = Array.from(new Set(ids.filter(Boolean))); if (!ids.length) return {};
     var o = by(await q(S.sb.from('profiles').select('id,full_name,email').in('id', ids)), 'id');
     Object.keys(o).forEach(function (k) { o[k].n = o[k].full_name || o[k].email; });
+    /* Profil orang yang sudah dikeluarkan tidak bisa dibaca lagi, namanya diambil dari undangannya */
+    var gone = ids.filter(function (i) { return !o[i]; });
+    if (gone.length) (await q(S.sb.from('invitations').select('accepted_by,email,full_name').in('accepted_by', gone))).forEach(function (i) { o[i.accepted_by] = { email: i.email, n: i.full_name || i.email }; });
     return o;
   }
 
