@@ -1,4 +1,4 @@
-/* chooseX laporan PDF: dibuat langsung di browser, tanpa server dan tanpa pustaka luar.
+/* chooseX laporan PDF dan Excel: dibuat langsung di browser, tanpa server dan tanpa pustaka luar.
    Teks tetap bisa dipilih dan dicari. window.CXreport.pdf(d) menerima data siap cetak dan mengembalikan Blob. */
 {
 const W=595.28,H=841.89,M=44,CW=W-M*2;
@@ -80,5 +80,31 @@ async function pdf(d){
   const xr=out.length;out+=`xref\n0 ${obj.length+1}\n0000000000 65535 f \n${off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size ${obj.length+1} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${xr}\n%%EOF`;
   return new Blob([Uint8Array.from(out,c=>c.charCodeAt(0)&255)],{type:'application/pdf'});
 }
-window.CXreport={pdf};
+/* ---------- Excel: berkas .xlsx asli tanpa pustaka luar. Angka disimpan sebagai angka supaya bisa dihitung ----------
+   sheets: [{name, w: lebar kolom, freeze: baris judul yang dibekukan, rows: [[nilai atau {v, s: nomor gaya}]]}] */
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+const crc=b=>{let c=0xffffffff;for(const x of b)c=CRC[(c^x)&255]^(c>>>8);return(c^0xffffffff)>>>0};
+/* ZIP tanpa kompresi, cukup untuk laporan yang kecil */
+function zip(files){const enc=new TextEncoder(),parts=[],dir=[];let off=0;
+  const le=(...a)=>{const o=[];for(const [v,n] of a)for(let i=0;i<n;i++)o.push(Math.floor(v/2**(8*i))&255);return Uint8Array.from(o)};
+  for(const [name,txt] of files){const n=enc.encode(name),d=enc.encode(txt),c=crc(d),meta=[[20,2],[0x800,2],[0,2],[0,2],[0x5a21,2],[c,4],[d.length,4],[d.length,4],[n.length,2],[0,2]];
+    parts.push(le([0x04034b50,4],...meta),n,d);dir.push(le([0x02014b50,4],[20,2],...meta,[0,2],[0,2],[0,2],[0,4],[off,4]),n);off+=30+n.length+d.length}
+  const size=dir.reduce((a,b)=>a+b.length,0);
+  return new Blob([...parts,...dir,le([0x06054b50,4],[0,2],[0,2],[files.length,2],[files.length,2],[size,4],[off,4],[0,2])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function xlsx(sheets){
+  const X=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',M='http://schemas.openxmlformats.org/spreadsheetml/2006/main',O='http://schemas.openxmlformats.org/officeDocument/2006/relationships',P='http://schemas.openxmlformats.org/package/2006/',S='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  const col=i=>{let s='';for(i++;i;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s},used=[];
+  const names=sheets.map(s=>{let n=s.name.replace(/[\[\]:*?/\\]/g,' ').slice(0,31);while(used.includes(n))n=n.slice(0,29)+' 2';used.push(n);return n});
+  const cell=(c,r,i)=>{const o=c&&typeof c==='object'?c:{v:c,s:0},ref=col(i)+(r+1),st=o.s?` s="${o.s}"`:'';
+    return typeof o.v==='number'&&isFinite(o.v)?`<c r="${ref}"${st}><v>${o.v}</v></c>`:o.v===''||o.v==null?'':`<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${X(o.v)}</t></is></c>`};
+  const fmt=[0,0,2,9,10,1,164,165];
+  return zip([
+    ['[Content_Types].xml',`${H}<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${S}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${S}styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${S}worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels',`${H}<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${O}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml',`${H}<workbook xmlns="${M}" xmlns:r="${O}"><sheets>${names.map((n,i)=>`<sheet name="${X(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels',`${H}<Relationships xmlns="${P}relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${O}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="${O}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml',`${H}<styleSheet xmlns="${M}"><numFmts count="2"><numFmt numFmtId="164" formatCode="0.0"/><numFmt numFmtId="165" formatCode="0.000"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2458E6"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${fmt.length}">${fmt.map((f,i)=>i===1?'<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>':`<xf numFmtId="${f}" fontId="0" fillId="0" borderId="0" xfId="0"${f?' applyNumberFormat="1"':''}/>`).join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ...sheets.map((s,k)=>[`xl/worksheets/sheet${k+1}.xml`,`${H}<worksheet xmlns="${M}"><sheetViews><sheetView workbookViewId="0"${k?'':' tabSelected="1"'}>${s.freeze?`<pane ySplit="${s.freeze}" topLeftCell="A${s.freeze+1}" activePane="bottomLeft" state="frozen"/>`:''}</sheetView></sheetViews><cols>${s.w.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${s.rows.map((r,i)=>`<row r="${i+1}">${r.map((c,j)=>cell(c,i,j)).join('')}</row>`).join('')}</sheetData></worksheet>`])])}
+window.CXreport={pdf,xlsx};
 }

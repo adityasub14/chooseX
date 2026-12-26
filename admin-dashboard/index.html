@@ -191,6 +191,7 @@ button.chip[aria-pressed=false] i{background:transparent!important;box-shadow:in
 .slide.drag .knob{transition:none;cursor:grabbing}
 .slide.done{border-color:rgba(47,210,122,.45)}.slide.done .fill{background:rgba(47,210,122,.2);width:100%!important}.slide.done .knob{background:var(--green)}
 .slide.off{opacity:.45}.slide.off .knob{cursor:not-allowed}
+.p-closed{background:rgba(255,138,61,.12);color:#ffb27d;border-color:rgba(255,138,61,.35)}
 .p-pause{background:rgba(141,152,173,.12);color:#aab4c6;border-color:rgba(141,152,173,.35)}
 .view{display:contents}.view[hidden]{display:none!important}
 .p-final{background:rgba(47,107,255,.14);color:#8fb0ff;border-color:rgba(77,134,255,.4)}
@@ -393,6 +394,7 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
         <label><span data-i="cType">Jenis</span><select id="cJenis" name="cjenis"><option value="person" data-i="t_person">Orang</option><option value="company" data-i="t_company">Perusahaan</option><option value="project" data-i="t_project">Proyek</option><option value="product" data-i="t_product">Produk</option></select></label>
         <label><span data-i="cSess">Sesi</span><select id="cSesi" name="csesi"></select></label>
       </div>
+      <label><span data-i="cDesc">Deskripsi (opsional)</span><textarea id="cDesc" name="cdesc" maxlength="600" rows="3"></textarea></label>
       <p class="err" id="errC" role="alert"></p>
     </div>
     <div class="mf"><button class="btn" type="submit" data-i="addC">Tambah kandidat</button></div>
@@ -420,9 +422,11 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
     <div><span class="pill" id="sPill"></span></div>
     <div><div class="sbig"><b id="sNum"></b><span class="hint" id="sOf"></span></div><div id="sTicks" style="margin-top:10px"></div></div>
     <p class="warn" id="sWarn" hidden></p>
+    <div id="sTie" hidden></div>
     <div class="slide" id="slide"><div class="fill"></div><div class="lbl" id="slideLbl"></div><button type="button" class="knob" id="knob" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">→</button></div>
     <span class="hint" data-i="finHint">Setelah final, semua penilaian terkunci</span>
   </div>
+  <div class="mf sact" id="sAct" hidden></div>
 </dialog>
 
 <div class="toasts" id="toasts" role="region" data-ia="notif" aria-label="Notifikasi" aria-live="polite"></div>
@@ -453,7 +457,7 @@ id:{grpMenu:'Menu',grpGen:'Umum',logout:'Keluar',nav:'Navigasi',team:'Tim Operas
  fCustom:'Sebutan kustom',cancel:'Batal',save:'Buat sesi',more:'Opsi lain',
  menu:['Beranda','Sesi Penilaian','Kandidat & Objek','Tim Penilai','Hasil Penilaian','Laporan','Audit','Pengaturan'],
  of:'dari',st:[['sesi','sudah final','belum ada yang final'],['sesi aktif','tenggat minggu ini','tidak ada tenggat minggu ini'],['penilai','sudah bergabung','belum ada yang bergabung'],['','penilaian selesai']],
- on:'Aktif',draft:'Draf',final:'Final',pause:'Dijeda',evDone:'penilaian selesai',slideFin:'Geser untuk finalisasi',finalized:'Hasil sudah final dan terkunci',notReady:n=>`${n} penilaian belum selesai, belum bisa difinalkan`,finToast:'Hasil difinalkan dan dikunci',finHint:'Setelah final, semua penilaian terkunci',noDue:'Belum diatur',meter:(d,t)=>`${d} dari ${t} penilaian`,
+ on:'Aktif',draft:'Draf',final:'Final',pause:'Dijeda',closed:'Ditutup',eDup:'Sudah ada sesi dengan nama ini',evDone:'penilaian selesai',slideFin:'Geser untuk finalisasi',finalized:'Hasil sudah final dan terkunci',notReady:n=>`${n} penilaian belum selesai, belum bisa difinalkan`,finToast:'Hasil difinalkan dan dikunci',finHint:'Setelah final, semua penilaian terkunci',noDue:'Belum diatur',meter:(d,t)=>`${d} dari ${t} penilaian`,
  ser:['Final','Draf','Dibuka ulang','Menunggu sinkron','Ditolak validasi'],scores:'skor',
  w:['Kualitas layanan','Harga penawaran','Pengalaman','Legalitas','Keberlanjutan'],valid:'Valid',must:'Harus 100%',comp:'Komposisi bobot',
  acts:{done:'menyelesaikan penilaian',act:'mengaktifkan sesi',add:'menambahkan 3 penilai',reopen:'membuka ulang penilaian',newd:'membuat sesi draf',fin:'memfinalkan hasil'},
@@ -468,7 +472,7 @@ id:{grpMenu:'Menu',grpGen:'Umum',logout:'Keluar',nav:'Navigasi',team:'Tim Operas
  pick:'Pilih foto',rmPhoto:'Hapus foto',photoHint:'JPG, PNG, WebP, maksimal 5 MB',cName:'Nama kandidat atau objek',
  cType:'Jenis',cSess:'Sesi',t_person:'Orang',t_company:'Perusahaan',t_project:'Proyek',t_product:'Produk',prov:'sementara',finS:'final',noScore:'belum dinilai',rank:n=>`Peringkat ${n}`,
  chg:'Ganti foto',chgA:n=>`Ganti foto profil ${n}`,ppA:n=>`Foto profil ${n}`,eType:'Gunakan foto JPG, PNG, atau WebP',eSize:'Ukuran foto maksimal 5 MB',eRead:'Foto tidak bisa dibaca, coba file lain',
- eCName:'Nama minimal 2 karakter',noSes:'Belum ada sesi yang terbuka',noSesP:'Buat sesi lebih dulu, lalu tambahkan kandidat',cAdded:'Kandidat ditambahkan',photoOk:'Foto profil diperbarui',savedD:(n,j)=>`${n}, sebutan penilai ${j}`,langSet:'Bahasa diubah ke Bahasa Indonesia'},
+ eCName:'Nama minimal 2 karakter',eCDup:'Kandidat dengan nama ini sudah ada di sesi tersebut',cDesc:'Deskripsi (opsional)',noSes:'Belum ada sesi yang terbuka',noSesP:'Buat sesi lebih dulu, lalu tambahkan kandidat',cAdded:'Kandidat ditambahkan',photoOk:'Foto profil diperbarui',savedD:(n,j)=>`${n}, sebutan penilai ${j}`,langSet:'Bahasa diubah ke Bahasa Indonesia'},
 en:{grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navigation',team:'Operations Team',ws:'Workspace',home:'Home',openMenu:'Open navigation menu',notif:'Notifications',notifA:'Notifications, 3 unread',aMain:'Main navigation',aHome:'chooseX home',aAcct:'Account menu',aStats:'Statistics',
  title:'Admin Dashboard',newS:'Create New Session',
  activeS:'Active Evaluation Sessions',seeAll:'View all',thName:'Session name',thStatus:'Status',thProg:'Completion',thDue:'Deadline',
@@ -481,7 +485,7 @@ en:{grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navigation',team:'Oper
  fCustom:'Custom title',cancel:'Cancel',save:'Create session',more:'More options',
  menu:['Home','Evaluation Sessions','Candidates & Objects','Evaluator Team','Results','Reports','Audit','Settings'],
  of:'of',st:[['sessions','are final','none final yet','session','is final'],['active sessions','due this week','none due this week','active session'],['evaluators','have joined','none joined yet','evaluator','has joined'],['','evaluations done']],
- on:'Active',draft:'Draft',final:'Final',pause:'Paused',evDone:'evaluations completed',slideFin:'Slide to finalize',finalized:'Results are final and locked',notReady:n=>`${n} evaluations incomplete, cannot finalize yet`,finToast:'Results finalized and locked',finHint:'Once final, all evaluations are locked',noDue:'Not set',meter:(d,t)=>`${d} of ${t} evaluations`,
+ on:'Active',draft:'Draft',final:'Final',pause:'Paused',closed:'Closed',eDup:'Another session already has this name',evDone:'evaluations completed',slideFin:'Slide to finalize',finalized:'Results are final and locked',notReady:n=>`${n} evaluations incomplete, cannot finalize yet`,finToast:'Results finalized and locked',finHint:'Once final, all evaluations are locked',noDue:'Not set',meter:(d,t)=>`${d} of ${t} evaluations`,
  ser:['Final','Draft','Reopened','Awaiting sync','Failed validation'],scores:'scores',
  w:['Service quality','Bid price','Experience','Legal compliance','Sustainability'],valid:'Valid',must:'Must be 100%',comp:'Weight breakdown',
  acts:{done:'completed an evaluation',act:'activated a session',add:'added 3 evaluators',reopen:'reopened an evaluation',newd:'created a draft session',fin:'finalized results'},
@@ -496,7 +500,7 @@ en:{grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navigation',team:'Oper
  pick:'Choose photo',rmPhoto:'Remove photo',photoHint:'JPG, PNG, WebP, up to 5 MB',cName:'Candidate or object name',
  cType:'Type',cSess:'Session',t_person:'Person',t_company:'Company',t_project:'Project',t_product:'Product',prov:'provisional',finS:'final',noScore:'not scored yet',rank:n=>`Rank ${n}`,
  chg:'Change photo',chgA:n=>`Change profile photo for ${n}`,ppA:n=>`Profile photo of ${n}`,eType:'Use a JPG, PNG, or WebP photo',eSize:'Photo must be 5 MB or smaller',eRead:'The photo could not be read, try another file',
- eCName:'Name must be at least 2 characters',noSes:'No open session yet',noSesP:'Create a session first, then add candidates',cAdded:'Candidate added',photoOk:'Profile photo updated',savedD:(n,j)=>`${n}, evaluator title ${j}`,langSet:'Language changed to English'}
+ eCName:'Name must be at least 2 characters',eCDup:'This session already has a candidate with that name',cDesc:'Description (optional)',noSes:'No open session yet',noSesP:'Create a session first, then add candidates',cAdded:'Candidate added',photoOk:'Profile photo updated',savedD:(n,j)=>`${n}, evaluator title ${j}`,langSet:'Language changed to English'}
 };
 let lang='id';try{lang=localStorage.getItem('choosex-lang')==='en'?'en':'id'}catch(e){}
 const L=k=>T[lang][k];
@@ -513,7 +517,10 @@ const fN=(v,d=decN())=>{const p=10**d;return (Math.round(v*p+1e-7)/p).toFixed(d)
 /* Satu sumber data: progres sesi, jumlah penilai, dan statistik dihitung dari daftar kandidat dan penilai,
    supaya angka di Beranda, Sesi, Kandidat, Tim, dan Hasil selalu sama. */
 const defG=(o,g)=>Object.defineProperties(o,Object.getOwnPropertyDescriptors(g));
-const mkE=o=>defG(o,{get tot(){return this.ss.reduce((a,i)=>a+(sesi[i]?sesi[i].nc:0),0)}});
+const offOf=(c,mail)=>c.off&&c.off[mail]||'',evOf=(c,mail)=>(c.evals||[]).find(v=>v.e===mail);
+const mkE=o=>defG(o,LIVE?{get tot(){return this.ss.reduce((a,i)=>a+(sesi[i]?sesi[i].nc:0),0)}}:{
+  get tot(){return this.ss.reduce((a,i)=>a+(sesi[i]?cands.filter(c=>c.s===sesi[i].n&&!offOf(c,this.e)&&(evOf(c,this.e)||{}).st!=='excluded').length:0),0)},
+  get d(){return cands.reduce((a,c)=>a+((evOf(c,this.e)||{}).st==='submitted'?1:0),0)},set d(v){}});
 const evs=[
  ['Raka Pratama','rakapratama@contoh.id',[0,4],'acc',5],['Dewi Lestari','dewilestari@contoh.id',[1],'acc',2],
  ['Arif Santoso','arifsantoso@contoh.id',[2,3],'acc',2],['Maya Putri','mayaputri@contoh.id',[0],'acc',2],
@@ -524,7 +531,7 @@ const evs=[
 const mkS=o=>defG(o,{
   get ev(){const i=sesi.indexOf(this);return evs.filter(e=>e.ss.includes(i)).length},
   get nc(){return cands.filter(c=>c.s===this.n).length},
-  get t(){return this.ev*this.nc||this.t0||0},
+  get t(){return cands.filter(c=>c.s===this.n).reduce((a,c)=>a+c.tot,0)||this.t0||0},
   get d(){return cands.filter(c=>c.s===this.n).reduce((a,c)=>a+c.a,0)}});
 /* Tenggat contoh dihitung dari hari ini supaya simulasi tidak terlihat kedaluwarsa. Samakan dengan penilai/data.js */
 const dueIn=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
@@ -576,18 +583,43 @@ const drawW=()=>{const sum=W.reduce((a,b)=>a+b,0),n=L('w').map(esc);
   $('split').setAttribute('aria-label',L('comp')+': '+W.map((v,i)=>`${L('w')[i]} ${v}%`).join(', '));
   $('wLegend').innerHTML=W.map((v,i)=>`<span class="chip"><i style="background:${WC[i]}"></i>${n[i]} ${v}%</span>`).join('');
 };
-const drawActs=()=>{$('acts').innerHTML=acts.slice(0,4).map(([i,w,v,o,t])=>`<li${sesi.some(x=>x.n===o)?` role="button" tabindex="0" data-open="ses" data-n="${esc(o)}"`:''}><span class="avatar">${esc(i)}</span><div><p><b>${esc(w)}</b> ${L('acts')[v]}</p><small>${esc(o)}</small></div><time>${L('ago')(t)}</time></li>`).join('')};
+const drawActs=()=>{$('acts').innerHTML=acts.slice(0,4).map(([i,w,v,o,t])=>`<li${sesi.some(x=>x.n===o)?` role="button" tabindex="0" data-open="ses" data-n="${esc(o)}"`:''}><span class="avatar">${esc(i)}</span><div><p><b>${esc(w)}</b> ${esc(typeof v==='object'?v[lang]:L('acts')[v])}</p><small>${esc(o)}</small></div><time>${L('ago')(t)}</time></li>`).join('')};
 /* Candidates & profile pictures */
 const HUE=['#2f6bff','#7b5cff','#c77dff','#ff8a3d','#1fb8a6','#e0527a'];
 const initials=n=>n.replace(/^(PT|CV)\s+/i,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
 const hueOf=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return HUE[h%HUE.length]};
 let cid=0;
 /* cr = rata-rata skor per kriteria, a = jumlah penilai yang sudah mengajukan. Skor berbobot dihitung, bukan diketik */
-const mkC=o=>defG(o,{get sc(){return this.cr?Math.round(this.cr.reduce((a,v,i)=>a+v*W[i],0))/100:null}});
+/* Mode demo: evals = penilaian tiap penilai {e: email, v: nilai per kriteria, st: submitted, draft, excluded}, off = tugas yang dilepas atau konflik.
+   Rata-rata, jumlah penilaian masuk, dan skor dihitung dari situ, jadi buka ulang atau kecualikan langsung mengubah hasil */
+const okEv=c=>c.evals.filter(v=>v.st==='submitted'&&offOf(c,v.e)!=='conflict');
+const mkC=o=>LIVE?defG(o,{get sc(){return this.cr?Math.round(this.cr.reduce((a,v,i)=>a+v*W[i],0))/100:null}}):defG(Object.assign({evals:[],off:{}},o),{
+  get a(){return okEv(this).length},set a(v){},
+  get tot(){const i=sesi.findIndex(x=>x.n===this.s);return i<0?0:evs.filter(e=>e.ss.includes(i)&&!offOf(this,e.e)&&(evOf(this,e.e)||{}).st!=='excluded').length},
+  get cr(){const l=okEv(this);return l.length?W.map((_,k)=>Math.round(l.reduce((a,v)=>a+v.v[k],0)/l.length)):null},set cr(v){},
+  get sc(){const l=okEv(this);return l.length?Math.round(l.reduce((a,v)=>a+v.v.reduce((b,n,k)=>b+n*W[k],0),0)/l.length+1e-7)/100:null}});
+/* Nilai contoh tiap penilai disusun supaya rata-ratanya sama dengan angka di daftar kandidat. Nilai Laras sama dengan data contoh aplikasi penilai */
+const SEED_E=[['rakapratama','mayaputri'],['dewilestari','intanpermata'],['intanpermata','arifsantoso'],['larasa','arifsantoso'],['larasa','rakapratama','bimasaputra']].map(l=>l.map(n=>n+'@contoh.id'));
+const LARAS={'Cabang Bandung Timur':[70,78,76,78,80],'Tas Daur Ulang Nusa':[92,90,84,85,82],'Aplikasi Antre Puskesmas':[86,84,88,82,84],'Panel Surya Lipat':[85,83,86,87,90]};
+const seedEv=(n,si,cr,a)=>{if(!cr)return[];const L0=LARAS[n],out=[],mails=SEED_E[si].slice(0,a),rest=mails.filter(m=>!(L0&&m[0]==='l')),D0=[2,-1,3,-2,1];
+  if(L0)out.push({e:mails[0],v:L0.slice(),st:'submitted'});
+  const sum=cr.map((v,k)=>v*a-(L0?L0[k]:0));
+  rest.forEach((m,j)=>out.push({e:m,st:'submitted',v:sum.map((s,k)=>rest.length===1?s:j?Math.floor(s/2)-D0[k]:Math.ceil(s/2)+D0[k])}));return out};
 const cands=[
   ['PT Sinar Logistik','company',0,[83,91,85,88,88],2],['Raka Wijaya','person',1,[83,81,92,82,82],2],['Lintas Kargo Nusantara','company',0,[84,78,83,81,81],2],['Maya Anindita','person',1,[75,81,84,80,80],1],
   ['Bagas Prasetyo','person',2,[80,72,81,80,75],1],['Cabang Bandung Timur','project',3,[68,80,74,78,78],2],['Salsa Ramadhani','person',2,[70,76,67,75,70],2],['Cabang Surabaya Barat','project',3,null,0],['Tas Daur Ulang Nusa','product',4,[92,92,83,84,84],3],['Aplikasi Antre Puskesmas','project',4,[87,83,87,83,83],3],['Panel Surya Lipat','product',4,[84,84,86,86,91],3]
-].map(([n,t,si,cr,a])=>mkC({id:++cid,n,t,s:sesi[si].n,cr,a,img:''}));
+].map(([n,t,si,cr,a])=>mkC({id:++cid,n,t,s:sesi[si].n,evals:LIVE?[]:seedEv(n,si,cr,a),img:''}));
+if(!LIVE)cands[4].evals.push({e:'arifsantoso@contoh.id',v:[78,70,80,80,75],st:'draft'});
+/* Nilai yang dikirim di simulasi aplikasi penilai (browser yang sama) ikut masuk ke dasbor simulasi */
+const PEN=['PT Sinar Logistik','Lintas Kargo Nusantara','Raka Wijaya','Maya Anindita','Bagas Prasetyo','Salsa Ramadhani','Cabang Bandung Timur','Cabang Surabaya Barat','Tas Daur Ulang Nusa','Aplikasi Antre Puskesmas','Panel Surya Lipat'],PEN_E={citra:'citraw@contoh.id',laras:'larasa@contoh.id'};
+const pullPen=()=>{if(LIVE)return[];let ev={};try{ev=(JSON.parse(localStorage.getItem('choosex-penilai-demo'))||{}).ev||{}}catch(e){}
+  const news=[];for(const k in ev){const [who,i]=k.split('-'),mail=PEN_E[who],c=cands.find(x=>x.n===PEN[+i]),r=ev[k];if(!mail||!c||!r||!['submitted','draft'].includes(r.status))continue;
+    const v=W.map((_,j)=>r.scores['c'+j]),full=v.every(n=>typeof n==='number'),old=evOf(c,mail),st=r.status==='submitted'&&full?'submitted':'draft',key=r.status+JSON.stringify(r.scores);
+    if(old&&old.key===key)continue;if(old&&old.st==='submitted'&&JSON.stringify(old.v)===JSON.stringify(v)){old.key=key;continue}
+    if(old)Object.assign(old,{v,st,key});else c.evals.push({e:mail,v,st,key});
+    const p=evs.find(e=>e.e===mail);if(p)p.st='acc';if(st==='submitted')news.push([p?p.n:mail,c])}
+  return news};
+pullPen();
 /* Mode live: data contoh dikosongkan, lalu diisi dari Supabase oleh cx-live.js */
 if(LIVE){evs.length=0;sesi.length=0;cands.length=0;acts.length=0;for(const k in DAYS)DAYS[k]={}}
 const ppHTML=(c,edit)=>`<span class="pp" style="background:${c.img?'#0a0d14':`linear-gradient(135deg,${hueOf(c.n)},#101828)`}" role="img" aria-label="${esc(L('ppA')(c.n))}">${c.img?`<img src="${c.img}" alt="">`:esc(initials(c.n))}${edit?`<span class="chg" aria-hidden="true">${L('chg')}</span><input type="file" accept="image/jpeg,image/png,image/webp" data-c="${c.id}" aria-label="${esc(L('chgA')(c.n))}">`:''}</span>`;
@@ -623,9 +655,12 @@ $('cFile').addEventListener('change',async e=>{$('errC').textContent='';try{newI
 $('cRm').addEventListener('click',()=>{newImg='';prevC()});
 formC.addEventListener('submit',e=>{e.preventDefault();const n=$('cNama').value.trim();
   if(n.length<2){$('errC').textContent=L('eCName');$('cNama').focus();return}
-  cands.push(mkC({id:++cid,n,t:$('cJenis').value,s:sesi[+$('cSesi').value].n,cr:null,a:0,img:newImg}));
+  {const sn=sesi[+$('cSesi').value].n;if(cands.some(c=>c.s===sn&&c.n.toLowerCase()===n.toLowerCase())){$('errC').textContent=L('eCDup');$('cNama').focus();return}
+  cands.push(mkC({id:++cid,n,t:$('cJenis').value,s:sn,desc:$('cDesc').value.trim(),cr:null,a:0,img:newImg}));logD('session',sn,{id:'menambahkan kandidat '+n,en:'added candidate '+n})}
   window.CX.redraw();dlgC.close();formC.reset();newImg='';setupOn()||toast({type:'success',title:L('cAdded'),desc:n})});
 
+/* Tindakan di mode demo ikut tercatat di Aktivitas Terbaru dan halaman Audit. Mode live dicatat server */
+function logD(kind,ses,txt,det){if(LIVE)return;acts.unshift(['NP','Nara Putri',txt,ses,'now']);acts.splice(30);window.CXpages&&CXpages.log(kind,ses,txt,det)}
 /* Kriteria per sesi. Mode demo memakai satu susunan kriteria untuk semua sesi contoh */
 const critOf=s=>s&&s._crit||{N:L('w'),W,C:WC};
 /* Criteria editor: name, weight with steppers. Live mode edits one session at a time */
@@ -661,18 +696,18 @@ $('formW').addEventListener('submit',async e=>{e.preventDefault();if(wLocked())r
   const desc=rows.map(x=>`${x.n} ${x.w}%`).join(', ');
   if(LIVE){const b=$('saveW');b.disabled=true;try{await CXlive.saveCrit(sesi[wIdx]._id,rows);dlgW.close();toast({type:'success',title:L('wSaved'),desc})}catch(x){fail(CXlive.msg(x),-1)}finally{b.disabled=false}return}
   rows.forEach((x,i)=>{if(x.n!==L('w')[i])T.id.w[i]=T.en.w[i]=x.n});
-  W.splice(0,W.length,...rows.map(x=>x.w));window.CX.redraw();dlgW.close();toast({type:'success',title:L('wSaved'),desc})});
+  W.splice(0,W.length,...rows.map(x=>x.w));logD('session',sesi[wIdx]?sesi[wIdx].n:'',{id:'mengubah kriteria',en:'changed the criteria'},{id:desc,en:desc});window.CX.redraw();dlgW.close();toast({type:'success',title:L('wSaved'),desc})});
 
 /* Session detail + slide to finalize */
 const dlgS=$('dlgS'),sl=$('slide'),knob=$('knob');let cur=null;
-const openS=i=>{cur=sesi[i];const x=cur,left=x.t-x.d,can=x.s!=='final'&&x.t>0&&left===0;
+const openS=i=>{cur=sesi[i];const x=cur,K=window.CXkelola,left=Math.max(0,x.t-x.d),tie=K?K.topTie(x):null,can=x.s!=='final'&&x.nc>0&&(K?K.ready(x):x.t>0&&left===0)&&!tie;
   $('dlgST').textContent=x.n;$('sCat').textContent=L('c_'+x.k);
   $('sPill').className='pill p-'+x.s;$('sPill').textContent=L(x.s);
   $('sNum').textContent=`${x.d} ${L("of")} ${x.t}`;$('sOf').textContent=L('evDone');
   $('sTicks').innerHTML=ticks(x.d,x.t,48).replace('class="ticks"','class="ticks lg"');
-  $('sWarn').hidden=!left||x.s==='final';$('sWarn').textContent=L('notReady')(left);
+  $('sWarn').hidden=!left||can||x.s==='final';K&&K.acts(i,tie);$('sWarn').textContent=L('notReady')(left);
   sl.className='slide'+(can?'':' off')+(x.s==='final'?' done':'');knob.disabled=!can;setPos(x.s==='final'?1:0);
-  $('slideLbl').textContent=x.s==='final'?L('finalized'):L('slideFin');dlgS.showModal();if(x.s==='final')setPos(1)};
+  $('slideLbl').textContent=x.s==='final'?L('finalized'):L('slideFin');dlgS.open||dlgS.showModal();if(x.s==='final')setPos(1)};
 $('sesi').addEventListener('click',e=>{const r=e.target.closest('tr[data-s]');if(r)openS(+r.dataset.s)});
 $('sesi').addEventListener('keydown',e=>{const r=e.target.closest('tr[data-s]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openS(+r.dataset.s)}});
 $('closeS').addEventListener('click',()=>dlgS.close());
@@ -680,7 +715,7 @@ const maxX=()=>sl.clientWidth-50;
 function setPos(f){f=Math.max(0,Math.min(1,f));knob.style.transform=`translateX(${f*maxX()}px)`;sl.querySelector('.fill').style.width=`calc(${f*100}% - ${f*50}px + 45px)`;if(!f)sl.querySelector('.fill').style.width='0';knob.setAttribute('aria-valuenow',Math.round(f*100))}
 const finish=()=>{const x=cur;x.s='final';sl.classList.add('done');setPos(1);$('slideLbl').textContent=L('finalized');knob.disabled=true;
   $('sPill').className='pill p-final';$('sPill').textContent=L('final');
-  if(!LIVE)acts.unshift(['NP','Nara Putri','fin',x.n,'now']);drawSesi();drawActs();hook();
+  logD('final',x.n,{id:'memfinalkan hasil sesi',en:'finalized the session results'});drawSesi();drawActs();hook();
   toast({type:'success',title:L('finToast'),desc:x.n});setTimeout(()=>dlgS.close(),900)};
 let sx=0,fr=0;
 knob.addEventListener('pointerdown',e=>{if(knob.disabled)return;knob.setPointerCapture(e.pointerId);sl.classList.add('drag');sx=e.clientX});
@@ -690,7 +725,7 @@ knob.addEventListener('pointerup',up);knob.addEventListener('pointercancel',up);
 knob.addEventListener('keydown',e=>{if(knob.disabled)return;const v=+knob.getAttribute('aria-valuenow')/100;
   if(e.key==='ArrowRight'){e.preventDefault();const n=v+.25;if(n>=1)finish();else setPos(n)}else if(e.key==='ArrowLeft'||e.key==='Home'){e.preventDefault();setPos(0)}});
 
-const drawAll=()=>{drawStatic();drawStats();drawSesi();drawW();drawCands();drawActs();window.CXpages&&window.CXpages.render();window.CXui&&window.CXui.render()};
+const drawAll=()=>{drawStatic();drawStats();drawSesi();drawW();drawCands();drawActs();window.CXpages&&window.CXpages.render();window.CXui&&window.CXui.render();window.CXkelola&&CXkelola.count()};
 
 
 /* Toast stack */
@@ -707,7 +742,7 @@ const toast=({type='info',title,desc='',action,ms=5000})=>{
 const sync=()=>{toast({title:L('syncing'),desc:L('syncingD'),ms:1200});setTimeout(()=>toast({type:'success',title:L('synced'),desc:L('syncedD')}),1300)};
 if(!LIVE&&!CXDB.demo)setTimeout(()=>toast({type:'error',title:L('syncFail'),desc:L('syncFailD'),action:{label:L('retry'),run:sync},ms:9000}),900);
 document.querySelector('.user').addEventListener('click',()=>{location.hash='#pengaturan'});
-$('notif').addEventListener('click',()=>{location.hash='#audit'});
+$('notif').addEventListener('click',()=>window.CXkelola?CXkelola.notif():location.hash='#audit');
 
 
 /* Language switch */
@@ -734,16 +769,19 @@ form.addEventListener('submit',e=>{
   if(nama.length<3){$('err').textContent=L('e1');$('fNama').focus();return}
   if(!(target>=1&&target<=999)){$('fMore').open=true;$('err').textContent=L('e2');$('fTarget').focus();return}
   if(!judul){$('fMore').open=true;$('err').textContent=L('e3');$('fCustom').focus();return}
+  if(sesi.some(x=>x.n.toLowerCase()===nama.toLowerCase())){$('err').textContent=L('eDup');$('fNama').focus();return}
   sesi.push(mkS({n:nama,k:$('fKat').value,s:'draft',t0:target,due:$('fTgl').value,j:judul}));
-  if(!LIVE)acts.unshift(['NP','Nara Putri','newd',nama,'now']);
+  logD('session',nama,{id:'membuat sesi baru',en:'created a new session'});
   window.CX.redraw();
   dlg.close();window.CXmulai&&CXmulai.show();form.reset();$('customWrap').hidden=true;
   setupOn()||toast({type:'success',title:L('saved'),desc:nama});
 });
 
-window.CX={addCands:list=>{cands.forEach(c=>delete c.fresh);list.forEach(o=>cands.push(mkC({id:++cid,cr:null,a:0,img:'',fresh:true,...o})));window.CX.redraw()},live:LIVE,mkS,mkC,drawAll:()=>drawAll(),setDays:o=>{for(const k in DAYS)DAYS[k]=o[k]||{}},L,get lang(){return lang},T,sesi,cands,acts,evs,mkE,W,WC,C,toast,esc,ppHTML,ticks,fD,fS,fN,decN,initials,hueOf,readPhoto,openS,
+addEventListener('storage',e=>{if(LIVE||e.key!=='choosex-penilai-demo')return;const l=pullPen();window.CX.redraw();window.CXpages&&CXpages.render();
+  l.forEach(([w,c])=>{acts.unshift([initials(w),w,'done',c.s,'now']);window.CXpages&&CXpages.log('submit',c.s,{id:'mengajukan penilaian '+c.n,en:'submitted the evaluation for '+c.n},null,w);toast({type:'success',title:w+' '+L('acts').done,desc:c.n})});if(l.length)drawActs()});
+window.CX={staff:[],log:logD,evOf,offOf,addCands:list=>{cands.forEach(c=>delete c.fresh);list.forEach(o=>cands.push(mkC({id:++cid,cr:null,a:0,img:'',fresh:true,...o})));window.CX.redraw()},live:LIVE,mkS,mkC,drawAll:()=>drawAll(),setDays:o=>{for(const k in DAYS)DAYS[k]=o[k]||{}},L,get lang(){return lang},T,sesi,cands,acts,evs,mkE,W,WC,C,toast,esc,ppHTML,ticks,fD,fS,fN,decN,initials,hueOf,readPhoto,openS,parseD,
   newSession:()=>$('newBtn').click(),addCand:i=>{$('addC').click();if(i>=0&&dlgC.open)$('cSesi').value=String(i)},editW,critOf,
-  redraw:()=>{drawStats();drawSesi();drawCands();drawActs();drawW();window.CXui&&window.CXui.render();hook()},drawStatic,build,SERK};
+  redraw:()=>{drawStats();drawSesi();drawCands();drawActs();drawW();window.CXui&&window.CXui.render();window.CXkelola&&CXkelola.count();window.CXpages&&CXpages.snap();hook()},drawStatic,build,SERK};
 drawAll();
 }
 </script>
@@ -751,7 +789,9 @@ drawAll();
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="hud.css">
 <link rel="stylesheet" href="xui.css">
+<link rel="stylesheet" href="kelola.css">
 <script src="report.js"></script>
+<script src="kelola.js"></script>
 <script src="pages.js"></script>
 <script src="rincian.js"></script>
 <script src="impor.js"></script>

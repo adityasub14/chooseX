@@ -344,15 +344,15 @@ const AUTH=LIVE?{
   /* Setelah terverifikasi: siapkan profil dan ruang kerja, terima undangan bila ada di URL */
   async finish(){const inv=(new URLSearchParams(location.search).get('invite')||'').split(',').filter(Boolean);
     /* Satu tautan bisa memuat undangan untuk beberapa sesi */
-    let got=0,bad='';
-    for(const k of inv){try{await CXDB.rpc('cx_accept_invite',{p_token:k});got++}catch(e){bad=CXDB.code(e);if(bad!=='INVITE_INVALID'&&!got)return{ok:false,code:bad}}}
+    let got=0,bad='',rl='';
+    for(const k of inv){try{const r=await CXDB.rpc('cx_accept_invite',{p_token:k});got++;rl=rl==='evaluator'?rl:r.role}catch(e){bad=CXDB.code(e);if(bad!=='INVITE_INVALID'&&!got)return{ok:false,code:bad}}}
     let b;try{b=await CXDB.rpc('cx_bootstrap',{})}catch(e){return{ok:false,code:CXDB.code(e)}}
     /* Tautan yang dibuka lagi setelah diterima tetap mengantar penilai ke sesinya */
     if(inv.length&&!got&&!(b.sessions||[]).length)return{ok:false,code:bad};
-    if(inv.length)return{ok:true,to:'../penilai/'};
-    /* Penilai tanpa ruang kerja admin langsung ke aplikasi penilai */
-    const nx=new URLSearchParams(location.search).get('next');
-    return{ok:true,to:JOIN?DASH:nx==='penilai'||!b.org_role?'../penilai/':DASH}}
+    /* Penonton dan presenter diantar ke halaman hasil, penilai ke aplikasi penilai */
+    const mem=(b.sessions||[]).map(s=>s.role),home=mem.length&&!mem.includes('evaluator')?'../hasil/':'../penilai/',nx=new URLSearchParams(location.search).get('next');
+    if(inv.length)return{ok:true,to:rl?(rl==='evaluator'?'../penilai/':'../hasil/'):home};
+    return{ok:true,to:JOIN?DASH:nx==='penilai'?'../penilai/':nx==='hasil'?'../hasil/':!b.org_role?home:DASH}}
 }:{
   async signIn(email,password){await wait(900);return{ok:true}},
   async signUp(name,email,password,role){await wait(1000);return{ok:true}},

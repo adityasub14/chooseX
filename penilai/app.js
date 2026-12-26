@@ -19,7 +19,7 @@ id: {
   sesN: { scheduled: 'Sesi belum dibuka, penilaian bisa diisi setelah admin mengaktifkannya', paused: 'Sesi sedang dijeda admin, nilai belum bisa diubah', closed: 'Sesi sudah ditutup, nilai tidak bisa diubah', finalized: 'Hasil sudah final, semua nilai terkunci' },
   kind: { person: 'Orang', company: 'Perusahaan', project: 'Proyek', product: 'Produk', other: 'Lainnya' },
   st: { new: 'Belum dinilai', draft: 'Draf', queued: 'Menunggu', revising: 'Diubah', sent: 'Terkirim', locked: 'Terkunci', conflict: 'Dikecualikan' },
-  filled: (a, b) => `${a} dari ${b} kriteria terisi`, cont: n => `Lanjut ke ${n}`, allT: 'Semua objek sudah dinilai', allP: 'Terima kasih, tidak ada tugas tersisa di sesi ini',
+  filled: (a, b) => `${a} dari ${b} kriteria terisi`, cont: n => `Lanjut ke ${n}`, seeR: 'Lihat hasil', allT: 'Semua objek sudah dinilai', allP: 'Terima kasih, tidak ada tugas tersisa di sesi ini',
   empty: 'Belum ada objek untuk dinilai', emptyP: 'Objek muncul di sini setelah admin menambahkannya',
   weight: w => `Bobot ${w}%`, val: 'Nilai', dec: 'Kurangi', inc: 'Tambah', range: (a, b) => `Isi nilai dari ${a} sampai ${b}`, step: s => `Nilai naik per ${s}`,
   noneYet: 'belum dinilai', fill: 'Isi nilai', draftB: 'Simpan draf', review: 'Tinjau nilai',
@@ -44,7 +44,7 @@ en: {
   sesN: { scheduled: 'This session is not open yet, scoring starts once the admin activates it', paused: 'The admin paused this session, scores cannot be changed right now', closed: 'This session is closed, scores cannot be changed', finalized: 'Results are final, all scores are locked' },
   kind: { person: 'Person', company: 'Company', project: 'Project', product: 'Product', other: 'Other' },
   st: { new: 'Not scored', draft: 'Draft', queued: 'Waiting', revising: 'Editing', sent: 'Submitted', locked: 'Locked', conflict: 'Excluded' },
-  filled: (a, b) => `${a} of ${b} criteria filled`, cont: n => `Continue to ${n}`, allT: 'Every object is scored', allP: 'Thank you, nothing is left to score in this session',
+  filled: (a, b) => `${a} of ${b} criteria filled`, cont: n => `Continue to ${n}`, seeR: 'See results', allT: 'Every object is scored', allP: 'Thank you, nothing is left to score in this session',
   empty: 'Nothing to score yet', emptyP: 'Objects appear here once the admin adds them',
   weight: w => `Weight ${w}%`, val: 'Score', dec: 'Decrease', inc: 'Increase', range: (a, b) => `Enter a score from ${a} to ${b}`, step: s => `Scores go up by ${s}`,
   noneYet: 'not scored', fill: 'Add score', draftB: 'Save draft', review: 'Review scores',
@@ -256,6 +256,7 @@ function vList(sid) {
   const d = g.filter(x => x.evaluation && x.evaluation.status !== 'draft').length;
   return `${backBtn('#sesi')}<h1 tabindex="-1">${esc(a.session_title)}</h1>
   <div class="prog">${meter(d, g.length)}<div class="row sub"><span>${L('of')(d, g.length)}</span>${a.session_due && a.session_status === 'active' ? `<span>${L('due')(day(a.session_due))}</span>` : ''}</div></div>
+  ${a.session_status === 'finalized' ? `<a class="btn" href="../hasil/${CXDB.demo ? '?demo' : ''}#${encodeURIComponent(CXDB.demo ? a.session_title : a.session_id)}">${L('seeR')}</a>` : ''}
   ${a.session_status !== 'active' ? note(L('sesN')[a.session_status]) : done ? note(`<b>${L('allT')}</b>${L('allP')}`, 'ok') : ''}
   <div class="stackv tight">${g.map(x => { const k = stat(x), sc = ['sent', 'locked'].includes(k) ? weighted(x, scoresOf(x)) : null;
     return `<a class="card obj" href="#nilai/${x.assignment_id}">${face(x.object.name)}<div class="grow"><b>${esc(x.object.name)}</b><small>${k === 'draft' || k === 'revising' ? L('filled')(count(x), x.criteria.length) : L('kind')[x.object.kind]}</small></div><div class="end">${sc != null ? `<b class="score">${pct(sc)}</b>` : ''}${pill(k)}</div></a>`; }).join('')}</div>

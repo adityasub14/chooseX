@@ -1,7 +1,7 @@
 /* chooseX: membuat aplikasi penilai tetap bisa dibuka tanpa internet
    Berkas selalu diambil dari jaringan dulu, salinan di ponsel dipakai saat luring atau jaringan terlalu lambat
    Nilai tidak pernah lewat sini, semuanya diurus app.js */
-const CACHE = 'choosex-penilai-4';
+const CACHE = 'choosex-penilai-5';
 const SHELL = ['./', 'app.css', 'app.js', 'data.js', 'jsqr.js', '../lib/cx-config.js', '../lib/cx-db.js', '../lib/cx-demo.js', '../assets/fonts/oswald-latin-500-normal.woff2'].map(p => new URL(p, self.location).href);
 
 self.addEventListener('install', e => e.waitUntil(

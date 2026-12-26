@@ -8,6 +8,11 @@ const host=$('v-page'),dash=$('v-beranda');
 /* ---------- Kamus / dictionary ---------- */
 const P={
 id:{
+ addV:'Beri akses hasil',staffT:'Akses Hasil',thRole:'Peran',rEval:'Penilai',rView:'Penonton',rPres:'Presenter',role:'Peran',roleH:{evaluator:'Memberi nilai lewat aplikasi penilai',viewer:'Melihat hasil sesuai visibilitas sesi',presenter:'Menampilkan hasil di layar, termasuk saat visibilitas Privat'},emailA:'Email',emailVH:'Ia harus masuk dengan email ini',revokeA:'Cabut',cancelA:'Batalkan',invV:'Undang ke Hasil',eRole:'Email ini sudah punya peran lain di sesi tersebut',
+ invMsgV:(n,o,ss,l,e)=>`Halo ${n},\n\n${o} memberi kamu akses ke hasil penilaian ${ss.join(', ')}\n\nBuka tautan ini untuk melihatnya:\n${l}\n\nMasuk atau daftar dengan email ${e}, tautan berlaku 7 hari`,
+ needOn:'Aktifkan sesi dulu sebelum menutupnya',closedMv:'Sesi yang ditutup hanya bisa dibuka lagi atau difinalkan',tieDone:'Seri, urutan sudah diputuskan admin',tieB:'Tentukan urutan',openV:'Buka halaman hasil',closeB:'Tutup sesi',closed:'Sesi ditutup',openB:'Buka lagi',
+ expA:'Unduh CSV',audMore:'Tampilkan yang lebih lama',audLoad:'Memuat',audFail:'Audit gagal dimuat, coba lagi',notifN:'Berlaku untuk panel notifikasi di browser ini',
+ rSum:'Ringkasan',rEvs:'Penilaian selesai',
  sesiT:'Sesi Penilaian',
  kandT:'Kandidat & Objek',
  timT:t=>`Tim ${t}`,
@@ -52,20 +57,24 @@ id:{
  liveSt:'Status sesi',prev:'Sebelumnya',next:'Berikutnya',pageOf:(a,b)=>`Halaman ${a} dari ${b}`,dlFail:'Laporan gagal dibuat, coba lagi',
  repEmpty:'Belum ada laporan',
  tScore:'Skor',tSubmit:'Pengajuan',tPerm:'Izin',tSession:'Sesi',tFinal:'Finalisasi',today:'Hari ini',yesterday:'Kemarin',
- tabGen:'Umum',tabScore:'Penilaian',tabSec:'Keamanan',tabNotif:'Notifikasi',save:'Simpan perubahan',reset:'Kembalikan',savedS:'Pengaturan disimpan',resetS:'Pengaturan dikembalikan',
+ tabGen:'Umum',tabScore:'Penilaian',tabNotif:'Notifikasi',save:'Simpan perubahan',reset:'Kembalikan',savedS:'Pengaturan disimpan',resetS:'Pengaturan dikembalikan',
  sOrg:'Nama organisasi',sLang:'Bahasa antarmuka',
  sOrgE:'Nama organisasi minimal 2 karakter',sScaleL:'Berlaku untuk sesi baru',sTieL:'Berlaku untuk sesi yang belum final',
  sTz:'Zona waktu',
  sScale:'Skala skor maksimum',sDec:'Desimal pembulatan',sDecD:'Peringkat tetap memakai 2 desimal',
  sTie:'Aturan peringkat seri',tie1:'Peringkat bersama',tie2:'Kriteria berbobot tertinggi',tie3:'Keputusan manual admin',
- sVis:'Visibilitas default',sAuto:'Simpan otomatis draf',
+ sVis:'Visibilitas default',
  sExp:'Masa berlaku kode sesi (jam)',
- s2fa:'Verifikasi dua langkah untuk admin',sReopen:'Buka ulang butuh alasan',
- nSubmit:'Penilaian diajukan',nDue:'Tenggat mendekat',
- nInv:'Undangan diterima',nSync:'Gagal sinkron',
+ nSubmit:'Penilaian yang baru masuk',nDue:'Tenggat yang mendekat atau lewat',
+ nInv:'Undangan yang kedaluwarsa',
  dec:'Kurangi',inc:'Tambah'
 },
 en:{
+ addV:'Give results access',staffT:'Results Access',thRole:'Role',rEval:'Evaluator',rView:'Viewer',rPres:'Presenter',role:'Role',roleH:{evaluator:'Scores in the evaluator app',viewer:'Sees results according to the session visibility',presenter:'Shows results on a screen, even when visibility is Private'},emailA:'Email',emailVH:'They must log in with this email',revokeA:'Revoke',cancelA:'Cancel',invV:'Invite to Results',eRole:'This email already has another role in that session',
+ invMsgV:(n,o,ss,l,e)=>`Hello ${n},\n\n${o} gave you access to the evaluation results of ${ss.join(', ')}\n\nOpen this link to see them:\n${l}\n\nLog in or sign up with ${e}, the link is valid for 7 days`,
+ needOn:'Activate the session before closing it',closedMv:'A closed session can only be opened again or finalized',tieDone:'Tied, order decided by an admin',tieB:'Decide the order',openV:'Open results page',closeB:'Close session',closed:'Session closed',openB:'Open again',
+ expA:'Download CSV',audMore:'Show older records',audLoad:'Loading',audFail:'The audit log could not be loaded, try again',notifN:'Applies to the notification panel in this browser',
+ rSum:'Summary',rEvs:'Evaluations completed',
  sesiT:'Evaluation Sessions',
  kandT:'Candidates & Objects',
  timT:t=>`${t} Team`,
@@ -110,17 +119,16 @@ en:{
  liveSt:'Session status',prev:'Previous',next:'Next',pageOf:(a,b)=>`Page ${a} of ${b}`,dlFail:'The report could not be created, try again',
  repEmpty:'No reports yet',
  tScore:'Score',tSubmit:'Submission',tPerm:'Permission',tSession:'Session',tFinal:'Finalization',today:'Today',yesterday:'Yesterday',
- tabGen:'General',tabScore:'Scoring',tabSec:'Security',tabNotif:'Notifications',save:'Save changes',reset:'Restore',savedS:'Settings saved',resetS:'Settings restored',
+ tabGen:'General',tabScore:'Scoring',tabNotif:'Notifications',save:'Save changes',reset:'Restore',savedS:'Settings saved',resetS:'Settings restored',
  sOrg:'Organization name',sLang:'Interface language',
  sOrgE:'Organization name needs at least 2 characters',sScaleL:'Applies to new sessions',sTieL:'Applies to sessions that are not final',
  sTz:'Time zone',
  sScale:'Maximum score',sDec:'Rounding decimals',sDecD:'Rankings still use 2 decimals',
  sTie:'Tie ranking rule',tie1:'Shared rank',tie2:'Highest-weight criterion',tie3:'Manual admin decision',
- sVis:'Default visibility',sAuto:'Auto save drafts',
+ sVis:'Default visibility',
  sExp:'Session code validity (hours)',
- s2fa:'Two-step verification for admins',sReopen:'Reopening requires a reason',
- nSubmit:'Evaluation submitted',nDue:'Deadline approaching',
- nInv:'Invitation accepted',nSync:'Sync failed',
+ nSubmit:'Newly received evaluations',nDue:'Deadlines approaching or passed',
+ nInv:'Expired invitations',
  dec:'Decrease',inc:'Increase'
 }};
 const t=k=>{const d=P[X.lang]||P.id;return k in d?d[k]:X.L(k)};
@@ -173,18 +181,18 @@ function pSesi(){
  rows.sort((a,b)=>{const A=so[st.sort.k](a),B=so[st.sort.k](b);return(A>B?1:A<B?-1:0)*st.sort.d});
  host.innerHTML=head(t('sesiT'),`<button class="btn" data-act="new">${X.L('newS')}</button>`)+
  `<section class="card"><div class="toolbar"><input type="search" id="sq" placeholder="${t('search')}" value="${esc(st.q)}" aria-label="${t('search')}">
-  ${st.v==='papan'?'':`<div class="fchips" role="group">${['all','on','draft','pause','final'].map(k=>`<button type="button" class="fchip" data-f="${k}" aria-pressed="${st.f===k}">${k==='all'?t('all'):X.L(k)}<span class="n">${cnt(k)}</span></button>`).join('')}</div>`}
+  ${st.v==='papan'?'':`<div class="fchips" role="group">${['all','on','draft','pause','closed','final'].filter(k=>k!=='closed'||cnt(k)).map(k=>`<button type="button" class="fchip" data-f="${k}" aria-pressed="${st.f===k}">${k==='all'?t('all'):X.L(k)}<span class="n">${cnt(k)}</span></button>`).join('')}</div>`}
   <div class="seg" role="group" aria-label="${t('vA')}"><button type="button" data-sv="tabel" aria-pressed="${st.v!=='papan'}">${t('vTable')}</button><button type="button" data-sv="papan" aria-pressed="${st.v==='papan'}">${t('vBoard')}</button></div></div>
   ${st.v==='papan'?board(all.filter(x=>x.n.toLowerCase().includes(st.q.toLowerCase()))):rows.length?`<div class="tscroll"><table class="tbl"><thead><tr>${sortTh('name',X.L('thName'),st.sort)}${sortTh('status',X.L('thStatus'),st.sort)}${sortTh('prog',X.L('thProg'),st.sort)}<th class="hide-sm">${t('thCode')}</th>${sortTh('ev',t('thEval'),st.sort)}${sortTh('due',X.L('thDue'),st.sort)}<th style="text-align:right">${t('thAct')}</th></tr></thead><tbody>
   ${rows.map(x=>`<tr tabindex="0" data-open="ses" data-i="${x.i}"><td><b>${esc(x.n)}</b><small>${esc(X.L('c_'+x.k))}</small></td><td><span class="pill p-${x.s}">${X.L(x.s)}</span></td><td>${X.ticks(x.d,x.t,24)}</td>
    <td class="hide-sm"><span class="code">${x.code}</span></td><td>${x.ev}</td><td class="due">${x.due?X.fD(parseD(x.due)):X.L('noDue')}</td>
-   <td><div class="rowbtns">${x.s==='final'?'':`<button class="mini" data-invs="${x.i}">${t('invB')}</button>`}<button class="mini" data-code="${x.i}">${t('codeB')}</button>${x.s==='final'?`<span class="klock">${t('locked')}</span>`:x.s==='on'?`<button class="mini" data-tg="${x.i}">${t('pauseB')}</button>`:`<button class="mini pri" data-tg="${x.i}">${t('activate')}</button>`}</div></td></tr>`).join('')}
+   <td><div class="rowbtns">${x.s==='final'?'':`<button class="mini" data-invs="${x.i}">${t('invB')}</button>`}<button class="mini" data-code="${x.i}">${t('codeB')}</button>${x.s==='final'?`<span class="klock">${t('locked')}</span>`:x.s==='on'?`<button class="mini" data-tg="${x.i}">${t('pauseB')}</button>`:`<button class="mini pri" data-tg="${x.i}">${t(x.s==='closed'?'openB':'activate')}</button>`}</div></td></tr>`).join('')}
   </tbody></table></div>`:empty()}</section>`;
  const q=$('sq');q.addEventListener('input',()=>{st.q=q.value;pSesi();const n=$('sq');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
 }
 /* Papan status sesi (kanban): seret kartu antar kolom, atau pakai tombol Pindahkan ke */
-const COLS=['draft','on','pause','final'];
-const NEXT={draft:['on'],on:['pause','final'],pause:['on','final'],final:[]};
+const COLS=['draft','on','pause','closed','final'];
+const NEXT={draft:['on'],on:['pause','closed'],pause:['on','closed'],closed:['on','final'],final:[]};
 function board(list){
  return `<div class="kb" role="region" aria-label="${t('boardA')}">${COLS.map(k=>{const xs=list.filter(x=>x.s===k);
   return `<div class="kcol" data-col="${k}"><div class="kh"><span class="pill p-${k}">${X.L(k)}</span><span class="kn">${xs.length}</span></div>
@@ -193,14 +201,18 @@ function board(list){
    <b>${esc(x.n)}</b>
    <div class="kp"><div class="kbar"><i style="width:${pc}%"></i></div><span>${x.d} ${X.L("of")} ${x.t}</span></div>
    <div class="km"><span>${t('evL')(x.ev)}</span><span>${t('dueL')} ${x.due?X.fS(parseD(x.due)):X.L('noDue')}</span></div>
-   <div class="kf">${x.s==='final'?'':`<button class="mini" data-invs="${x.i}">${t('invB')}</button>`}${k==='final'?`<span class="klock">${t('locked')}</span>`:NEXT[k].map(n=>`<button class="mini${n==='on'?' pri':''}" data-mv="${x.i}" data-to="${n}" aria-label="${t('moveTo')} ${X.L(n)}">${t({on:'activate',pause:'pauseB',final:'finB'}[n])}</button>`).join('')}</div>
+   <div class="kf">${x.s==='final'?'':`<button class="mini" data-invs="${x.i}">${t('invB')}</button>`}${k==='final'?`<span class="klock">${t('locked')}</span>`:NEXT[k].map(n=>`<button class="mini${n==='on'?' pri':''}" data-mv="${x.i}" data-to="${n}" aria-label="${t('moveTo')} ${X.L(n)}">${t(k==='closed'&&n==='on'?'openB':{on:'activate',pause:'pauseB',closed:'closeB',final:'finB'}[n])}</button>`).join('')}</div>
   </article>`}).join('')}<div class="kdrop">${t(matchMedia('(hover:hover)').matches?'emptyCol':'emptyColT')}</div></div></div>`}).join('')}</div>`;
 }
+const setS=(x,to)=>{const f=x.s;x.s=to;X.log('session',x.n,{id:'mengubah status sesi',en:'changed the session status'},{id:`${X.T.id[f]} \u2192 ${X.T.id[to]}`,en:`${X.T.en[f]} \u2192 ${X.T.en[to]}`})};
 const moveS=(i,to)=>{const x=X.sesi[i];if(!x||x.s===to)return;
  if(x.s==='final'){toast({type:'error',title:t('lockT'),desc:t('lockD')});return}
+ if(to==='closed'&&x.s==='draft'){toast({type:'error',title:t('needOn'),desc:x.n});return}
+ if(to==='closed'||x.s==='closed'&&to==='on'){CXkelola.status(i,to);return}
+ if(x.s==='closed'&&to!=='final'){toast({type:'error',title:t('closedMv'),desc:x.n});return}
  if(to==='final'){X.openS(i);$('dlgS').addEventListener('close',()=>{X.redraw();if(route()==='sesi')pSesi()},{once:true});toast({title:t('finVia'),desc:x.n});return}
- if(to==='draft'){if(x.d>0){toast({type:'error',title:t('noDraft'),desc:x.n});return}x.s='draft';X.redraw();pSesi();toast({type:'success',title:t('toDraft'),desc:x.n});return}
- x.s=to;X.redraw();pSesi();toast({type:'success',title:t(to==='on'?'activated':'paused'),desc:x.n})};
+ if(to==='draft'){if(x.d>0){toast({type:'error',title:t('noDraft'),desc:x.n});return}setS(x,'draft');X.redraw();pSesi();toast({type:'success',title:t('toDraft'),desc:x.n});return}
+ setS(x,to);X.redraw();pSesi();toast({type:'success',title:t(to==='on'?'activated':'paused'),desc:x.n})};
 let dragI=null;
 host.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.kc[data-ks]');if(!c||c.classList.contains('lock'))return;dragI=+c.dataset.ks;c.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',String(dragI))}catch(_){}});
 host.addEventListener('dragend',()=>{dragI=null;host.querySelectorAll('.kc.drag,.kcol.over').forEach(n=>n.classList.remove('drag','over'))});
@@ -230,11 +242,11 @@ function pKand(){
  const st=S.kand,ss=X.sesi.map(x=>x.n);
  const types=['person','company','project','product'];
  const rows=X.cands.filter(c=>(st.s==='all'||c.s===st.s)&&(st.ty==='all'||c.t===st.ty)&&c.n.toLowerCase().includes(st.q.toLowerCase())).sort((a,b)=>(b.fresh?1:0)-(a.fresh?1:0)||(b.sc??-1)-(a.sc??-1));
- host.innerHTML=head(t('kandT'),`${X.live?'':`<button class="btn ghost" data-act="imp">${t('impB')}</button>`}<button class="btn" data-act="addc">${X.L('addC')}</button>`)+
+ host.innerHTML=head(t('kandT'),`<button class="btn ghost" data-act="imp">${t('impB')}</button><button class="btn" data-act="addc">${X.L('addC')}</button>`)+
  `<section class="card"><div class="toolbar"><input type="search" id="kq" placeholder="${t('search')}" value="${esc(st.q)}" aria-label="${t('search')}">
   <select id="ks" aria-label="${t('session')}"><option value="all">${t('allS')}</option>${ss.map(n=>`<option${st.s===n?' selected':''}>${esc(n)}</option>`).join('')}</select>
   <div class="fchips" role="group" aria-label="${t('type')}">${['all',...types].map(k=>`<button type="button" class="fchip" data-ty="${k}" aria-pressed="${st.ty===k}">${k==='all'?t('all'):X.L('t_'+k)}</button>`).join('')}</div></div>
-  ${rows.length?`<div class="cgrid" id="kgrid" style="padding-top:16px">${rows.slice(0,st.n).map(c=>{const so=X.sesi.find(x=>x.n===c.s),tot=so?so.ev:0,a=c.a||0;
+  ${rows.length?`<div class="cgrid" id="kgrid" style="padding-top:16px">${rows.slice(0,st.n).map(c=>{const so=X.sesi.find(x=>x.n===c.s),tot=c.tot||0,a=c.a||0;
    return `<div class="ctile" role="button" tabindex="0" data-open="cand" data-id="${c.id}">${X.ppHTML(c,0)}<div class="cinfo"><b>${esc(c.n)}</b><small>${X.L('t_'+c.t)}</small><small>${esc(c.s)}</small></div>
    <div class="sc">${c.sc!=null?`<b>${nfx(c.sc)}</b><small>${X.L(so&&so.s==='final'?'finS':'prov')}</small>`:`<small>${X.L('noScore')}</small>`}<span class="rank" style="background:none;color:var(--mute);font-weight:500">${t('evalBy')(a,tot)}</span></div></div>`}).join('')}</div>${rows.length>st.n?`<div class="kmore"><button class="btn ghost" data-act="kmore">${t('more')(rows.length-st.n)}</button></div>`:''}`:empty()}</section>`;
  const q=$('kq');q.addEventListener('input',()=>{st.q=q.value;pKand();const n=$('kq');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
@@ -243,7 +255,8 @@ function pKand(){
 
 /* ---------- Halaman: Tim Penilai ---------- */
 const TITLES=['Evaluator','Asesor','Panelis','Rater','Reviewer','Juri'];
-const titleLbl=k=>X.lang==='en'?({Asesor:'Assessor',Panelis:'Panelist',Juri:'Judge'}[k]||k):k;
+const TL={Asesor:'Assessor',Panelis:'Panelist',Juri:'Judge'},titleLbl=k=>X.lang==='en'?TL[k]||k:k;
+const titleKey=v=>TITLES.find(k=>k===v||TL[k]===v)||(v==='Penilai'?'Evaluator':'');
 const curTitle=()=>{const k=store.get('title','Evaluator');return k==='custom'?(store.get('titleCustom','')||'Evaluator'):titleLbl(k)};
 /* Tanpa sebutan khusus, halaman memakai kata Penilai seperti di menu */
 const evWord=()=>{const c=curTitle();return c==='Evaluator'&&X.lang!=='en'?'Penilai':c};
@@ -260,12 +273,14 @@ function pTim(){
    <td><span class="pill p-${e.st}">${t(e.st)}</span></td><td class="hide-sm">${X.ticks(e.d,e.tot,20)}</td>
    <td><div class="rowbtns">${e.st!=='acc'?`<button class="mini pri" data-resend="${e.i}">${t('resend')}</button>`:''}</div></td></tr>`).join('')}
   </tbody></table></div>`:empty()}</section>
-`:`<section class="card noev"><b>${t('noEvT')}</b><button class="btn" data-act="inv">${t('invite')(T0)}</button></section>`)+`<section class="card"><div class="ph"><h2>${t('titleLbl')}</h2></div>
+`:`<section class="card noev"><b>${t('noEvT')}</b><button class="btn" data-act="inv">${t('invite')(T0)}</button></section>`)+(X.sesi.length?staffCard():'')+`<section class="card"><div class="ph"><h2>${t('titleLbl')}</h2></div>
    <div class="tbody"><div class="titles" role="group" aria-label="${t('titleLbl')}">${[...TITLES,'custom'].map(x=>`<button type="button" class="fchip" data-title="${x}" aria-pressed="${k===x}">${x==='custom'?X.L('custom'):titleLbl(x)}</button>`).join('')}</div>
    ${k==='custom'?`<label><span>${t('customT')}</span><input id="tcust" maxlength="30" value="${esc(store.get('titleCustom',''))}"></label>`:''}</div></section>`;
  const q=$('tq');if(q)q.addEventListener('input',()=>{st.q=q.value;pTim();const n=$('tq');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
  const tc=$('tcust');if(tc)tc.addEventListener('change',()=>{store.set('titleCustom',tc.value.trim());pTim();saveTitle()});
 }
+/* Penonton dan presenter: hanya membuka halaman hasil, tidak pernah menilai */
+const staffCard=()=>{const l=X.staff;return `<section class="card"><div class="ph"><h2>${t('staffT')}</h2><button class="mini" data-act="addv">${t('addV')}</button></div>${l.length?`<ul class="staff">${l.map((p,k)=>`<li><span class="avatar" style="background:${X.hueOf(p.n)};color:#fff">${esc(X.initials(p.n))}</span><div><b>${esc(p.n)}</b><small>${esc(p.e)}</small></div><span class="pill p-draft">${t(p.role==='presenter'?'rPres':'rView')}</span>${p.st==='acc'?'':`<span class="pill p-${p.st}">${t(p.st)}</span>`}<div class="sacc">${p.ss.filter(i=>X.sesi[i]).map(i=>`<span class="schip">${esc(X.sesi[i].n)}${p.st==='acc'||CXkelola.can('v2')?`<button type="button" class="chx" data-rs="${p.st==='acc'?'x':'r'}|${k}|${i}" aria-label="${t(p.st==='acc'?'revokeA':'cancelA')} ${esc(p.n)}, ${esc(X.sesi[i].n)}">×</button>`:''}</span>`).join('')}</div></li>`).join('')}</ul>`:''}</section>`};
 const dlgInv=document.createElement('dialog');dlgInv.setAttribute('aria-labelledby','invT');document.body.appendChild(dlgInv);
 /* 0812, 62812, dan +62 812 menjadi 62812 untuk wa.me. Kosong berarti admin memilih kontak sendiri */
 const waNum=v=>{let n=v.replace(/[\s().-]/g,'');if(!n)return'';if(!/^\+?\d+$/.test(n))return null;n=n[0]==='+'?n.slice(1):n.startsWith('00')?n.slice(2):n[0]==='0'?'62'+n.slice(1):n[0]==='8'?'62'+n:n;return/^[1-9]\d{8,14}$/.test(n)?n:null};
@@ -274,58 +289,61 @@ const waUrl=(n,msg)=>`https://wa.me/${n}?text=${encodeURIComponent(msg)}`;
 const liveIds=async l=>{for(let k=0;k<50;k++){const ids=l.map(o=>o._id||(X.sesi.find(x=>x.n===o.n&&x._id)||{})._id);if(ids.every(Boolean))return ids;await new Promise(r=>setTimeout(r,160))}throw new Error('SESSION_NOT_FOUND')};
 /* row terisi = kirim ulang undangan yang belum diterima, email dan sesinya sudah pasti */
 /* pre = nomor sesi yang langsung dipilih. Kalau hanya ada satu sesi terbuka, sesi itu dipakai tanpa bertanya */
-function openInv(row,pre){
- let m='email',busy=false;const T0=evWord(),list=X.sesi.slice(),again=!!row,lb=s=>`<span class="invl">${s}</span>`;
- const open=list.map((x,i)=>i).filter(i=>list[i].s!=='final'),mine=again?row.ss.filter(i=>list[i]):open.length===1?open:[];
+function openInv(row,pre,role='evaluator'){
+ const see=role!=='evaluator';let m=see?'wa':'email',busy=false;const T0=evWord(),list=X.sesi.slice(),again=!!row,lb=s=>`<span class="invl">${s}</span>`;
+ const open=list.map((x,i)=>i).filter(i=>see||list[i].s!=='final'),mine=again?row.ss.filter(i=>list[i]):open.length===1?open:[];
  if(!again&&!open.length){
   dlgInv.innerHTML=`<div class="mh"><h3 id="invT">${t('invT')(T0)}</h3><button type="button" class="xbtn" data-x aria-label="${X.L('close')}">×</button></div><div class="mb"><p class="invnote">${t('invNoS')}</p></div><div class="mf"><button type="button" class="btn" data-ns>${X.L('newS')}</button></div>`;
   dlgInv.querySelector('[data-x]').onclick=()=>dlgInv.close();
   dlgInv.querySelector('[data-ns]').onclick=()=>{dlgInv.close();X.newSession()};
   if(!dlgInv.open)dlgInv.showModal();dlgInv.querySelector('[data-ns]').focus();return}
  const sel=open.includes(pre)?pre:-1;
- dlgInv.innerHTML=`<form novalidate><div class="mh"><h3 id="invT">${again?t('invAgain'):t('invT')(T0)}</h3><button type="button" class="xbtn" data-x aria-label="${X.L('close')}">×</button></div>
-  <div class="mb"><label><span>${t('emailQ')}</span><input id="ie" type="email" autocomplete="off" autocapitalize="off" value="${again?esc(row.e):''}"${again?' readonly':''}><small class="hint">${t('emailH')}</small></label>
+ dlgInv.innerHTML=`<form novalidate><div class="mh"><h3 id="invT">${again?t('invAgain'):see?t('invV'):t('invT')(T0)}</h3><button type="button" class="xbtn" data-x aria-label="${X.L('close')}">×</button></div>
+  <div class="mb"><label><span>${t(see?'emailA':'emailQ')}</span><input id="ie" type="email" autocomplete="off" autocapitalize="off" value="${again?esc(row.e):''}"${again?' readonly':''}><small class="hint">${t(see?'emailVH':'emailH')}</small></label>
+  ${see?`<div>${lb(t('role'))}<div class="ways two" role="group" aria-label="${t('role')}">${[['viewer','rView'],['presenter','rPres']].map(([k,l])=>`<button type="button" data-r="${k}" aria-pressed="${k===role}"><b>${t(l)}</b><small>${t('roleH')[k]}</small></button>`).join('')}</div></div>`:''}
   ${again?'':`<label><span>${t('name')}</span><input id="in" maxlength="60" autocomplete="off"></label>`}
   <div>${lb(t('forS'))}<div class="checks">${mine.length?mine.map(i=>`<span class="schip">${esc(list[i].n)}</span>`).join(''):open.map(i=>`<label class="check"><input type="checkbox" value="${i}"${i===sel?' checked':''}>${esc(list[i].n)}</label>`).join('')}</div></div>
-  <div>${lb(t('method'))}<div class="ways" role="group" aria-label="${t('method')}">${[['email','viaEmail'],['wa','viaWa'],['link','viaLink']].map(([k,l])=>`<button type="button" data-m="${k}" aria-pressed="${k===m}"><b>${t(l)}</b></button>`).join('')}</div></div>
-  <label id="iwL" hidden><span>${t('phone')}</span><input id="iw" type="tel" inputmode="tel" autocomplete="off"></label>
+  <div>${lb(t('method'))}<div class="ways" role="group" aria-label="${t('method')}">${[['email','viaEmail'],['wa','viaWa'],['link','viaLink']].slice(see?1:0).map(([k,l])=>`<button type="button" data-m="${k}" aria-pressed="${k===m}"><b>${t(l)}</b></button>`).join('')}</div></div>
+  <label id="iwL"${see?'':' hidden'}><span>${t('phone')}</span><input id="iw" type="tel" inputmode="tel" autocomplete="off"></label>
   ${again?`<p class="hint" style="margin:0">${t('againH')}</p>`:''}
   <p class="err" id="ierr" role="alert"></p></div>
-  <div class="mf"><button class="btn" type="submit" id="isub">${t('sendE')}</button></div></form>`;
+  <div class="mf"><button class="btn" type="submit" id="isub">${t(see?'send':'sendE')}</button></div></form>`;
  const q=s=>dlgInv.querySelector(s),err=(s,f)=>{q('#ierr').textContent=s;f&&f.focus()};
  dlgInv.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>dlgInv.close());
  dlgInv.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(busy)return;m=b.dataset.m;dlgInv.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));q('#iwL').hidden=m!=='wa';q('#isub').textContent=t(m==='email'?'sendE':'send');err('')});
+ dlgInv.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{role=b.dataset.r;dlgInv.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
  const form=q('form');
  form.oninput=()=>err('');
  form.onsubmit=async ev=>{ev.preventDefault();if(busy)return;
   const e=q('#ie').value.trim().toLowerCase();let ss=mine.length?mine:[...dlgInv.querySelectorAll('.checks input:checked')].map(c=>+c.value);
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e))return err(t('eEmail'),q('#ie'));
   if(!ss.length)return err(t('eSess'));
-  if(!again){const has=new Set(EV.filter(x=>x.e.toLowerCase()===e).flatMap(x=>x.ss));ss=ss.filter(i=>!has.has(i));if(!ss.length)return err(t('eDup'))}
+  if(!again){const at=l=>new Set(l.filter(x=>x.e.toLowerCase()===e).flatMap(x=>x.ss)),oth=at(see?EV:X.staff);if(ss.some(i=>oth.has(i)))return err(t('eRole'),q('#ie'));const has=at(see?X.staff:EV);ss=ss.filter(i=>!has.has(i));if(!ss.length)return err(t('eDup'))}
   const num=m==='wa'?waNum(q('#iw').value):'';if(num===null)return err(t('ePhone'),q('#iw'));
   const nm=again?row.n:q('#in').value.trim()||e.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
   busy=true;err('');const sb=q('#isub'),lbl=sb.textContent;sb.disabled=true;sb.textContent=t('sending');
   let link,mail=null;
   try{
-   if(X.live){const r=await window.CXlive.invite({email:e,name:nm,sessions:await liveIds(ss.map(i=>list[i]))});link=r.link;if(m==='email')mail=await window.CXlive.inviteEmail(r.tokens)}
-   else{const ex=EV.find(x=>x.e===e);if(ex){ex.ss=[...new Set([...ex.ss,...ss])];if(again)ex.st='sent'}else EV.unshift(X.mkE({n:nm,e,ss,st:'sent',d:0}));saveEV();link=new URL('../penilai/?demo',location.href).href}
+   if(X.live){const r=await window.CXlive.invite({email:e,name:nm,role,sessions:await liveIds(ss.map(i=>list[i]))});link=r.link;if(m==='email')mail=await window.CXlive.inviteEmail(r.tokens)}
+   else if(see){const ex=X.staff.find(x=>x.e===e&&x.role===role);if(ex)ex.ss=[...new Set([...ex.ss,...ss])];else X.staff.unshift({n:nm,e,ss,role,st:'sent'});X.log('perm',list[ss[0]].n,{id:'mengundang '+nm,en:'invited '+nm},{id:P.id[role==='viewer'?'rView':'rPres'],en:P.en[role==='viewer'?'rView':'rPres']});link=new URL('../hasil/?demo',location.href).href}
+   else{X.log('perm',list[ss[0]].n,{id:'mengundang '+nm,en:'invited '+nm});const ex=EV.find(x=>x.e===e);if(ex){ex.ss=[...new Set([...ex.ss,...ss])];if(again)ex.st='sent'}else EV.unshift(X.mkE({n:nm,e,ss,st:'sent',d:0}));saveEV();link=new URL('../penilai/?demo',location.href).href}
   }catch(x){busy=false;sb.disabled=false;sb.textContent=lbl;return err(window.CXlive?window.CXlive.msg(x):String(x.message||x))}
   if(location.hash==='#tim')pTim();
-  if(form.isConnected)invDone({m,e,num,link,mail,msg:t('invMsg')(nm,X.L('team'),T0,ss.map(i=>list[i].n),link,e),later:ss.some(i=>(X.sesi.find(x=>x.n===list[i].n)||list[i]).s!=='on')});
+  if(form.isConnected)invDone({m,e,num,link,mail,msg:see?t('invMsgV')(nm,X.L('team'),ss.map(i=>list[i].n),link,e):t('invMsg')(nm,X.L('team'),T0,ss.map(i=>list[i].n),link,e),see,later:!see&&ss.some(i=>(X.sesi.find(x=>x.n===list[i].n)||list[i]).s!=='on')});
  };
  if(!dlgInv.open)dlgInv.showModal();(again?q('[data-m]'):q('#ie')).focus();
 }
 /* Langkah kedua: hasil pengiriman dan pesan siap bagikan. Tautan WhatsApp dibuka lewat klik langsung agar tidak diblokir browser */
-function invDone({m,e,num,link,mail,msg,later}){
+function invDone({m,e,num,link,mail,msg,later,see}){
  const bad=m==='email'&&X.live&&mail,ok=m==='email'&&!bad;
  const note=ok?(X.live?t('mailOk')(e):t('mailDemo')):bad?(t('mailErr')[mail]||t('mailErr').other):t(m==='wa'?'waNote':'linkNote');
  const wa=`<a class="btn${m==='link'?' ghost':''}" id="iwa" target="_blank" rel="noopener noreferrer">${t('openWa')}</a>`;
  dlgInv.innerHTML=`<div class="mh"><h3 id="invT">${t(ok&&X.live?'mailT':'invReady')}</h3><button type="button" class="xbtn" data-x aria-label="${X.L('close')}">×</button></div>
   <div class="mb"><p class="invnote${bad?' bad':''}" role="status">${esc(note)}</p>${later?`<p class="hint" style="margin:0">${t('invLater')}</p>`:''}<div${ok?' hidden':''}><span class="invl">${t('msgL')}</span><div class="invmsg" tabindex="0"></div></div></div>
-  <div class="mf invf"><button type="button" class="btn ghost" data-cl>${t('copyLink')}</button><button type="button" class="btn ghost" data-cm${ok?' hidden':''}>${t('copyMsg')}</button>${ok?'':wa}<button type="button" class="btn${ok?'':' ghost'}" data-again>${t('invMore')}</button></div>`;
+  <div class="mf invf"><button type="button" class="btn ghost" data-cl>${t('copyLink')}</button><button type="button" class="btn ghost" data-cm${ok?' hidden':''}>${t('copyMsg')}</button>${ok?'':wa}<button type="button" class="btn${ok?'':' ghost'}" data-again>${see?t('addV'):t('invMore')}</button></div>`;
  const q=s=>dlgInv.querySelector(s);q('.invmsg').textContent=msg;if(!ok)q('#iwa').href=waUrl(num,msg);
  q('[data-x]').onclick=()=>dlgInv.close();
- q('[data-again]').onclick=()=>openInv();
+ q('[data-again]').onclick=()=>openInv(null,undefined,see?'viewer':undefined);
  const cp=(b,txt,done)=>b.onclick=async()=>{const old=b.textContent;try{await navigator.clipboard.writeText(txt);b.textContent=done;setTimeout(()=>{b.textContent=old},2200)}catch(x){const r=document.createRange();r.selectNodeContents(q('.invmsg'));const s=getSelection();s.removeAllRanges();s.addRange(r)}};
  cp(q('[data-cl]'),link,t('copiedS'));cp(q('[data-cm]'),msg,t('copiedS'));
  (ok?q('[data-again]'):m==='link'?q('[data-cl]'):q('#iwa')).focus();
@@ -343,24 +361,28 @@ function rankList(sn){
  const tm=(store.get('settings',DEF)||{}).tie||'tie2';
  if(X.live){ /* Peringkat dari server, sudah memakai aturan seri sesi ini */
   list.sort((a,b)=>(a.c._rank||1e9)-(b.c._rank||1e9));
-  list.forEach(x=>{const same=k=>list.some(y=>y!==x&&k(y));x.r=x.c._rank;x.tie=same(y=>y.w===x.w);x.shared=same(y=>y.c._rank===x.r);x.tm=TIE[ses&&ses._tie]||'tie2'});
+  list.forEach(x=>{const same=k=>list.some(y=>y!==x&&k(y));x.r=x.c._rank;x.tie=same(y=>y.w===x.w);x.shared=same(y=>y.c._rank===x.r);x.dec=!!x.c._dec;x.tm=TIE[ses&&ses._tie]||'tie2'});
   return list;
  }
- list.forEach((x,i)=>{const p=list[i-1];x.tie=!!(p&&p.w===x.w)||!!(list[i+1]&&list[i+1].w===x.w);x.r=tm!=='tie2'&&p&&p.w===x.w?p.r:i+1;x.shared=x.tie&&tm!=='tie2';x.tm=tm});
+ list.forEach((x,i)=>{const p=list[i-1];x.tie=!!(p&&p.w===x.w)||!!(list[i+1]&&list[i+1].w===x.w);x.r=tm!=='tie2'&&p&&p.w===x.w?p.r:i+1;x.shared=x.tie&&(tm!=='tie2'||list.some(y=>y!==x&&y.w===x.w&&y.cs[top]===x.cs[top]));x.tm=tm});
+ if(tm==='tie2')list.forEach((x,i)=>{const p=list[i-1];if(x.shared&&p&&p.w===x.w&&p.cs[top]===x.cs[top])x.r=p.r});
+ /* Keputusan admin berlaku selama skor kelompoknya belum berubah */
+ ((ses||{}).ties||[]).forEach(g=>{const l=list.filter(x=>g.ids.includes(x.c.id));if(l.length!==g.ids.length||l.some(x=>x.w!==g.w||x.r!==g.pos))return;l.forEach(x=>{x.r=g.pos+g.ids.indexOf(x.c.id);x.shared=false;x.dec=true})});
+ list.sort((a,b)=>a.r-b.r);
  return list;
 }
 function pHasil(){
  const ses=X.sesi[S.hasil.s]||X.sesi[0];if(!ses){host.innerHTML=head(t('hasilT'))+`<section class="card">${blank('noSes','noSesP')}</section>`;return}
  const vis=visOf(ses),fin=ses.s==='final',list=rankList(ses.n),K=X.critOf(ses),N=K.N;
- host.innerHTML=head(t('hasilT'),`<button class="btn ghost" data-act="editw">${X.L('setW')}</button><button class="btn" data-act="present">${t('present')}</button>`)+
+ host.innerHTML=head(t('hasilT'),`${CXkelola.topTie(ses)&&CXkelola.ready(ses)&&CXkelola.can('v2')?`<button class="btn ghost" data-act="tie">${t('tieB')}</button>`:''}<button class="btn ghost" data-act="editw">${X.L('setW')}</button><button class="btn" data-act="present">${t('present')}</button>`)+
  `<section class="card"><div class="toolbar"><select id="hs" aria-label="${t('session')}">${X.sesi.map((x,i)=>`<option value="${i}"${i===S.hasil.s?' selected':''}>${esc(x.n)}</option>`).join('')}</select>
   <span class="${fin?'badge-final':'badge-prov'}">${fin?t('fin'):t('prov')}</span>
   <span class="tmeta">${t('progressL')}: ${ses.d} ${X.L("of")} ${ses.t}</span></div>
   <div class="ph" style="padding-bottom:6px"><h2>${t('visibility')}</h2>
   <div class="seg" role="group" aria-label="${t('visibility')}">${['priv','live','final'].map(v=>`<button type="button" data-vis="${v}" title="${t(v==='priv'?'vPrivD':v==='live'?'vLiveD':'vFinalD')}" aria-pressed="${vis===v}">${t(v==='priv'?'vPriv':v==='live'?'vLive':'vFinal')}</button>`).join('')}</div></div>
   ${list.length?`<div class="tscroll"><table class="tbl ranks"><thead><tr><th>${t('thRank')}</th><th>${t('thCand')}</th><th>${t('thScore')}</th><th class="hide-sm">${t('thCrit')}</th><th class="hide-sm">${t('thSub')}</th></tr></thead><tbody>
-  ${list.map(x=>{const tot=ses.ev;return `<tr tabindex="0" data-open="cand" data-id="${x.c.id}"><td><div class="rk${x.r===1?' top':''}">${x.shared?'='+x.r:x.r}</div></td>
-   <td><div class="person">${X.ppHTML(x.c,0)}<div><b>${esc(x.c.n)}</b><small>${X.L('t_'+x.c.t)}</small>${x.tie?`<small class="tie">${t('tieNote')(x.tm)}</small>`:''}</div></div></td>
+  ${list.map(x=>{const tot=x.c.tot||0;return `<tr tabindex="0" data-open="cand" data-id="${x.c.id}"><td><div class="rk${x.r===1?' top':''}">${x.shared?'='+x.r:x.r}</div></td>
+   <td><div class="person">${X.ppHTML(x.c,0)}<div><b>${esc(x.c.n)}</b><small>${X.L('t_'+x.c.t)}</small>${x.tie?`<small class="tie">${x.dec?t('tieDone'):t('tieNote')(x.tm)}</small>`:''}</div></div></td>
    <td><span class="wscore">${nfx(x.w)}</span></td>
    <td class="hide-sm"><div class="crit" role="img" aria-label="${x.cs.map((v,i)=>`${esc(N[i])} ${v}`).join(', ')}">${x.cs.map((v,i)=>`<i title="${esc(N[i])} ${v}" style="height:${v*.3}px;background:${K.C[i]}"></i>`).join('')}</div></td>
    <td class="hide-sm">${X.ticks(x.c.a||0,tot,16)}</td></tr>`}).join('')}</tbody></table></div>
@@ -417,21 +439,22 @@ function pLap(){
   if(!sel.length){$('rerr').textContent=t('eInc');return}if(!X.sesi.length){$('rerr').textContent=t('noSesP');return}$('rerr').textContent='';store.set('repInc',sel);
   const si=+$('rs').value,bar=document.querySelector('#rprog i'),pb=document.querySelector('#rprog .progress');$('rprog').hidden=false;let p=0;
   const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;
-  const tm=setInterval(()=>{p+=8+Math.random()*14;if(p>=100){p=100;clearInterval(tm);
-const at=Date.now();REP.unshift({n:`${X.sesi[si].n} ${new Date(at).toLocaleDateString('en-CA')}`,s:si,sn:X.sesi[si].n,f:S.lapFmt,inc:sel,at,snap:snapshot(si,at)});REP.splice(12);saveREP();
+  const au=X.live&&sel.includes('audit')?CXlive.audit(null,X.sesi[si]._id).then(r=>CXlive.auditRows(r,hm)).catch(()=>null):null;
+  const tm=setInterval(async()=>{p+=8+Math.random()*14;if(p>=100){p=100;clearInterval(tm);
+const al=await au,at=Date.now();REP.unshift({n:`${X.sesi[si].n} ${new Date(at).toLocaleDateString('en-CA')}`,s:si,sn:X.sesi[si].n,f:S.lapFmt,inc:sel,at,snap:snapshot(si,at,al)});REP.splice(12);saveREP();
    toast({type:'success',title:t('repDone'),desc:REP[0].n,action:{label:t('dl'),run:()=>download(0)},ms:9000});pLap();return}
    bar.style.width=p+'%';pb.setAttribute('aria-valuenow',Math.round(p))},120)});
 }
 /* Isi laporan disalin saat dibuat, jadi unduhan berikutnya tetap sama walau skor berubah.
    Di mode live salinannya tidak ditulis ke penyimpanan browser karena berisi skor asli */
 const saveREP=()=>store.set('reports',X.live?REP.map(({snap,...r})=>r):REP);
-function snapshot(si,at){
+function snapshot(si,at,aud){
  const ses=X.sesi[si],cs=X.cands.filter(c=>c.s===ses.n),tm=X.live?TIE[ses._tie]||'tie2':(store.get('settings',DEF)||{}).tie||'tie2',K=X.critOf(ses),ev=X.evs.filter(e=>e.ss.includes(si));
  return{lang:X.lang,org:orgN(),name:ses.n,cat:X.L('c_'+ses.k),due:ses.due?X.fD(parseD(ses.due)):'',st:ses.s,dec:X.decN(),
   made:[X.fD(new Date(at)),hm(new Date(at))],W:[...K.W],N:[...K.N],tie:t(tm),
-  prog:[ses.d,ses.t,cs.filter(c=>ses.ev&&c.a>=ses.ev).length,cs.length,ev.length],
+  prog:[ses.d,ses.t,cs.filter(c=>c.tot&&c.a>=c.tot).length,cs.length,ev.length],
   rows:rankList(ses.n).map(x=>[x.r,x.shared,x.c.n,x.c.t,x.w,[...x.cs]]),wait:cs.filter(c=>c.sc==null).map(c=>[c.n,c.t]),
-  audit:X.live?X.acts.filter(a=>a[3]===ses.n).map(a=>[X.L('ago')(a[4]),a[1],X.L('acts')[a[2]]||'',''])
+  audit:aud?aud.map(a=>[`${X.fD(new Date(at-a[0]*864e5))} ${a[1]}`,a[3],a[6][X.lang],a[7][X.lang]]):X.live?X.acts.filter(a=>a[3]===ses.n).map(a=>[X.L('ago')(a[4]),a[1],X.L('acts')[a[2]]||'',''])
    :AUD.filter(a=>a[5]===ses.n).map(a=>[`${X.fD(new Date(at-a[0]*864e5))} ${a[1]}`,a[3],a[6][X.lang],a[7][X.lang]])};
 }
 const snapOf=r=>{if(r.snap)return r.snap;const i=X.sesi.findIndex(x=>x.n===r.sn),k=i>=0?i:r.sn==null&&X.sesi[r.s]?r.s:-1;if(k<0)throw new Error('sesi tidak ada');return snapshot(k,Date.now())};
@@ -454,74 +477,91 @@ async function download(i){
     audit:has('audit')&&{cols:[col(l('rTime'),1.9,{c:'566074'}),col(l('rWho'),1.7,B),col(l('rWhat'),5)],rows:q.audit.map(a=>[a[0],a[1],a[3]?`${a[2]}, ${a[3]}`:a[2]])},
     rules:[...rule,`${l('sTie')}: ${q.tie}`]}),file+'.pdf');
   }else{
-   /* Nama yang diawali tanda rumus tidak boleh dijalankan Excel */
-   const safe=s=>/^[=+\-@\t\r]/.test(s)?"'"+s:s;
-   const rows=[[l('thRank'),l('thCand'),l('cType'),l('thScore'),...q.N.map((n,k)=>`${n} (${q.W[k]}%)`)]];
-   q.rows.forEach(x=>rows.push([rk(x),safe(x[2]),kind(x[3]),fn(x[4]),...x[5]]));
-   if(has('prog'))rows.push([],[l('progressL'),`${q.prog[0]} ${l('rOf')} ${q.prog[1]}`]);
-   const csv='\uFEFF'+rows.map(rw=>rw.map(v=>{const s=String(v);return /[",;\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s}).join(';')).join('\r\n');
-   saveAs(new Blob([csv],{type:'text/csv;charset=utf-8'}),file+'.csv')}
+   const H=s=>({v:s,s:1}),N=v=>typeof v==='number'?v:v==null?'':v,pct=v=>({v:v/100,s:v%1?4:3}),num=v=>({v:+(+v).toFixed(q.dec),s:q.dec===0?5:q.dec===1?6:q.dec===3?7:2}),sheets=[];
+   sheets.push({name:l('rSum'),w:[26,34,12],rows:[[H(l('rTitle')),''],[l('session'),q.name],[l('sOrg'),q.org],[l('status'),l(q.st==='final'?'fin':'prov')],[l('dueL'),q.due],[l('thEval'),q.prog[4]],[l('sTie'),q.tie],['',''],
+    ...(has('prog')?[[l('rTask'),q.prog[0],`${l('rOf')} ${q.prog[1]}`],[l('rObj'),q.prog[2],`${l('rOf')} ${q.prog[3]}`]]:[])]});
+   if(has('rank')||has('score'))sheets.push({name:l(has('rank')?'iRank':'iScore'),w:[12,36,16,16,...q.N.map(()=>20)],freeze:1,rows:[[l('thRank'),l('thCand'),l('cType'),l('thScore'),...(has('score')?q.N:[])].map(H),
+    ...q.rows.map(x=>[x[1]?rk(x):x[0],x[2],kind(x[3]),num(x[4]),...(has('score')?x[5].map(N):[])]),...q.wait.map(x=>['',x[0],kind(x[1]),l('noScore')])]});
+   if(has('crit'))sheets.push({name:l('rCrit'),w:[40,12],freeze:1,rows:[[H(l('rCrit')),H(l('rWeight'))],...q.N.map((n,k)=>[n,pct(q.W[k])])]});
+   if(has('audit'))sheets.push({name:'Audit',w:[22,24,60],freeze:1,rows:[[H(l('rTime')),H(l('rWho')),H(l('rWhat'))],...q.audit.map(a=>[a[0],a[1],a[3]?`${a[2]}, ${a[3]}`:a[2]])]});
+   saveAs(CXreport.xlsx(sheets),file+'.xlsx')}
   toast({type:'success',title:t('dlOk'),desc:r.n});
  }catch(e){console.error(e);toast({type:'error',title:t('dlFail'),desc:r.n})}
 }
 
 /* ---------- Halaman: Audit ---------- */
-/* Mode live memakai audit dari server, data contoh hanya untuk simulasi */
-const audLive=()=>{const wall=window.CXlive?CXlive.wall:d=>d,d0=wall(new Date());d0.setHours(0,0,0,0);const k={done:'submit',reopen:'final',fin:'final',excl:'final',tie:'final',inv:'perm',join:'perm',code:'perm'};
- return X.acts.map(a=>{const d=wall(new Date(a[4])),s=new Date(d);s.setHours(0,0,0,0);const w=X.L('acts')[a[2]]||'';return[Math.round((d0-s)/864e5),hm(d),a[0],a[1],k[a[2]]||'session',a[3],{id:w,en:w},{id:'',en:''}]})};
+/* Tindakan di mode demo. Baris baru selalu di atas, kunci hari 0 berarti hari ini */
+const logA=(kind,ses,txt,det,who='Nara Putri')=>{AUD.unshift([0,hm(new Date()),X.initials(who),who,kind,ses||'',txt,det||{id:'',en:''}]);if(route()==='audit')pAud()};
+/* Mode live: jejak audit dibaca dari server per 200 baris, yang lebih lama dimuat saat diminta */
+const AL={rows:null,raw:[],more:false,busy:false,bad:false,stale:false};
+async function audLoad(older){
+ if(AL.busy){AL.again=true;return}AL.busy=true;AL.bad=false;
+ try{const l=await CXlive.audit(older?AL.raw[AL.raw.length-1].id:null);AL.raw=older?AL.raw.concat(l):l;AL.more=l.length===200;AL.rows=await CXlive.auditRows(AL.raw,hm)}
+ catch(e){AL.bad=true;if(older)toast({type:'error',title:t('audFail')})}
+ AL.busy=false;AL.stale=false;if(route()==='audit')pAud();if(AL.again){AL.again=false;audLoad()}}
+const audMore=()=>{const o=!!AL.raw.length;AL.bad=false;audLoad(o);pAud()};
+const audRows=()=>{const st=S.aud,q=st.q.toLowerCase();return(X.live?AL.rows||[]:AUD).filter(a=>(st.f==='all'||a[4]===st.f)&&(a[3]+a[5]+a[6][X.lang]+a[7][X.lang]).toLowerCase().includes(q))};
+/* Nama yang diawali tanda rumus tidak boleh dijalankan Excel */
+const safe=s=>/^[=+\-@\t\r]/.test(s)?"'"+s:s;
+const audCsv=()=>{const d0=X.live?CXlive.wall(new Date()):new Date(),l=[[t('rTime'),t('rWho'),t('session'),t('rWhat'),t('type'),'Detail'],...audRows().map(a=>{const d=new Date(d0);d.setDate(d.getDate()-a[0]);
+  return[`${d.toLocaleDateString('en-CA')} ${a[1]}`,a[3],a[5],a[6][X.lang],t({score:'tScore',submit:'tSubmit',perm:'tPerm',session:'tSession',final:'tFinal'}[a[4]]),a[7][X.lang]]})];
+ saveAs(new Blob(['\uFEFF'+l.map(r=>r.map(v=>`"${safe(String(v)).replace(/"/g,'""')}"`).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`${t('audT')} ${new Date().toLocaleDateString('en-CA')}.csv`)};
+/* Halaman hasil simulasi membaca salinan ini, bentuknya sama dengan jawaban server */
+function snap(){if(X.live)return;try{localStorage.setItem(NS+'hasil',JSON.stringify({org:orgN(),dec:X.decN(),at:Date.now(),sessions:X.sesi.map(x=>{const l=rankList(x.n);return{title:x.n,status:x.s,vis:visOf(x),done:x.d,total:x.t,crit:X.W.map((w,k)=>({id:'c'+k,w,name:{id:X.T.id.w[k],en:X.T.en.w[k]}})),
+  items:[...l.map(o=>({name:o.c.n,kind:o.c.t,score:o.w,rank:o.r,done:o.c.a,assigned:o.c.tot,cr:o.cs})),...X.cands.filter(c=>c.s===x.n&&c.sc==null).map(c=>({name:c.n,kind:c.t,score:null,rank:null,done:0,assigned:c.tot,cr:null}))]}})}))}catch(e){}}
 function pAud(){
- const LOG=X.live?audLive():AUD;
+ const LV=X.live,LOG=LV?AL.rows||[]:AUD;if(LV&&!AL.rows&&!AL.busy&&!AL.bad)audLoad();
  const st=S.aud,types=['score','submit','perm','session','final'],tl={score:'tScore',submit:'tSubmit',perm:'tPerm',session:'tSession',final:'tFinal'};
  const rows=LOG.filter(a=>(st.f==='all'||a[4]===st.f)&&(a[3]+a[5]+a[6][X.lang]+a[7][X.lang]).toLowerCase().includes(st.q.toLowerCase()));
  const days=[...new Set(rows.map(a=>a[0]))];
  const dayLbl=d=>d===0?t('today'):d===1?t('yesterday'):X.fD(new Date(Date.now()-d*864e5));
- host.innerHTML=head(t('audT'))+
+ host.innerHTML=head(t('audT'),rows.length?`<button class="btn ghost" data-act="audx">${t('expA')}</button>`:'')+
  `<section class="card"><div class="toolbar"><input type="search" id="aq" placeholder="${t('search')}" value="${esc(st.q)}" aria-label="${t('search')}">
   <div class="fchips" role="group">${['all',...types].map(k=>`<button type="button" class="fchip" data-af="${k}" aria-pressed="${st.f===k}">${k==='all'?t('all'):t(tl[k])}<span class="n">${k==='all'?LOG.length:LOG.filter(a=>a[4]===k).length}</span></button>`).join('')}</div></div>
-  ${rows.length?days.map(d=>`<div class="tday"><h3>${dayLbl(d)}</h3><ol class="tl">${rows.filter(a=>a[0]===d).map(a=>`<li><span class="avatar" style="background:${X.hueOf(a[3])};color:#fff">${esc(a[2])}</span><div><p><b>${esc(a[3])}</b> ${esc(a[6][X.lang])}<span class="ttag tg-${a[4]}">${t(tl[a[4]])}</span></p><div class="det">${esc(a[5])}</div>${a[7][X.lang]?`<div class="det">${esc(a[7][X.lang])}</div>`:''}</div><time>${a[1]}</time></li>`).join('')}</ol></div>`).join(''):LOG.length?empty():blank('noAct')}
- </section>`;
+  ${rows.length?days.map(d=>`<div class="tday"><h3>${dayLbl(d)}</h3><ol class="tl">${rows.filter(a=>a[0]===d).map(a=>`<li><span class="avatar" style="background:${X.hueOf(a[3])};color:#fff">${esc(a[2])}</span><div><p><b>${esc(a[3])}</b> ${esc(a[6][X.lang])}<span class="ttag tg-${a[4]}">${t(tl[a[4]])}</span></p>${a[5]?`<div class="det">${esc(a[5])}</div>`:''}${a[7][X.lang]?`<div class="det">${esc(a[7][X.lang])}</div>`:''}</div><time>${a[1]}</time></li>`).join('')}</ol></div>`).join(''):LV&&!AL.rows?`<p class="empty">${t(AL.bad?'audFail':'audLoad')}</p>`:LOG.length?empty():blank('noAct')}
+ ${LV&&(AL.more||AL.bad)?`<div class="kmore"><button class="btn ghost" data-act="audm"${AL.busy?' disabled':''}>${t(AL.bad?'retry':'audMore')}</button></div>`:''}</section>`;
  const q=$('aq');q.addEventListener('input',()=>{st.q=q.value;pAud();const n=$('aq');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
 }
 
 /* ---------- Halaman: Pengaturan ---------- */
-const DEF={org:X.live?'':'Tim Operasional',tz:'Asia/Jakarta',scale:100,dec:2,tie:'tie2',vis:'live',auto:true,login:true,exp:24,tfa:true,reopen:true,nSubmit:true,nDue:true,nInv:false,nSync:true};
+const DEF={org:X.live?'':'Tim Operasional',tz:'Asia/Jakarta',scale:100,dec:2,tie:'tie2',vis:'live',exp:24,nSubmit:true,nDue:true,nInv:true};
 let SET={...DEF,...store.get('settings',{})};
 /* Mode live: nama organisasi mengikuti ruang kerja di server selama belum diganti di Pengaturan */
 function orgN(){return SET.org||X.L('team')}
-const SWL={auto:'sAuto',tfa:'s2fa',reopen:'sReopen'},STL={scale:'sScale',dec:'sDec',exp:'sExp'};
-const sw=k=>`<button type="button" class="switch" role="switch" data-sw="${k}" aria-checked="${!!SET[k]}" aria-label="${t(SWL[k]||k)}"></button>`;
+const STL={scale:'sScale',dec:'sDec',exp:'sExp'};
+const sw=k=>`<button type="button" class="switch" role="switch" data-sw="${k}" aria-checked="${!!SET[k]}" aria-label="${t(k)}"></button>`;
 const stepper=(k,min,max)=>`<span class="stepper"><button type="button" data-st="${k}" data-d="-1" aria-label="${t('dec')} ${t(STL[k])}">\u2212</button><input type="number" id="set-${k}" min="${min}" max="${max}" value="${SET[k]}" inputmode="numeric" data-sti="${k}" aria-label="${t(STL[k])}"><button type="button" data-st="${k}" data-d="1" aria-label="${t('inc')} ${t(STL[k])}">+</button></span>`;
 const srow=(l,d,ctl)=>`<div class="srow"><div><b>${t(l)}</b>${d?`<small>${t(d)}</small>`:''}</div><div>${ctl}</div></div>`;
 const LIM={scale:[10,1000],dec:[0,3],exp:[1,168]};
 function pSet(){
  /* Mode live hanya menampilkan pengaturan yang benar-benar dijalankan server */
- const V=X.live,tab=S.set.tab,tabs=tabKeys.map(k=>[k,{gen:'tabGen',score:'tabScore',sec:'tabSec',notif:'tabNotif'}[k]]);
+ const V=X.live,tab=S.set.tab,tabs=tabKeys.map(k=>[k,{gen:'tabGen',score:'tabScore',notif:'tabNotif'}[k]]);
  const EXP=srow('sExp','',stepper('exp',1,168)),body={
   gen:srow('sOrg','',`<input id="set-org" aria-label="${t('sOrg')}" maxlength="60" value="${esc(orgN())}">`)+
    srow('sLang','',`<div class="seg" role="group"><button type="button" data-lang2="id" aria-pressed="${X.lang==='id'}">Indonesia</button><button type="button" data-lang2="en" aria-pressed="${X.lang==='en'}">English</button></div>`)+
-   srow('sTz','',`<select id="set-tz" aria-label="${t('sTz')}">${['Asia/Jakarta','Asia/Makassar','Asia/Jayapura'].map(z=>`<option${SET.tz===z?' selected':''}>${z}</option>`).join('')}</select>`)+(V?EXP:''),
+   srow('sTz','',`<select id="set-tz" aria-label="${t('sTz')}">${['Asia/Jakarta','Asia/Makassar','Asia/Jayapura'].map(z=>`<option${SET.tz===z?' selected':''}>${z}</option>`).join('')}</select>`)+EXP,
   score:srow('sScale',V?'sScaleL':'',stepper('scale',10,1000))+srow('sDec','sDecD',stepper('dec',0,3))+
    srow('sTie',V?'sTieL':'',`<select id="set-tie" aria-label="${t('sTie')}">${['tie1','tie2','tie3'].map(v=>`<option value="${v}"${SET.tie===v?' selected':''}>${t(v)}</option>`).join('')}</select>`)+
-   srow('sVis','',`<select id="set-vis" aria-label="${t('sVis')}">${[['priv','vPriv'],['live','vLive'],['final','vFinal']].map(([v,l])=>`<option value="${v}"${SET.vis===v?' selected':''}>${t(l)}</option>`).join('')}</select>`)+(V?'':srow('sAuto','',sw('auto'))),
-  sec:EXP+srow('s2fa','',sw('tfa'))+srow('sReopen','',sw('reopen')),
-  notif:srow('nSubmit','',sw('nSubmit'))+srow('nDue','',sw('nDue'))+srow('nInv','',sw('nInv'))+srow('nSync','',sw('nSync'))
+   srow('sVis','',`<select id="set-vis" aria-label="${t('sVis')}">${[['priv','vPriv'],['live','vLive'],['final','vFinal']].map(([v,l])=>`<option value="${v}"${SET.vis===v?' selected':''}>${t(l)}</option>`).join('')}</select>`),
+  notif:srow('nDue','',sw('nDue'))+srow('nInv','',sw('nInv'))+srow('nSubmit','',sw('nSubmit'))
  };
  host.innerHTML=head(t('setT'))+
  `<section class="card"><div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" id="tab-${k}" aria-controls="panel" aria-selected="${tab===k}" tabindex="${tab===k?0:-1}" data-tab="${k}">${t(l)}</button>`).join('')}</div>
   <div class="spanel" id="panel" role="tabpanel" aria-labelledby="tab-${tab}">${body[tab]}</div>
-  <div class="sfoot"><button type="button" class="btn ghost" data-act="sreset">${t('reset')}</button><button type="button" class="btn" data-act="ssave">${t('save')}</button></div></section>`;
+  ${tab==='notif'?'':`<div class="sfoot"><button type="button" class="btn ghost" data-act="sreset">${t('reset')}</button><button type="button" class="btn" data-act="ssave">${t('save')}</button></div>`}</section>`;
  const bind=(id,k,num)=>{const el=$(id);if(el)el.addEventListener('change',()=>{SET[k]=num?+el.value:el.value})};
  bind('set-org','org');bind('set-tz','tz');bind('set-tie','tie');bind('set-vis','vis');
  host.querySelectorAll('[data-sti]').forEach(el=>el.addEventListener('change',()=>{const k=el.dataset.sti,[a,b]=LIM[k];const v=Math.max(a,Math.min(b,parseInt(el.value,10)||a));SET[k]=v;el.value=v}));
 }
-const tabKeys=X.live?['gen','score']:['gen','score','sec','notif'];
+const tabKeys=['gen','score','notif'];
 /* Mode live: nilai dari server menimpa isian di browser hanya bila di server memang berubah */
 const VIS={private:'priv',live:'live',final_only:'final'},key=(o,v)=>Object.keys(o).find(k=>o[k]===v);
 let orgJ='';
 function setOrg(o){
  const j=JSON.stringify([o.name,o.timezone,o.evaluator_title,o.settings]);if(j===orgJ)return;orgJ=j;
  const s=o.settings||{},tt=o.evaluator_title==='Penilai'?'Evaluator':o.evaluator_title;
- SET={...DEF,org:o.name,tz:o.timezone,scale:s.score_max||DEF.scale,dec:s.decimals!=null?s.decimals:DEF.dec,tie:TIE[s.tie_rule]||DEF.tie,vis:VIS[s.visibility]||DEF.vis,exp:s.code_hours||DEF.exp};
+ const nk=({nSubmit,nDue,nInv})=>({nSubmit,nDue,nInv});
+ SET={...DEF,...nk(SET),org:o.name,tz:o.timezone,scale:s.score_max||DEF.scale,dec:s.decimals!=null?s.decimals:DEF.dec,tie:TIE[s.tie_rule]||DEF.tie,vis:VIS[s.visibility]||DEF.vis,exp:s.code_hours||DEF.exp};
  store.set('settings',SET);
  store.set('title',TITLES.includes(tt)?tt:'custom');if(!TITLES.includes(tt))store.set('titleCustom',tt);
 }
@@ -561,6 +601,11 @@ host.addEventListener('click',e=>{
  else if(d.act==='inv')openInv();
  else if(d.invs)openInv(null,+d.invs);
  else if(d.act==='present')openPresent();
+ else if(d.act==='tie')CXkelola.tieDlg(X.sesi[S.hasil.s]?S.hasil.s:0);
+ else if(d.act==='addv')openInv(null,undefined,'viewer');
+ else if(d.act==='audx')audCsv();
+ else if(d.act==='audm')audMore();
+ else if(d.rs){const [r,p,i]=d.rs.split('|');const o=X.staff[+p];r==='x'?CXkelola.unstaff(o,+i):CXkelola.revoke(o,+i)}
  else if(d.act==='editw')X.editW(S.hasil.s);
  else if(d.act==='ssave'){const o=$('set-org');if(o)SET.org=o.value.trim()||DEF.org;if(X.live)return void saveSet('savedS',b);store.set('settings',SET);X.redraw();toast({type:'success',title:t('savedS')})}
  else if(d.act==='sreset'){SET={...DEF,...(X.live?{org:X.L('team')}:{})};if(X.live)return void saveSet('resetS',b);store.set('settings',SET);X.redraw();pSet();toast({title:t('resetS')})}
@@ -569,7 +614,7 @@ host.addEventListener('click',e=>{
  else if(d.mv){moveS(+d.mv,d.to)}
  else if(d.sort){const s=S.sesi.sort;s.d=s.k===d.sort?-s.d:1;s.k=d.sort;pSesi()}
  else if(d.code)openCode(+d.code);
- else if(d.tg){const x=X.sesi[+d.tg];x.s=x.s==='on'?'pause':'on';X.redraw();pSesi();toast({type:'success',title:t(x.s==='on'?'activated':'paused'),desc:x.n})}
+ else if(d.tg){const x=X.sesi[+d.tg];if(x.s==='closed')return CXkelola.status(+d.tg,'on');setS(x,x.s==='on'?'pause':'on');X.redraw();pSesi();toast({type:'success',title:t(x.s==='on'?'activated':'paused'),desc:x.n})}
  else if(d.ty){S.kand.ty=d.ty;pKand()}
  else if(d.title){store.set('title',d.title);pTim();saveTitle()}
  else if(d.tf){S.tim.f=d.tf;pTim()}
@@ -581,7 +626,8 @@ host.addEventListener('click',e=>{
  else if(d.af){S.aud.f=d.af;pAud()}
  else if(d.tab){S.set.tab=d.tab;pSet();$('tab-'+d.tab).focus()}
  else if(d.lang2){const l=document.querySelector(`.lang button[data-l="${d.lang2}"]`);if(l)l.click()}
- else if(d.sw){SET[d.sw]=!SET[d.sw];b.setAttribute('aria-checked',String(SET[d.sw]))}
+ /* Pilihan notifikasi hanya untuk browser ini dan langsung tersimpan */
+ else if(d.sw){SET[d.sw]=!SET[d.sw];b.setAttribute('aria-checked',String(SET[d.sw]));store.set('settings',{...store.get('settings',{}),[d.sw]:SET[d.sw]});CXkelola.count()}
  else if(d.st){const k=d.st,[a,c]=LIM[k];SET[k]=Math.max(a,Math.min(c,SET[k]+(+d.d)*(e.shiftKey?5:1)));$('set-'+k).value=SET[k]}
 });
 host.addEventListener('keydown',e=>{const tb=e.target.closest('[role=tab]');if(!tb)return;const i=tabKeys.indexOf(tb.dataset.tab);let n=null;
@@ -599,7 +645,7 @@ const drawBnav=()=>{bnav.setAttribute('aria-label',X.lang==='en'?'Quick navigati
  bnav.innerHTML=BN.map(([h],i)=>`<a href="#${h}"${r===h?' class="on" aria-current="page"':''}>${short[i]}</a>`).join('')+`<button type="button" class="${['beranda','sesi','hasil','tim'].includes(r)?'':'on'}" data-more>${X.lang==='en'?'More':'Lainnya'}</button>`;
  bnav.querySelector('[data-more]').onclick=()=>document.getElementById('app').classList.add('open')};
 const render0=render;
-window.CXpages={preset:(p,v)=>{if(p==='sesi'){S.sesi.f=v;S.sesi.v='tabel';S.sesi.q=''}else if(p==='tim'){S.tim.f=v;S.tim.q=''}},resend:mail=>openInv(EV.find(e=>e.e===mail)),invite:i=>openInv(null,i),setOrg,presetTitle,VIS,resetKand:()=>{S.kand={q:'',s:'all',ty:'all',n:60}},render:()=>{render0();drawBnav();if(!pres.hidden){drawPresent();pres.querySelector('[data-x]').focus()}}};
+window.CXpages={rank:rankList,titleKey,titleLbl,saveEV,log:logA,renameMeta:(a,b)=>{if(meta.has(a)){meta.set(b,meta.get(a));meta.delete(a)}AUD.forEach(r=>{if(r[5]===a)r[5]=b})},audReset:()=>{AL.stale=true;if(route()==='audit')audLoad()},snap,preset:(p,v)=>{if(p==='sesi'){S.sesi.f=v;S.sesi.v='tabel';S.sesi.q=''}else if(p==='tim'){S.tim.f=v;S.tim.q=''}},resend:mail=>openInv(EV.find(e=>e.e===mail)),invite:i=>openInv(null,i),setOrg,presetTitle,VIS,resetKand:()=>{S.kand={q:'',s:'all',ty:'all',n:60}},render:()=>{render0();drawBnav();if(!pres.hidden){drawPresent();pres.querySelector('[data-x]').focus()}}};
 addEventListener('hashchange',drawBnav);
 drawBnav();
 X.redraw();

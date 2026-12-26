@@ -34,7 +34,7 @@ function render(){
   const t=D[X.lang==='en'?'en':'id'],wait=X.live&&!(window.CXlive&&CXlive.loaded());
   const all=X.sesi.map(info);cur=wait?null:current();
   /* Belum ada satu pun sesi yang berjalan: sembunyikan statistik dan grafik yang masih nol */
-  const fresh=X.live&&!all.some(o=>o.ready||o.s.d||o.s.s==='final'||o.s.s==='pause');
+  const fresh=X.live&&!all.some(o=>o.ready||o.s.d||o.s.s==='final'||o.s.s==='pause'||o.s.s==='closed');
   if(cur&&!fresh&&hidden().includes(cur.s._id||cur.s.n))cur=null;
   view.classList.toggle('fresh',fresh);box.hidden=!(fresh||cur);
   if(box.hidden){box.innerHTML='';last='';return}
