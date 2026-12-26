@@ -341,7 +341,7 @@ footer{border-top:1px solid rgba(255,255,255,.06);padding:56px 0 36px;color:var(
   .float{left:12px}
 }
 @media (max-width:760px){
-  .links,.nav-r .btn.ghost{display:none}
+  .links,.nav-r .acct{display:none}
   .menu{display:inline-block}
   .links.open{display:flex;flex-direction:column;position:absolute;top:68px;left:0;right:0;background:#05070c;border-bottom:1px solid var(--line);padding:10px 16px}
   .hero{padding:44px 0 70px}
@@ -938,7 +938,7 @@ p{text-wrap:pretty}
 @media (min-width:1101px) and (max-width:1330px){.nav .wrap{gap:14px}.links{gap:0}.links a{padding:8px 9px}.nav .btn.sm{padding:0 12px}}
 @media (max-width:760px){
   .sim{position:static}
-  .simbtn .f,.nav-r .reg{display:none}.simbtn .s{display:inline}
+  .simbtn .f{display:none}.simbtn .s{display:inline}
   .simpanel{left:12px;right:12px;top:calc(100% + 8px);width:auto}
 }
 @media (max-width:420px){.nav .wrap{padding:0 16px}.nav-r{gap:8px}}
@@ -947,6 +947,9 @@ p{text-wrap:pretty}
 .links a{display:inline-flex;align-items:center;gap:7px}
 .links svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .links .only-b{display:none}
+.acct{display:grid;place-items:center;width:38px;height:38px;flex:none;border:1px solid var(--line2);border-radius:10px;color:#fff;transition:background .2s,border-color .2s}
+.acct:hover{border-color:rgba(143,180,255,.7);background:rgba(47,107,255,.18)}
+.acct svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .menu{position:relative;width:38px;padding:0;flex:none;cursor:pointer}
 .menu i{position:absolute;left:10px;right:10px;top:17px;height:2px;border-radius:2px;background:currentColor;transition:transform .25s,opacity .15s}
 .menu i:first-child{transform:translateY(-5px)}
@@ -961,7 +964,7 @@ p{text-wrap:pretty}
 }
 @media (max-width:760px){
   .links.open{grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 16px 16px}
-  .links.open .only-m{display:flex!important}
+  .links.open .only-m{display:flex!important;grid-column:span 2}
 }
 </style>
 <link rel="stylesheet" href="lib/alat.css?v=2">
@@ -984,8 +987,7 @@ p{text-wrap:pretty}
       <a class="only-b" href="admin-dashboard/index.html#laporan"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.5h8l4 4v11H4z"/><path d="M12 2.5v4h4M10 9v5.5M7.5 12l2.5 2.5 2.5-2.5"/></svg><span data-i="pLap">Laporan</span></a>
       <a class="only-b" href="admin-dashboard/index.html#audit"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6.5A7.5 7.5 0 1 1 2.5 10"/><path d="M3 2.5v4h4M10 6v4.5l3 1.5"/></svg><span data-i="pAud">Audit</span></a>
       <a class="only-b" href="admin-dashboard/index.html#pengaturan"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h7M14 6h3M3 14h3M10 14h7"/><path d="M10 4h4v4h-4zM6 12h4v4H6z"/></svg><span data-i="pSet">Pengaturan</span></a>
-      <a class="only-m" href="auth/index.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 3h8v14H9"/><path d="M2.5 10h9M8.5 6.5L12 10l-3.5 3.5"/></svg><span data-i="login">Masuk</span></a>
-      <a class="only-m" href="auth/index.html#daftar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 6.5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M2 17c0-6.5 11-6.5 11 0M15.5 7v6M12.5 10h6"/></svg><span data-i="signup">Daftar</span></a>
+      <a class="only-m" href="auth/index.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.8 6.5a3.2 3.2 0 1 0 6.4 0 3.2 3.2 0 1 0-6.4 0M3.5 17.5c0-7.5 13-7.5 13 0"/></svg><span data-i="acct">Masuk / Daftar</span></a>
     </nav>
     <div class="nav-r">
       <div class="seg" role="group" aria-label="Bahasa / Language"><button type="button" data-l="id" aria-pressed="true">ID</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
@@ -997,8 +999,7 @@ p{text-wrap:pretty}
           <a href="penilai/index.html?demo"><b data-i="simE"></b><small data-i="simEd"></small></a>
         </div>
       </div>
-      <a class="btn sm ghost" href="auth/index.html" data-i="login">Masuk</a>
-      <a class="btn sm reg" href="auth/index.html#daftar" data-i="signup">Daftar</a>
+      <a class="acct" href="auth/index.html" aria-label="Masuk / Daftar" data-ia="acct"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.8 6.5a3.2 3.2 0 1 0 6.4 0 3.2 3.2 0 1 0-6.4 0M3.5 17.5c0-7.5 13-7.5 13 0"/></svg></a>
       <button class="menu" type="button" id="menuBtn" aria-expanded="false" aria-controls="links" aria-label="Menu" data-ia="menu"><i></i><i></i><i></i></button>
     </div>
   </div>
@@ -1321,7 +1322,7 @@ p{text-wrap:pretty}
 
 <script>
 const T={
-id:{toMain:'Langsung ke isi',orbHintT:'Sentuh lingkaran untuk melihat contohnya',pHome:'Beranda',pDash:'Dasbor',pEval:'Penilai',pSesi:'Sesi',pKand:'Kandidat',pTim:'Tim',pHasil:'Hasil',pLap:'Laporan',pAud:'Audit',pSet:'Pengaturan',simB:'Mulai Simulasi',simS:'Simulasi',simT:'Coba tanpa akun',simP:'Semua isinya data contoh',simA:'Sebagai penyelenggara',simAd:'Atur sesi, kandidat, dan bobot, lalu lihat peringkatnya',simE:'Sebagai penilai',simEd:'Beri nilai dan kirim, seperti dari ponsel juri',nFeat:'Fitur',nHow:'Cara Kerja',login:'Masuk',signup:'Daftar',menu:'Menu',toDash:'Buka dasbor demo',toEval:'Buka aplikasi penilai',
+id:{acct:'Masuk / Daftar',toMain:'Langsung ke isi',orbHintT:'Sentuh lingkaran untuk melihat contohnya',pHome:'Beranda',pDash:'Dasbor',pEval:'Penilai',pSesi:'Sesi',pKand:'Kandidat',pTim:'Tim',pHasil:'Hasil',pLap:'Laporan',pAud:'Audit',pSet:'Pengaturan',simB:'Mulai Simulasi',simS:'Simulasi',simT:'Coba tanpa akun',simP:'Semua isinya data contoh',simA:'Sebagai penyelenggara',simAd:'Atur sesi, kandidat, dan bobot, lalu lihat peringkatnya',simE:'Sebagai penilai',simEd:'Beri nilai dan kirim, seperti dari ponsel juri',nFeat:'Fitur',nHow:'Cara Kerja',login:'Masuk',signup:'Daftar',menu:'Menu',toDash:'Buka dasbor demo',toEval:'Buka aplikasi penilai',
 tag1:'Score Together',tag2:'Decide with Confidence',
 inLabel:'Kenalan dengan chooseX',inHint:'Gulir pelan',inH1a:'Nilai bersama',inH1b:'Lihat bersama',
 inHello:'Halo, aku pemandu chooseX, yuk kenalan dulu',
@@ -1382,7 +1383,7 @@ devs:['Proyektor','Laptop','Ponsel'],
 lNote:'Nama penilai dan nilai per penilai tidak pernah naik ke layar presentasi',presMeta:(a,b)=>`${a} dari ${b} lembar nilai`,presUpd:'Diperbarui 3 detik lalu',
 hCta:'Sesi pertamamu tinggal beberapa menit lagi',pCta:'Susun rubrik, undang panelis, lihat hasilnya',seeHow:'Lihat cara kerja',
 fProd:'Produk',fUse:'Penggunaan',fAcc:'Akun',fRights:'Seluruh hak dilindungi',fBy:'Developed by Aditya Subarna',typed:'Seleksi Beasiswa Prestasi 2027',title:'chooseX - Score Together, Decide with Confidence'},
-en:{toMain:'Skip to content',orbHintT:'Tap a circle to see an example',pHome:'Home',pDash:'Dashboard',pEval:'Evaluator',pSesi:'Sessions',pKand:'Candidates',pTim:'Team',pHasil:'Results',pLap:'Reports',pAud:'Audit',pSet:'Settings',simB:'Start Simulation',simS:'Simulation',simT:'Try it without an account',simP:'Everything inside is sample data',simA:'As the organiser',simAd:'Set up sessions, candidates and weights, then see the ranking',simE:'As an evaluator',simEd:'Score and submit, just like on a judge\u2019s phone',nFeat:'Features',nHow:'How It Works',login:'Sign in',signup:'Sign up',menu:'Menu',toDash:'Open demo dashboard',toEval:'Open evaluator app',
+en:{acct:'Sign in / Sign up',toMain:'Skip to content',orbHintT:'Tap a circle to see an example',pHome:'Home',pDash:'Dashboard',pEval:'Evaluator',pSesi:'Sessions',pKand:'Candidates',pTim:'Team',pHasil:'Results',pLap:'Reports',pAud:'Audit',pSet:'Settings',simB:'Start Simulation',simS:'Simulation',simT:'Try it without an account',simP:'Everything inside is sample data',simA:'As the organiser',simAd:'Set up sessions, candidates and weights, then see the ranking',simE:'As an evaluator',simEd:'Score and submit, just like on a judge\u2019s phone',nFeat:'Features',nHow:'How It Works',login:'Sign in',signup:'Sign up',menu:'Menu',toDash:'Open demo dashboard',toEval:'Open evaluator app',
 tag1:'Score Together',tag2:'Decide with Confidence',
 inLabel:'Meet chooseX',inHint:'Scroll slowly',inH1a:'Score together',inH1b:'See together',
 inHello:'Hi, I am your chooseX guide, let me show you around',
