@@ -5,7 +5,7 @@
 const X=window.CX,esc=X.esc,NS=window.CXDB?CXDB.ns:'choosex-';
 const D={
 id:{ok:'Lanjutkan',why:'Alasan',whyE:'Tulis alasan minimal 5 karakter',load:'Memuat',saved:'Perubahan disimpan',
- edit:'Ubah',editS:'Ubah sesi',dup:'Duplikat',dupT:'Duplikat Sesi',dupP:n=>`${n} peserta, kriteria, dan bobot ikut disalin, nilainya tidak`,dupV:'Sertakan penilai yang sama',dupK:'Sesi diduplikat',dupD:'Statusnya masih draf',del:'Hapus',close:'Tutup sesi',open:'Buka lagi',reopenS:'Buka ulang',
+ edit:'Ubah',editS:'Ubah sesi',dup:'Duplikat',dupT:'Duplikat Sesi',dupP:n=>`${n} peserta, kriteria, dan bobot ikut disalin, nilainya tidak`,dupW:'Peserta yang lanjut',dupA:n=>`Semua, ${n} peserta`,dupO:'Hanya yang teratas',dupN:'Jumlah yang lolos',dupE:n=>`Isi angka 1 sampai ${n}`,dupC:'Kriteria dan bobot ikut disalin, nilainya tidak',dupS:(n,l)=>`${n} peserta lolos: ${l}`,dupM:n=>`${n} peserta belum punya nilai`,dupV:'Sertakan penilai yang sama',dupK:'Sesi diduplikat',dupD:'Statusnya masih draf',del:'Hapus',close:'Tutup sesi',open:'Buka lagi',reopenS:'Buka ulang',
  sT:'Ubah Sesi',rev:'Perubahan nilai setelah dikirim',revO:{until_closed:'Boleh sampai sesi ditutup',admin_approval:'Hanya jika dibuka admin'},quo:'Kuorum penilaian (%)',quoH:'Bagian penilai yang wajib selesai sebelum hasil bisa difinalkan',quoE:'Kuorum harus antara 1 dan 100',save:'Simpan',
  delS:n=>`Hapus sesi ${n}?`,delSP:'Kandidat, kriteria, dan undangan di sesi ini ikut terhapus dan tidak bisa dikembalikan',delSk:'Sesi dihapus',
  closeQ:n=>`Tutup sesi ${n}?`,closeP:'Penilai tidak bisa mengirim atau mengubah nilai lagi',closed:'Sesi ditutup',
@@ -26,7 +26,7 @@ id:{ok:'Lanjutkan',why:'Alasan',whyE:'Tulis alasan minimal 5 karakter',load:'Mem
  nT:'Notifikasi',nC:n=>`${n} perlu dicek`,nCs:n=>`${n} notif`,nNo:'Tidak ada yang perlu ditindaklanjuti',nNew:'Terbaru',nAll:'Buka audit',
  nLate:'Tenggat sudah lewat',nDue:n=>n===0?'Tenggat hari ini':n===1?'Tenggat besok':`Tenggat ${n} hari lagi`,nProg:(a,b)=>`${a} dari ${b} penilaian masuk`,nRdy:'Siap difinalkan',nTie:'Nilai teratas seri, perlu keputusan',nNoC:'Sesi aktif belum punya kandidat',nNoE:'Sesi aktif belum punya penilai',nExp:'Undangan kedaluwarsa',nA:n=>`Notifikasi, ${n} perlu ditindaklanjuti`},
 en:{ok:'Continue',why:'Reason',whyE:'Write a reason of at least 5 characters',load:'Loading',saved:'Changes saved',
- edit:'Edit',editS:'Edit session',dup:'Duplicate',dupT:'Duplicate Session',dupP:n=>`${n} ${n===1?'participant':'participants'}, criteria, and weights are copied, scores are not`,dupV:'Include the same evaluators',dupK:'Session duplicated',dupD:'It is still a draft',del:'Delete',close:'Close session',open:'Open again',reopenS:'Reopen',
+ edit:'Edit',editS:'Edit session',dup:'Duplicate',dupT:'Duplicate Session',dupP:n=>`${n} ${n===1?'participant':'participants'}, criteria, and weights are copied, scores are not`,dupW:'Who moves on',dupA:n=>`Everyone, ${n} ${n===1?'participant':'participants'}`,dupO:'Only the top ranked',dupN:'Number to advance',dupE:n=>`Enter a number from 1 to ${n}`,dupC:'Criteria and weights are copied, scores are not',dupS:(n,l)=>`${n} ${n===1?'participant advances':'participants advance'}: ${l}`,dupM:n=>`${n} without a score yet`,dupV:'Include the same evaluators',dupK:'Session duplicated',dupD:'It is still a draft',del:'Delete',close:'Close session',open:'Open again',reopenS:'Reopen',
  sT:'Edit Session',rev:'Score changes after submission',revO:{until_closed:'Allowed until the session closes',admin_approval:'Only when an admin reopens'},quo:'Evaluation quorum (%)',quoH:'Share of evaluators who must finish before results can be finalized',quoE:'Quorum must be between 1 and 100',save:'Save',
  delS:n=>`Delete the session ${n}?`,delSP:'Its candidates, criteria, and invitations are deleted too and cannot be restored',delSk:'Session deleted',
  closeQ:n=>`Close the session ${n}?`,closeP:'Evaluators can no longer submit or change scores',closed:'Session closed',
@@ -117,7 +117,7 @@ const TI=['Evaluator','Asesor','Panelis','Rater','Reviewer','Juri'];
 function editSession(i){
  const x=X.sesi[i],own=x.j&&!TI.includes(x.j)&&!CXpages.titleKey(x.j),jv=own?'custom':CXpages.titleKey(x.j)||x.j||'Evaluator';
  form({h:t('sT'),body:`<label><span>${X.L('fName')}</span><input name="n" maxlength="80" autocomplete="off" value="${esc(x.n)}"></label>
-  <div class="row2"><label><span>${X.L('fCat')}</span><select name="k">${opt(['comp','proc','recr','hr','ops'].map(k=>[k,X.L('c_'+k)]),x.k)}</select></label><label><span>${X.L('thDue')}</span><input name="due" type="date" value="${esc(x.due||'')}"></label></div>
+  <div class="row2"><label><span>${X.L('fCat')}</span><select name="k">${opt(X.CATS.map(k=>[k,X.L('c_'+k)]),x.k)}</select></label><label><span>${X.L('thDue')}</span><input name="due" type="date" value="${esc(x.due||'')}"></label></div>
   <label><span>${X.L('fTitle')}</span><select name="j">${opt([...TI.map(k=>[k,CXpages.titleLbl(k)]),['custom',X.L('custom')]],jv)}</select></label>
   <label data-cu${own?'':' hidden'}><span>${X.L('fCustom')}</span><input name="jc" maxlength="30" value="${own?esc(x.j):''}"></label>
   <label><span>${t('rev')}</span><select name="rev">${opt(Object.entries(t('revO')),x.rev==='until_closed'||!x.rev?'until_closed':'admin_approval')}</select></label>
@@ -129,14 +129,21 @@ function editSession(i){
    await ops().session(x,{n,k:f.k.value,due:f.due.value,j,rev:f.rev.value,quo:q})}})}
 /* Sesi berikutnya dalam acara yang sama: peserta, kriteria, dan bobot disalin tanpa nilai. Di mode live penilai tetap diundang lewat server */
 function dupSession(i){
- const x=X.sesi[i],K=X.critOf(x),cs=X.cands.filter(c=>c.s===x.n);
- form({h:t('dupT'),b:t('dup'),done:t('dupK'),body:`<label><span>${X.L('fName')}</span><input name="n" maxlength="80" autocomplete="off"></label><p class="askp">${t('dupP')(cs.length)}</p>${X.live||!x.ev?'':`<label class="dupv"><input type="checkbox" name="v" checked><span>${t('dupV')}</span></label>`}`,
-  init:f=>f.n.focus(),run:async f=>{const n=f.n.value.trim();if(n.length<3)return X.L('e1');if(X.sesi.some(s=>s.n.toLowerCase()===n.toLowerCase()))return X.L('eDup');
-   const o={n,k:x.k,s:'draft',due:'',t0:x.t0||cs.length||1,j:x.j};
+ const x=X.sesi[i],K=X.critOf(x),cs=X.cands.filter(c=>c.s===x.n),rk=CXpages.rank(x.n);
+ /* Peserta dengan peringkat sama di batas lolos ikut semua, jadi tidak ada yang gugur karena urutan daftar */
+ const top=n=>rk.filter(r=>r.r<=rk[Math.min(n,rk.length)-1].r||r.w===rk[Math.min(n,rk.length)-1].w&&r.shared).map(r=>r.c);
+ const half=Math.max(1,Math.ceil(rk.length/2));
+ form({h:t('dupT'),b:t('dup'),done:t('dupK'),body:`<label><span>${X.L('fName')}</span><input name="n" maxlength="80" autocomplete="off"></label>${rk.length>1?`<div class="row2"><label><span>${t('dupW')}</span><select name="w"><option value="all">${t('dupA')(cs.length)}</option><option value="top">${t('dupO')}</option></select></label><label data-tn hidden><span>${t('dupN')}</span><input name="tn" type="number" min="1" max="${rk.length}" inputmode="numeric" value="${half}"></label></div><p class="askp" data-tl aria-live="polite">${t('dupC')}</p>`:`<p class="askp">${t('dupP')(cs.length)}</p>`}${X.live||!x.ev?'':`<label class="dupv"><input type="checkbox" name="v" checked><span>${t('dupV')}</span></label>`}`,
+  init:f=>{f.n.focus();if(!f.w)return;const dr=()=>{const on=f.w.value==='top',n=+f.tn.value,ok=n>=1&&n<=rk.length&&n%1===0,l=on&&ok?top(n):[],no=cs.length-rk.length;f.querySelector('[data-tn]').hidden=!on;
+    f.querySelector('[data-tl]').textContent=!on?t('dupC'):ok?t('dupS')(l.length,l.map(c=>c.n).join(', '))+(no?', '+t('dupM')(no):''):t('dupE')(rk.length)};f.w.onchange=dr;f.tn.addEventListener('input',dr)},
+  run:async f=>{const n=f.n.value.trim();if(n.length<3)return X.L('e1');if(X.sesi.some(s=>s.n.toLowerCase()===n.toLowerCase()))return X.L('eDup');
+   const tn=f.w&&f.w.value==='top'?+f.tn.value:0;if(f.w&&f.w.value==='top'&&!(tn>=1&&tn<=rk.length&&tn%1===0))return t('dupE')(rk.length);
+   const go=tn?cs.filter(c=>top(tn).includes(c)):cs;
+   const o={n,k:x.k,s:'draft',due:'',t0:tn?go.length:x.t0||cs.length||1,j:x.j};
    if(X.live)o._tpl=K.N.map((m,k)=>({name:m,weight:K.W[k]}));else o._crit=X.mkCrit([...K.nm.id],[...K.nm.en],[...K.W]);
    X.sesi.push(X.mkS(o));if(f.v&&f.v.checked){const j=X.sesi.length-1;X.evs.forEach(e=>e.ss.includes(i)&&e.ss.push(j))}
    X.log('session',n,{id:'menduplikat sesi '+x.n,en:'duplicated the session '+x.n});
-   if(cs.length)X.addCands(cs.map(c=>({n:c.n,t:c.t,desc:c.desc||'',s:n,...(X.live?{}:{img:c.img})})));else X.redraw()}})}
+   if(go.length)X.addCands(go.map(c=>({n:c.n,t:c.t,desc:c.desc||'',s:n,...(X.live?{}:{img:c.img})})));else X.redraw()}})}
 const closeS=()=>document.getElementById('dlgS').close();
 function status(i,to){
  const x=X.sesi[i],go=(q,p,b,done,reason)=>ask({q,p,b,done,reason,run:async w=>{await ops().status(x,to,w||null);closeS()}});
@@ -174,7 +181,7 @@ function tieDlg(i){
 /* ---------- Kandidat ---------- */
 function editCand(c){
  form({h:t('cT'),body:`<label><span>${t('name')}</span><input name="n" maxlength="60" autocomplete="off" value="${esc(c.n)}"></label>
-  <label><span>${X.L('cType')}</span><select name="t">${opt(['person','company','project','product'].map(k=>[k,X.L('t_'+k)]),c.t)}</select></label>
+  <label><span>${X.L('cType')}</span><select name="t">${opt(X.KIND.map(k=>[k,X.L('t_'+k)]),c.t)}</select></label>
   <label><span>${t('desc')}</span><textarea name="d" rows="4" maxlength="600">${esc(c.desc||'')}</textarea></label>`,
   init:f=>f.n.focus(),run:async f=>{const n=f.n.value.trim();if(n.length<2)return t('nameE');
    if(X.cands.some(o=>o!==c&&o.s===c.s&&o.n.toLowerCase()===n.toLowerCase()))return X.L('eCDup');await ops().cand(c,{n,t:f.t.value,desc:f.d.value.trim()})}})}

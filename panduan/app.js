@@ -20,10 +20,10 @@ id: {
   hStep: 'Menjalankannya di acaramu',
   phases: [
     ['Sebelum acara', [
-      ['Buat sesi pertama', 'Beri nama sesuai babaknya, misalnya Wawancara, lalu tentukan tenggatnya', 'Lihat papan sesi', '#sesi'],
-      ['Atur kriteria dan bobot', 'Setiap sesi boleh punya kriteria berbeda, totalnya harus tepat 100%', '', ''],
+      ['Buat sesi pertama', 'Beri nama sesuai babaknya, lalu pilih jenis seleksinya supaya kriterianya langsung terisi', 'Lihat papan sesi', '#sesi'],
+      ['Atur kriteria dan bobot', 'Ubah nama dan bobotnya sesuai aturanmu, totalnya harus tepat 100%', '', ''],
       ['Masukkan peserta', 'Ketik satu per satu atau impor CSV, urutan di daftar menjadi urutan tampil', 'Lihat daftar peserta', '#kandidat'],
-      ['Duplikat untuk babak berikutnya', 'Buka sesinya lalu tekan Duplikat, peserta dan kriterianya ikut tersalin', '', ''],
+      ['Duplikat untuk babak berikutnya', 'Buka sesinya lalu tekan Duplikat, bawa semua peserta atau hanya yang peringkatnya teratas', '', ''],
       ['Undang panelis', 'Kirim lewat email, WhatsApp, atau tautan, satu undangan bisa untuk ketiga sesi', 'Lihat tim panelis', '#tim'],
       ['Uji layar', 'Buka mode presentasi di laptop yang tersambung ke proyektor dan cek dari kursi paling belakang', '', '']]],
     ['Saat acara', [
@@ -36,6 +36,15 @@ id: {
       ['Gabungkan ketiga sesi', 'Pilih Gabungan beberapa sesi di halaman Hasil, lalu tentukan bobot tiap babak', 'Lihat halaman hasil', '#hasil'],
       ['Umumkan juara', 'Tampilkan hasil gabungan di proyektor lewat mode presentasi', '', ''],
       ['Simpan arsipnya', 'Unduh PDF atau Excel berisi skor, peringkat, dan kriteria', 'Lihat laporan', '#laporan']]]],
+  hKind: 'Untuk seleksi yang lain', kR: 'Babak', kJ: 'Yang menilai', kS: 'Di layar', kC: 'Kriteria awal', kGo: 'Buat sesi seperti ini',
+  kinds: {
+    rekrut: ['Tes teknis untuk semua pelamar, lalu wawancara untuk 5 teratas', 'Calon atasan, rekan satu tim, dan HR, masing-masing menilai sendiri', 'Tidak perlu proyektor, atur visibilitas ke Privat supaya hasilnya tidak terbuka untuk penonton'],
+    pitch: ['Penyisihan untuk semua tim, lalu final untuk 4 teratas', 'Investor dan mentor, tandai Konflik kepentingan untuk juri yang punya hubungan dengan tim', 'Panggung saat tim presentasi, Peringkat saat jeda antar tim'],
+    jabatan: ['Seleksi berkas, presentasi, lalu wawancara, digabung dengan bobot tiap babak', 'Panitia seleksi dengan rubrik yang sama, nilai yang sudah terkirim bisa diatur agar hanya admin yang membukanya lagi', 'Atur visibilitas ke Final saja, hasilnya baru terbuka setelah dikunci'],
+    silat: ['Satu sesi untuk setiap kelas atau kategori umur, atlet tampil bergiliran', 'Juri di sisi gelanggang, skor akhir adalah rata-rata semua juri', 'Panggung selama atlet tampil, kalau aturanmu membuang nilai tertinggi dan terendah, kecualikan keduanya dari rincian atlet'],
+    beasiswa: ['Nilai berkas lebih dulu, lalu undang peringkat atas ke wawancara', 'Dosen dan alumni, pembagian tugasnya bisa berbeda untuk setiap pendaftar', 'Atur visibilitas ke Final saja, lalu bagikan PDF hasilnya'],
+    vendor: ['Satu sesi cukup, vendor dinilai dari dokumen dan presentasi', 'Tim pengadaan, keuangan, dan pengguna, supaya harga tidak menang sendirian', 'Tampilkan skor per kriteria saat rapat keputusan, lalu simpan PDF sebagai lampiran']
+  },
   hNeed: 'Yang perlu disiapkan', need: [['', 'Perangkat', 'Akun', 'Yang dilihat'],
     ['Panitia', 'Laptop yang tersambung ke proyektor', 'Perlu', 'Semua sesi, nilai, dan riwayat perubahan'],
     ['Panelis', 'Ponsel masing-masing', 'Perlu, masuk dengan email yang diundang', 'Peserta yang ditugaskan dan nilainya sendiri'],
@@ -63,10 +72,10 @@ en: {
   hStep: 'Running it at your event',
   phases: [
     ['Before the event', [
-      ['Create the first session', 'Name it after the round, for example Interview, then set the deadline', 'See the session board', '#sesi'],
-      ['Set criteria and weights', 'Every session can have its own criteria, and the total must be exactly 100%', '', ''],
+      ['Create the first session', 'Name it after the round, then choose the type of selection so the criteria fill in', 'See the session board', '#sesi'],
+      ['Set criteria and weights', 'Change the names and weights to match your rules, the total must be exactly 100%', '', ''],
       ['Add the participants', 'Type them in or import a CSV, the order in the list becomes the running order', 'See the participant list', '#kandidat'],
-      ['Duplicate for the next round', 'Open the session and press Duplicate, participants and criteria come along', '', ''],
+      ['Duplicate for the next round', 'Open the session and press Duplicate, bring every participant or only the top ranked', '', ''],
       ['Invite the panelists', 'Send by email, WhatsApp, or link, one invitation can cover all three sessions', 'See the panel', '#tim'],
       ['Test the screen', 'Open presentation mode on the laptop connected to the projector and check it from the back row', '', '']]],
     ['During the event', [
@@ -79,6 +88,15 @@ en: {
       ['Combine the three sessions', 'Choose Several sessions combined on the Results page, then set the weight of each round', 'See the results page', '#hasil'],
       ['Announce the winner', 'Show the combined results on the projector with presentation mode', '', ''],
       ['Keep the records', 'Download a PDF or Excel file with scores, rankings, and criteria', 'See the reports', '#laporan']]]],
+  hKind: 'For other selections', kR: 'Rounds', kJ: 'Who scores', kS: 'On screen', kC: 'Starting criteria', kGo: 'Create a session like this',
+  kinds: {
+    rekrut: ['A technical test for every applicant, then interviews for the top 5', 'The hiring manager, a teammate, and HR, each scoring on their own', 'No projector needed, set visibility to Private so viewers cannot open the results'],
+    pitch: ['A preliminary round for every team, then a final for the top 4', 'Investors and mentors, mark a Conflict of interest for judges with ties to a team', 'Stage view during each pitch, Ranking view between teams'],
+    jabatan: ['Document screening, presentation, then interview, combined with a weight for each round', 'The selection committee with one shared rubric, submitted scores can be set so only an admin reopens them', 'Set visibility to Final only, the results open once they are locked'],
+    silat: ['One session for each class or age group, athletes perform in turn', 'Judges around the arena, the final score is the average of all judges', 'Stage view while an athlete performs, if your rules drop the highest and lowest scores, exclude both from the athlete details'],
+    beasiswa: ['Score the documents first, then invite the top ranks to an interview', 'Lecturers and alumni, each applicant can have different reviewers', 'Set visibility to Final only, then share the PDF results'],
+    vendor: ['One session is enough, vendors are scored on documents and a presentation', 'Procurement, finance, and the users, so price does not win on its own', 'Show the score per criterion in the decision meeting, then keep the PDF as an attachment']
+  },
   hNeed: 'What to prepare', need: [['', 'Device', 'Account', 'What they see'],
     ['Organiser', 'A laptop connected to the projector', 'Needed', 'All sessions, scores, and the change history'],
     ['Panelists', 'Their own phone', 'Needed, signed in with the invited email', 'Their assigned participants and their own scores'],
@@ -170,6 +188,16 @@ $('sim').addEventListener('click', function (e) {
 });
 new IntersectionObserver(function (l) { seen = l[0].isIntersecting; seen ? tick() : clearTimeout(tm); }, { threshold: .2 }).observe($('sim'));
 
+/* ---------- Jenis seleksi lain ---------- */
+var kind = 'rekrut';
+function kinds() {
+  var d = L('kinds')[kind], x = CXTPL.get(kind);
+  $('kbar').innerHTML = Object.keys(L('kinds')).map(function (k) { return '<button type="button" data-kind="' + k + '" aria-pressed="' + (k === kind) + '">' + CXTPL.get(k).n[lang] + '</button>'; }).join('');
+  $('kbox').innerHTML = '<dl>' + ['kR', 'kJ', 'kS'].map(function (k, i) { return '<div><dt>' + L(k) + '</dt><dd>' + d[i] + '</dd></div>'; }).join('') + '</dl><div class="kc"><b>' + L('kC') + '</b>' +
+    x[lang].map(function (n, i) { return '<div><span>' + n + '</span><strong>' + x.W[i] + '%</strong><i><u style="width:' + x.W[i] / Math.max.apply(null, x.W) * 100 + '%"></u></i></div>'; }).join('') + '<a class="btn" href="../admin-dashboard/index.html?demo&tpl=' + kind + '">' + L('kGo') + '</a></div>';
+}
+$('kbar').addEventListener('click', function (e) { var b = e.target.closest('[data-kind]'); if (!b) return; kind = b.dataset.kind; kinds(); $('kbar').querySelector('[aria-pressed=true]').focus(); });
+
 /* ---------- Isi halaman ---------- */
 function page() {
   $('juryImg').alt = L('jury');
@@ -177,6 +205,7 @@ function page() {
   document.querySelectorAll('[data-t]').forEach(function (n) { n.textContent = L(n.dataset.t); });
   document.querySelectorAll('[data-l]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.l === lang)); }); $('seg').setAttribute('aria-label', L('lang'));
   $('phases').innerHTML = L('phases').map(function (f) { return '<div class="phase"><h3>' + f[0] + '</h3><ul class="steps">' + f[1].map(function (s) { return '<li><b>' + s[0] + '</b><p>' + s[1] + '</p>' + (s[2] ? '<a href="' + (s[3][0] === '#' ? DEMO + s[3] : s[3]) + '">' + s[2] + '</a>' : '') + '</li>'; }).join('') + '</ul></div>'; }).join('');
+  kinds();
   var d = L('need');
   $('need').innerHTML = '<thead><tr>' + d[0].map(function (h) { return h ? '<th scope="col">' + h + '</th>' : '<td></td>'; }).join('') + '</tr></thead><tbody>' + d.slice(1).map(function (r) { return '<tr><th scope="row">' + r[0] + '</th>' + r.slice(1).map(function (c, i) { return '<td data-l="' + d[0][i + 1] + '">' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody>';
   $('faq').innerHTML = L('faq').map(function (q) { return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]).split('. ').join('<br>') + '</p></details>'; }).join('');

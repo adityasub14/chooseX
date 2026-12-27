@@ -64,4 +64,7 @@ box.addEventListener('click',e=>{const b=e.target.closest('[data-su]');if(!b)ret
   else if(a==='hide'){try{localStorage.setItem(NS+'setup-hide',JSON.stringify([...hidden(),cur.s._id||cur.s.n].slice(-50)))}catch(x){}render()}});
 window.CXmulai={render,show(){if(location.hash&&location.hash!=='#beranda')location.hash='#beranda';requestAnimationFrame(()=>{render();if(!box.hidden)box.scrollIntoView({block:'nearest'})})}};
 render();
+/* Tautan "Buat sesi" dari halaman depan dan Panduan membawa jenis seleksinya, dibuka sekali lalu dihapus dari alamat */
+{const u=new URL(location.href),k=u.searchParams.get('tpl');
+ if(k!=null){history.replaceState(null,'',location.pathname+(window.CXDB&&CXDB.demo?'?'+CXDB.q:'')+location.hash);if(!X.live&&CXTPL.get(k).k===k)X.newSession(k)}}
 }

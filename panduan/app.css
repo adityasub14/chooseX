@@ -108,3 +108,9 @@ footer{padding:30px 0 40px;color:var(--mute);font-size:12px}footer .wrap{display
 @media(max-width:620px){.cast{gap:8px}.cast figcaption{font-size:11.5px}#jury span{padding:2px 6px;font-size:11px;border-radius:6px}}
 @media(prefers-reduced-motion:reduce){#jury .on{animation:none}}
 @media(max-width:370px){#jury span{padding:2px 0}#jury .on{background:none;color:var(--blue3)}#jury .you{border:0;background:none}}
+/* Jenis seleksi lain */
+.kbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.kbar button{min-height:40px;padding:0 15px;border:1px solid var(--line2);border-radius:10px;font-size:13px;font-weight:500;color:#b9c3d6;transition:background .2s,color .2s}.kbar button:hover{color:#fff}.kbar [aria-pressed=true]{background:var(--blue);border-color:#5a8cff;color:#fff}
+.kbox{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px 40px;padding:26px;border:1px solid var(--line2);border-radius:18px;background:var(--panel)}
+.kbox dl{margin:0;display:grid;gap:18px;align-content:start}.kbox dt{color:var(--blue3);font:500 15px var(--display);margin-bottom:3px}.kbox dd{margin:0;color:#c3cddf;font-size:13.5px;max-width:62ch}
+.kc{display:grid;gap:11px;align-content:start;font-size:13px}.kc>b{font-weight:500;color:var(--mute);font-size:12px}.kc div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}.kc strong{font:500 15px var(--display)}.kc i{grid-column:1/-1;height:5px;border-radius:9px;background:#1b2436;overflow:hidden}.kc u{display:block;height:100%;border-radius:9px;background:var(--blue2)}.kc .btn{margin-top:8px}
+@media(max-width:860px){.kbox{grid-template-columns:minmax(0,1fr);padding:18px}}

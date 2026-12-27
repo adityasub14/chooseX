@@ -362,7 +362,8 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
     <div class="mh"><h3 id="dlgT" data-i="dlgT">Buat Sesi Penilaian Baru</h3><button type="button" class="xbtn" id="close" data-ia="close" aria-label="Tutup">×</button></div>
     <div class="mb">
       <label><span data-i="fName">Nama sesi</span><input id="fNama" name="nama" maxlength="80" autocomplete="off"></label>
-      <label><span data-i="fCat">Kategori</span><select id="fKat" name="kategori"><option value="comp" data-i="c_comp">Kompetisi</option><option value="proc" data-i="c_proc">Pengadaan</option><option value="recr" data-i="c_recr">Rekrutmen</option><option value="hr" data-i="c_hr">Pengembangan SDM</option><option value="ops" data-i="c_ops">Operasional</option></select></label>
+      <label><span data-i="fTpl">Jenis seleksi</span><select id="fTpl" name="jenis"></select></label>
+      <p class="tplc" id="fTplC" aria-live="polite"></p>
       <details class="more" id="fMore"><summary data-i="more">Opsi lain</summary>
       <div class="row2">
         <label><span data-i="thDue">Tenggat</span><input id="fTgl" name="tenggat" type="date"></label>
@@ -391,13 +392,14 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
       </div>
       <label><span data-i="cName">Nama kandidat atau objek</span><input id="cNama" name="cnama" maxlength="60" autocomplete="off"></label>
       <div class="row2">
-        <label><span data-i="cType">Jenis</span><select id="cJenis" name="cjenis"><option value="person" data-i="t_person">Orang</option><option value="company" data-i="t_company">Perusahaan</option><option value="project" data-i="t_project">Proyek</option><option value="product" data-i="t_product">Produk</option></select></label>
+        <label><span data-i="cType">Jenis</span><select id="cJenis" name="cjenis"><option value="person" data-i="t_person">Orang</option><option value="company" data-i="t_company">Perusahaan</option><option value="project" data-i="t_project">Proyek</option><option value="product" data-i="t_product">Produk</option><option value="other" data-i="t_other">Tim atau lainnya</option></select></label>
         <label><span data-i="cSess">Sesi</span><select id="cSesi" name="csesi"></select></label>
       </div>
       <label><span data-i="cDesc">Deskripsi (opsional)</span><textarea id="cDesc" name="cdesc" maxlength="600" rows="3"></textarea></label>
+      <p class="hint" id="cOk" role="status"></p>
       <p class="err" id="errC" role="alert"></p>
     </div>
-    <div class="mf"><button class="btn" type="submit" data-i="addC">Tambah kandidat</button></div>
+    <div class="mf"><button class="btn ghost" type="submit" name="more" data-i="addCM">Simpan, tambah lagi</button><button class="btn" type="submit" data-i="addC">Tambah kandidat</button></div>
   </form>
 </dialog>
 
@@ -435,6 +437,7 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
 <script src="../lib/cx-db.js"></script>
 <script src="../lib/cx-demo.js"></script>
 <script src="../lib/cx-duta.js"></script>
+<script src="../lib/cx-tpl.js"></script>
 <script>
 {
 const LIVE=!!(window.CXDB&&CXDB.live),NS=window.CXDB?CXDB.ns:'choosex-';
@@ -452,8 +455,8 @@ id:{grpMenu:'Menu',grpGen:'Umum',logout:'Keluar',nav:'Navigasi',team:'Tim Operas
  range:'Rentang',
  recent:'Aktivitas Terbaru',history:'Lihat riwayat',weights:'Bobot Kriteria',setW:'Atur kriteria',of100:'dari 100%',
  
- dlgT:'Buat Sesi Penilaian Baru',close:'Tutup',fName:'Nama sesi',fCat:'Kategori',
- c_proc:'Pengadaan',c_recr:'Rekrutmen',c_hr:'Pengembangan SDM',c_ops:'Operasional',c_comp:'Kompetisi',
+ dlgT:'Buat Sesi Penilaian Baru',close:'Tutup',fName:'Nama sesi',fCat:'Kategori',fTpl:'Jenis seleksi',addCM:'Simpan, tambah lagi',cMore:(n,c)=>`${n} ditambahkan, ${c} peserta di sesi ini`,
+ c_proc:'Pengadaan',c_recr:'Rekrutmen',c_hr:'Pengembangan SDM',c_ops:'Operasional',c_comp:'Kompetisi',c_sport:'Olahraga',c_edu:'Pendidikan',c_gen:'Umum',
  fTitle:'Sebutan penilai',assessor:'Asesor',panelist:'Panelis',judge:'Juri',custom:'Kustom',fTarget:'Target penilaian',
  fCustom:'Sebutan kustom',cancel:'Batal',save:'Buat sesi',more:'Opsi lain',
  menu:['Beranda','Sesi Penilaian','Kandidat & Objek','Tim Penilai','Hasil Penilaian','Laporan','Audit','Pengaturan'],
@@ -471,7 +474,7 @@ id:{grpMenu:'Menu',grpGen:'Umum',logout:'Keluar',nav:'Navigasi',team:'Tim Operas
  setWT:'Atur Kriteria dan Bobot',saveW:'Simpan kriteria',wSes:'Sesi',wName:n=>`Nama kriteria ${n}`,wAdd:'Tambah kriteria',wDel:'Hapus',wLock:'Terkunci karena sudah ada nilai masuk atau sesi ditutup',eWN:'Nama kriteria minimal 2 karakter',eWD:'Ada dua kriteria dengan nama yang sama',dec:'Kurangi',inc:'Tambah',eW:n=>`Total bobot sekarang ${n}%, harus tepat 100%`,wSaved:'Kriteria disimpan',
  cands:'Kandidat & Objek',addC:'Tambah kandidat',dlgCT:'Tambah Kandidat atau Objek',
  pick:'Pilih foto',rmPhoto:'Hapus foto',photoHint:'JPG, PNG, WebP, maksimal 5 MB',cName:'Nama kandidat atau objek',
- cType:'Jenis',cSess:'Sesi',t_person:'Orang',t_company:'Perusahaan',t_project:'Proyek',t_product:'Produk',prov:'sementara',finS:'final',noScore:'belum dinilai',rank:n=>`Peringkat ${n}`,
+ cType:'Jenis',cSess:'Sesi',t_person:'Orang',t_company:'Perusahaan',t_project:'Proyek',t_product:'Produk',t_other:'Tim atau lainnya',prov:'sementara',finS:'final',noScore:'belum dinilai',rank:n=>`Peringkat ${n}`,
  chg:'Ganti foto',chgA:n=>`Ganti foto profil ${n}`,ppA:n=>`Foto profil ${n}`,eType:'Gunakan foto JPG, PNG, atau WebP',eSize:'Ukuran foto maksimal 5 MB',eRead:'Foto tidak bisa dibaca, coba file lain',
  eCName:'Nama minimal 2 karakter',eCDup:'Kandidat dengan nama ini sudah ada di sesi tersebut',cDesc:'Deskripsi (opsional)',noSes:'Belum ada sesi yang terbuka',noSesP:'Buat sesi lebih dulu, lalu tambahkan kandidat',cAdded:'Kandidat ditambahkan',photoOk:'Foto profil diperbarui',savedD:(n,j)=>`${n}, sebutan penilai ${j}`,langSet:'Bahasa diubah ke Bahasa Indonesia'},
 en:{grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navigation',team:'Operations Team',ws:'Workspace',home:'Home',openMenu:'Open navigation menu',notif:'Notifications',notifA:'Notifications, 3 unread',aMain:'Main navigation',aHome:'chooseX home',aAcct:'Account menu',aStats:'Statistics',
@@ -480,8 +483,8 @@ en:{grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navigation',team:'Oper
  range:'Range',
  recent:'Recent Activity',history:'View history',weights:'Criteria Weights',setW:'Edit criteria',of100:'of 100%',
  
- dlgT:'Create New Evaluation Session',close:'Close',fName:'Session name',fCat:'Category',
- c_proc:'Procurement',c_recr:'Recruitment',c_hr:'HR Development',c_ops:'Operations',c_comp:'Competition',
+ dlgT:'Create New Evaluation Session',close:'Close',fName:'Session name',fCat:'Category',fTpl:'Type of selection',addCM:'Save and add another',cMore:(n,c)=>`${n} added, ${c} ${c===1?'participant':'participants'} in this session`,
+ c_proc:'Procurement',c_recr:'Recruitment',c_hr:'HR Development',c_ops:'Operations',c_comp:'Competition',c_sport:'Sports',c_edu:'Education',c_gen:'General',
  fTitle:'Evaluator title',assessor:'Assessor',panelist:'Panelist',judge:'Judge',custom:'Custom',fTarget:'Evaluation target',
  fCustom:'Custom title',cancel:'Cancel',save:'Create session',more:'More options',
  menu:['Home','Evaluation Sessions','Candidates & Objects','Evaluator Team','Results','Reports','Audit','Settings'],
@@ -499,7 +502,7 @@ en:{grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navigation',team:'Oper
  setWT:'Edit Criteria and Weights',saveW:'Save criteria',wSes:'Session',wName:n=>`Criterion ${n} name`,wAdd:'Add criterion',wDel:'Remove',wLock:'Locked because a score is in or the session is closed',eWN:'Criterion names need at least 2 characters',eWD:'Two criteria share the same name',dec:'Decrease',inc:'Increase',eW:n=>`Total weight is ${n}%, it must be exactly 100%`,wSaved:'Criteria saved',
  cands:'Candidates & Objects',addC:'Add candidate',dlgCT:'Add Candidate or Object',
  pick:'Choose photo',rmPhoto:'Remove photo',photoHint:'JPG, PNG, WebP, up to 5 MB',cName:'Candidate or object name',
- cType:'Type',cSess:'Session',t_person:'Person',t_company:'Company',t_project:'Project',t_product:'Product',prov:'provisional',finS:'final',noScore:'not scored yet',rank:n=>`Rank ${n}`,
+ cType:'Type',cSess:'Session',t_person:'Person',t_company:'Company',t_project:'Project',t_product:'Product',t_other:'Team or other',prov:'provisional',finS:'final',noScore:'not scored yet',rank:n=>`Rank ${n}`,
  chg:'Change photo',chgA:n=>`Change profile photo for ${n}`,ppA:n=>`Profile photo of ${n}`,eType:'Use a JPG, PNG, or WebP photo',eSize:'Photo must be 5 MB or smaller',eRead:'The photo could not be read, try another file',
  eCName:'Name must be at least 2 characters',eCDup:'This session already has a candidate with that name',cDesc:'Description (optional)',noSes:'No open session yet',noSesP:'Create a session first, then add candidates',cAdded:'Candidate added',photoOk:'Profile photo updated',savedD:(n,j)=>`${n}, evaluator title ${j}`,langSet:'Language changed to English'}
 };
@@ -524,8 +527,10 @@ const mkE=o=>defG(o,LIVE?{get tot(){return this.ss.reduce((a,i)=>a+(sesi[i]?sesi
   get d(){return cands.reduce((a,c)=>a+((evOf(c,this.e)||{}).st==='submitted'?1:0),0)},set d(v){}});
 /* Kriteria per sesi. Mode live mengisi _crit dari server, mode demo dari data contoh atau dialog kriteria */
 const mkCrit=(id,en,w)=>({nm:{id,en},W:w,get N(){return this.nm[lang]},get C(){return this.W.map((_,i)=>[C.blue,C.violet,C.orange,C.amber,C.green,'#1fb8a6','#e0527a','#8fb4ff'][i%8])}});
-const baseCrit=()=>mkCrit(['Kualitas','Manfaat','Kesesuaian','Kelayakan','Penyajian'],['Quality','Benefit','Relevance','Feasibility','Presentation'],[30,25,20,15,10]);
 const critOf=s=>s&&s._crit||{N:L('w'),W,C:WC};
+/* Jenis peserta yang paling mungkin untuk satu sesi: ikut peserta terakhir, lalu jenis seleksinya */
+const CATS=['gen','recr','proc','hr','ops','comp','sport','edu'],KIND=['person','company','project','product','other'];
+const kindFor=s=>{if(!s)return'person';const l=cands.filter(c=>c.s===s.n),m=CXTPL.match(critOf(s).N);return l.length?l[l.length-1].t:m?m.t:s.k==='proc'?'company':'person'};
 const kOf=c=>critOf(sesi.find(x=>x.n===c.s));
 const W=[35,25,20,12,8],WC=[C.blue,C.violet,C.orange,C.amber,C.green];
 const evs=[
@@ -684,8 +689,9 @@ const setupOn=()=>{const b=$('setup');return !!b&&!b.hidden&&(location.hash===''
 const dlgC=$('dlgC'),formC=$('formC');let newImg='';
 const prevC=()=>{const n=$('cNama').value.trim()||'?';$('cPrev').style.background=newImg?'#0a0d14':`linear-gradient(135deg,${hueOf(n)},#101828)`;
   $('cPrev').innerHTML=newImg?`<img src="${newImg}" alt="">`:esc(initials(n));$('cRm').hidden=!newImg};
-$('addC').addEventListener('click',()=>{if(!sesi.some(x=>x.s!=='final')){toast({type:'error',title:L('noSes'),desc:L('noSesP')});return}$('cSesi').innerHTML=sesi.map((x,i)=>x.s==='final'?'':`<option value="${i}">${esc(x.n)}</option>`).join('');$('errC').textContent='';newImg='';prevC();dlgC.showModal();$('cNama').focus()});
+$('addC').addEventListener('click',()=>{if(!sesi.some(x=>x.s!=='final')){toast({type:'error',title:L('noSes'),desc:L('noSesP')});return}$('cSesi').innerHTML=sesi.map((x,i)=>x.s==='final'?'':`<option value="${i}">${esc(x.n)}</option>`).join('');$('cJenis').value=kindFor(sesi[+$('cSesi').value]);$('errC').textContent=$('cOk').textContent='';newImg='';prevC();dlgC.showModal();$('cNama').focus()});
 $('closeC').addEventListener('click',()=>dlgC.close());
+$('cSesi').addEventListener('change',()=>{$('cJenis').value=kindFor(sesi[+$('cSesi').value])});
 $('cNama').addEventListener('input',prevC);
 $('cFile').addEventListener('change',async e=>{$('errC').textContent='';try{newImg=await readPhoto(e.target.files[0]);prevC()}catch(m){$('errC').textContent=m}e.target.value=''});
 $('cRm').addEventListener('click',()=>{newImg='';prevC()});
@@ -693,7 +699,10 @@ formC.addEventListener('submit',e=>{e.preventDefault();const n=$('cNama').value.
   if(n.length<2){$('errC').textContent=L('eCName');$('cNama').focus();return}
   {const sn=sesi[+$('cSesi').value].n;if(cands.some(c=>c.s===sn&&c.n.toLowerCase()===n.toLowerCase())){$('errC').textContent=L('eCDup');$('cNama').focus();return}
   cands.push(mkC({id:++cid,n,t:$('cJenis').value,s:sn,desc:$('cDesc').value.trim(),cr:null,a:0,img:newImg}));logD('session',sn,{id:'menambahkan kandidat '+n,en:'added candidate '+n})}
-  window.CX.redraw();dlgC.close();formC.reset();newImg='';setupOn()||toast({type:'success',title:L('cAdded'),desc:n})});
+  window.CX.redraw();const more=e.submitter&&e.submitter.name==='more',si=$('cSesi').value,kd=$('cJenis').value;formC.reset();newImg='';
+  /* Panitia yang mengetik banyak nama tetap di dialog yang sama, sesi dan jenisnya tidak berubah */
+  if(more){$('cSesi').value=si;$('cJenis').value=kd;prevC();$('cOk').textContent=L('cMore')(n,cands.filter(c=>c.s===sesi[+si].n).length);$('cNama').focus();return}
+  dlgC.close();setupOn()||toast({type:'success',title:L('cAdded'),desc:n})});
 
 /* Tindakan di mode demo ikut tercatat di Aktivitas Terbaru dan halaman Audit. Mode live dicatat server */
 function logD(kind,ses,txt,det){if(LIVE)return;acts.unshift(['NP','Nara Putri',txt,ses,'now']);acts.splice(30);window.CXpages&&CXpages.log(kind,ses,txt,det)}
@@ -793,7 +802,13 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 
 /* New session dialog */
 const dlg=$('dlg'),form=$('form');
-$('newBtn').addEventListener('click',()=>{$('fMore').open=false;$('err').textContent='';window.CXpages&&window.CXpages.presetTitle();dlg.showModal();$('fNama').focus()});
+const drawTpl=()=>{const o=x=>`<option value="${x.k}">${esc(x.n[lang])}</option>`,v=$('fTpl').value;
+  $('fTpl').innerHTML=o(CXTPL.base)+Object.keys(CXTPL.groups).map(g=>`<optgroup label="${esc(CXTPL.groups[g][lang])}">${CXTPL.list.filter(x=>x.g===g).map(o).join('')}</optgroup>`).join('');$('fTpl').value=v||''};
+/* Memilih jenis seleksi langsung memperlihatkan kriteria yang akan dipakai. Sebutan penilai ikut berubah selama organisasi belum menentukannya sendiri */
+const pickTpl=()=>{const x=CXTPL.get($('fTpl').value);$('fTplC').innerHTML=x[lang].map((n,i)=>`<span>${esc(n)} <b>${x.W[i]}%</b></span>`).join('');
+  window.CXpages&&CXpages.presetTitle();const s=$('fJudul');if(x.j&&s.selectedIndex===0){const i=[...s.options].findIndex(p=>p.dataset.i===({Juri:'judge',Panelis:'panelist'})[x.j]);if(i>0)s.selectedIndex=i}};
+$('fTpl').addEventListener('change',pickTpl);
+$('newBtn').addEventListener('click',()=>{drawTpl();pickTpl();$('fMore').open=false;$('err').textContent='';dlg.showModal();$('fNama').focus()});
 $('close').addEventListener('click',()=>dlg.close());
 $('fJudul').addEventListener('change',e=>{$('customWrap').hidden=e.target.value!=='custom'});
 form.addEventListener('submit',e=>{
@@ -804,7 +819,8 @@ form.addEventListener('submit',e=>{
   if(!(target>=1&&target<=999)){$('fMore').open=true;$('err').textContent=L('e2');$('fTarget').focus();return}
   if(!judul){$('fMore').open=true;$('err').textContent=L('e3');$('fCustom').focus();return}
   if(sesi.some(x=>x.n.toLowerCase()===nama.toLowerCase())){$('err').textContent=L('eDup');$('fNama').focus();return}
-  sesi.push(mkS({n:nama,k:$('fKat').value,s:'draft',t0:target,due:$('fTgl').value,j:judul,...(LIVE?{}:{_crit:baseCrit()})}));
+  const tp=CXTPL.get($('fTpl').value);
+  sesi.push(mkS({n:nama,k:tp.cat,s:'draft',t0:target,due:$('fTgl').value,j:judul,...(LIVE?{_tpl:tp[lang].map((n,i)=>({name:n,weight:tp.W[i]}))}:{_crit:mkCrit([...tp.id],[...tp.en],[...tp.W])})}));
   logD('session',nama,{id:'membuat sesi baru',en:'created a new session'});
   window.CX.redraw();
   dlg.close();window.CXmulai&&CXmulai.show();form.reset();$('customWrap').hidden=true;
@@ -816,8 +832,8 @@ addEventListener('storage',e=>{if(LIVE)return;
   if(e.key===ST&&e.newValue&&!document.querySelector('dialog[open]')&&loadSt()){window.CXpages&&CXpages.stale();drawAll();return}
   if(e.key!==NS+'nilai')return;const l=pullPen();if(!l.length&&!e.newValue)return;window.CX.redraw();window.CXpages&&CXpages.render();
   l.forEach(([w,c])=>{acts.unshift([initials(w),w,'done',c.s,'now']);window.CXpages&&CXpages.log('submit',c.s,{id:'mengajukan penilaian '+c.n,en:'submitted the evaluation for '+c.n},null,w);toast({type:'success',title:w+' '+L('acts').done,desc:c.n})});if(l.length)drawActs()});
-window.CX={mkCrit,staff:stStaff||[],demoStaff:!stStaff&&!DUTA,duta:!!DUTA,savedAud:()=>stAud,focusS,log:logD,evOf,offOf,addCands:list=>{cands.forEach(c=>delete c.fresh);list.forEach(o=>cands.push(mkC({id:++cid,cr:null,a:0,img:'',fresh:true,...o})));window.CX.redraw()},live:LIVE,mkS,mkC,drawAll:()=>drawAll(),setDays:o=>{for(const k in DAYS)DAYS[k]=o[k]||{}},L,get lang(){return lang},T,sesi,cands,acts,evs,mkE,W,WC,C,toast,esc,ppHTML,ticks,fD,fS,fN,decN,initials,hueOf,readPhoto,openS,parseD,
-  newSession:()=>$('newBtn').click(),addCand:i=>{$('addC').click();if(i>=0&&dlgC.open)$('cSesi').value=String(i)},editW,critOf,
+window.CX={mkCrit,CATS,KIND,kindFor,staff:stStaff||[],demoStaff:!stStaff&&!DUTA,duta:!!DUTA,savedAud:()=>stAud,focusS,log:logD,evOf,offOf,addCands:list=>{cands.forEach(c=>delete c.fresh);list.forEach(o=>cands.push(mkC({id:++cid,cr:null,a:0,img:'',fresh:true,...o})));window.CX.redraw()},live:LIVE,mkS,mkC,drawAll:()=>drawAll(),setDays:o=>{for(const k in DAYS)DAYS[k]=o[k]||{}},L,get lang(){return lang},T,sesi,cands,acts,evs,mkE,W,WC,C,toast,esc,ppHTML,ticks,fD,fS,fN,decN,initials,hueOf,readPhoto,openS,parseD,
+  newSession:k=>{$('newBtn').click();if(k){$('fTpl').value=k;pickTpl()}},addCand:i=>{$('addC').click();if(i>=0&&dlgC.open){$('cSesi').value=String(i);$('cJenis').value=kindFor(sesi[i])}},editW,critOf,
   redraw:()=>{drawStats();drawSesi();drawCands();drawActs();drawW();window.CXui&&window.CXui.render();window.CXkelola&&CXkelola.count();window.CXpages&&CXpages.snap();hook()},drawStatic,build,SERK};
 drawAll();
 }

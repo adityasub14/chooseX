@@ -245,7 +245,7 @@ async function openCode(i){
 /* ---------- Halaman: Kandidat & Objek ---------- */
 function pKand(){
  const st=S.kand,ss=X.sesi.map(x=>x.n);
- const types=['person','company','project','product'];
+ const types=X.KIND.filter(k=>st.ty===k||X.cands.some(c=>c.t===k));
  const rows=X.cands.filter(c=>(st.s==='all'||c.s===st.s)&&(st.ty==='all'||c.t===st.ty)&&c.n.toLowerCase().includes(st.q.toLowerCase())).sort((a,b)=>(b.fresh?1:0)-(a.fresh?1:0)||(b.sc??-1)-(a.sc??-1));
  host.innerHTML=head(t('kandT'),`<button class="btn ghost" data-act="imp">${t('impB')}</button><button class="btn" data-act="addc">${X.L('addC')}</button>`)+
  `<section class="card"><div class="toolbar"><input type="search" id="kq" placeholder="${t('search')}" value="${esc(st.q)}" aria-label="${t('search')}">

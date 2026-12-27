@@ -2,7 +2,7 @@
    Berkas dibaca di browser dan tidak dikirim ke mana pun. Tidak ada yang tersimpan sebelum langkah Tinjau disetujui. */
 {
 const X=window.CX,esc=X.esc,MAXR=5000,MAXB=2*1024*1024,SHOW=100;
-const KINDS=['person','company','project','product'];
+const KINDS=X.KIND;
 const Q={
 id:{title:'Impor Kandidat dari CSV',steps:['Unggah','Cocokkan kolom','Tinjau','Impor'],stepA:(a,b)=>`Langkah ${a} dari 4: ${b}`,
  upT:'Unggah berkas',upP:'CSV dengan judul kolom, maksimal 5000 baris',drop:'Taruh berkas CSV di sini',or:'atau',choose:'pilih berkas',sample:'Pakai berkas contoh',sampleN:'contoh kandidat',
@@ -41,7 +41,7 @@ function parse(txt){
  if(inQ)throw'eQuote';end();return rows}
 const decode=buf=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){return new TextDecoder('windows-1252').decode(buf)}};
 
-const KW={person:['orang','person','individu','individual','peserta','people'],company:['perusahaan','company','vendor','pt','cv','badan usaha'],project:['proyek','project'],product:['produk','product','barang']};
+const KW={person:['orang','person','individu','individual','peserta','people'],company:['perusahaan','company','vendor','pt','cv','badan usaha'],project:['proyek','project'],product:['produk','product','barang'],other:['tim','team','regu','kelompok','group','lainnya','other']};
 const kindOf=s=>{const k=norm(s);return KINDS.find(x=>KW[x].includes(k))||null};
 const HEAD={name:['nama','name','kandidat','candidate','objek','object','peserta'],kind:['jenis','type','tipe','kind','kategori'],ses:['sesi','session']};
 const guess=(hs,k,used)=>{const n=hs.map(norm);let i=n.findIndex((h,j)=>!used.includes(j)&&HEAD[k].includes(h));if(i<0)i=n.findIndex((h,j)=>!used.includes(j)&&HEAD[k].some(w=>h.split(/[^a-z0-9]+/).includes(w)));return i};
@@ -55,7 +55,7 @@ function load(txt,name){
  const wide=all.reduce((a,r)=>Math.max(a,r.c.length),0);
  st.heads=Array.from({length:wide},(_,i)=>all[0].c[i]||q('col')(i+1));st.rows=all.slice(1);st.file=name;
  const used=[];for(const k of ['name','kind','ses']){const i=guess(st.heads,k,used);st.map[k]=i;if(i>=0)used.push(i)}
- const o=openS();st.defS=o.length?o[0].i:-1;st.step=1;st.err=''}
+ const o=openS();st.defS=o.length?o[0].i:-1;st.defK=X.kindFor(X.sesi[st.defS]);st.step=1;st.err=''}
 async function take(file){
  st.err='';if(!file)return;
  try{if(!/\.(csv|txt|tsv)$/i.test(file.name))throw'eType';if(file.size>MAXB)throw'eBig';

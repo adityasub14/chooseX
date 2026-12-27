@@ -11,7 +11,7 @@
   if (!X || !X.live || !window.CXDB) return;
 
   var STATUS_TO_UI = { draft: 'draft', scheduled: 'draft', active: 'on', paused: 'pause', closed: 'closed', finalized: 'final', archived: 'final' };
-  var KINDS = { person: 1, company: 1, project: 1, product: 1 };
+  var KINDS = { person: 1, company: 1, project: 1, product: 1, other: 1 };
   var PAL = [X.C.blue, X.C.violet, X.C.orange, X.C.amber, X.C.green, '#1fb8a6', '#e0527a', '#8fb4ff'];
 
   var M = {

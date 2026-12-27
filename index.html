@@ -966,6 +966,14 @@ p{text-wrap:pretty}
   .links.open{grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 16px 16px}
   .links.open .only-m{display:flex!important}
 }
+/* Meja juri di papan nilai: kartu panelis berdiri tepat di bawah tokohnya */
+.ajury{grid-column:1/-1;border-bottom:1px solid rgba(77,134,255,.2);padding:20px 18px 18px;background:radial-gradient(60% 90% at 50% 0,rgba(47,107,255,.13),transparent)}
+.ajury img{display:block;width:100%;max-width:820px;height:auto;margin:0 auto}
+.ajury .apanel{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;border:0;padding:12px 6.6% 0;max-width:820px;margin:0 auto}
+.ajury .pn{display:block;text-align:center;padding:8px 6px}.ajury .pn b,.ajury .pn small{display:block}.ajury .pn .vals{margin-top:5px}.ajury .pn:nth-child(5){grid-column:auto}
+.ause{position:relative;display:inline-flex;align-items:center;min-height:36px;margin-top:6px;color:#a9c3ff;font-size:12.5px;font-weight:500;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(143,180,255,.4)}.ause:hover{color:#fff}
+@media (max-width:620px){.ajury{padding:14px 8px 12px}.ajury .apanel{gap:4px;padding:8px 0 0}.ajury .pn{padding:6px 2px;border-radius:10px}.ajury .pn b,.ajury .pn small{font-size:11px}.ajury .pn .vals{flex-wrap:wrap;gap:3px;font-size:12.5px}.ajury .pn .vals span{flex:1 0 40%}}
+.app .sc{line-height:1.25}.app .sc small{margin-top:3px}
 </style>
 <link rel="stylesheet" href="lib/alat.css?v=2">
 </head>
@@ -1071,18 +1079,19 @@ p{text-wrap:pretty}
     <div class="frame rv" id="astageF">
       <div class="fbar"><span class="grip"></span><b id="aTitle"></b><span class="sz" id="aSz"></span><span class="plus"></span></div>
       <div class="astage">
+        <div class="ajury"><img src="panduan/img/panelis.webp" width="1640" height="407" loading="lazy" alt="" data-ialt="juryAlt"><div class="apanel" id="apanel"></div></div>
         <div class="afield">
           <div class="afloor"></div>
           <div class="ahead"><b data-i="aField"></b><span id="aTurn"></span></div>
           <div class="apps" id="apps"></div>
           <div class="acrit" id="acrit"></div>
+          <a class="ause" id="ause" data-i="aUse"></a>
         </div>
         <div class="ascreen">
           <div class="ahead"><b><span data-i="aScreen"></span><span class="live">LIVE</span></b><span id="aUpd"></span></div>
           <div class="arank" id="arank"></div>
           <div class="afoot" data-i="aLive"></div>
         </div>
-        <div class="apanel" id="apanel"></div>
       </div>
     </div>
   </div>
@@ -1339,12 +1348,15 @@ hArena:'Satu papan nilai untuk semua keperluan',pArena:'Pilih kategori dan lihat
 acts:[
  {g:'biz',k:'rekrut',n:'Rekrutmen karyawan',c:['Kompetensi teknis','Komunikasi','Pemecahan masalah','Kecocokan budaya'],ppl:['Dimas Pratama','Sari Wulandari','Andre Kusuma','Nadia Rahma','Bayu Saputra','Citra Lestari','Fajar Nugroho','Intan Permata']},
  {g:'biz',k:'kinerja',n:'Penilaian kinerja',c:['Pencapaian target','Kualitas kerja','Kolaborasi','Inisiatif'],ppl:['Rina Kartika','Hendra Wijaya','Maya Sari','Yoga Pranata','Dewi Lestari','Arif Hidayat','Putri Ayu','Galih Ramadhan']},
+ {g:'biz',k:'vendor',n:'Pemilihan vendor',c:['Kualitas','Harga','Layanan','Pengalaman'],ppl:['Sinar Logistik','Lintas Kargo','Bintang Freight','Nusa Trans','Mitra Angkut','Cepat Sampai','Jaya Distribusi','Armada Kita']},
  {g:'startup',k:'pitch',n:'Pitching startup',c:['Masalah dan solusi','Model bisnis','Kekuatan tim','Traksi'],ppl:['Lumbung Tani','Kirimin','Sehatku','Belajarin','Pasar Rakyat','Rumah Rapi','Dompet Hijau','Antar Jemput']},
  {g:'startup',k:'hackathon',n:'Hackathon dan demo day',c:['Inovasi','Kualitas teknis','Dampak','Presentasi'],ppl:['Tim Nebula','Tim Orbit','Tim Kode Kopi','Tim Aurora','Tim Pixel','Tim Arunika','Tim Sagara','Tim Kalandra']},
  {g:'gov',k:'jabatan',n:'Seleksi jabatan',c:['Kompetensi manajerial','Integritas','Wawasan kebijakan','Presentasi'],ppl:['Bambang Sutrisno','Lina Marlina','Rudi Hartono','Wulan Sari','Agus Salim','Ratna Dewi','Teguh Santoso','Yuni Astuti']},
  {g:'gov',k:'inovasi',n:'Lomba inovasi daerah',c:['Kebaruan','Manfaat publik','Keberlanjutan','Kemudahan ditiru'],ppl:['Desa Sukamaju','Desa Mekarsari','Desa Sidomulyo','Desa Tanjung','Desa Cibodas','Desa Karangsari','Desa Pagerwangi','Desa Sindang']},
  {g:'sport',k:'silat',n:'Pencak silat',c:['Teknik','Kekuatan','Kecepatan','Penghayatan'],ppl:['Raka Aditya','Salsa Bila','Fikri Hakim','Tiara Putri','Reza Fahmi','Ayu Lestari','Gilang Ramadhan','Laras Ayu']},
  {g:'sport',k:'senam',n:'Senam',c:['Tingkat kesulitan','Eksekusi','Artistik','Pendaratan'],ppl:['Kirana Dewi','Alya Putri','Bima Saputra','Nayla Sari','Rafa Pratama','Keisha Rahma','Dafa Maulana','Zahra Ayu']},
+ {g:'edu',k:'duta',n:'Duta mahasiswa',c:['Wawasan kampus','Komunikasi','Kepribadian','Kreativitas'],ppl:['Alya Maharani','Bagus Pradana','Cindy Oktavia','Daffa Ramadhan','Elvira Natasya','Farrel Aditama','Gita Savitri','Hanif Maulana']},
+ {g:'edu',k:'beasiswa',n:'Seleksi beasiswa',c:['Prestasi akademik','Wawancara','Esai motivasi','Kepemimpinan'],ppl:['Nadia Putri','Rafi Pratama','Dinda Ayu','Kevin Wijaya','Aisyah Putri','Farhan Maulana','Nabila Sari','Bagas Aditya']},
  {g:'edu',k:'akademik',n:'Lomba akademik',c:['Ketepatan jawaban','Penalaran','Kecepatan','Presentasi'],ppl:['Aisyah Putri','Rafi Pratama','Nabila Sari','Kevin Wijaya','Dinda Ayu','Farhan Maulana','Keisha Rahma','Bagas Aditya']},
  {g:'edu',k:'pramuka',n:'Pramuka',c:['Tali temali','Semaphore','Kerja regu','Baris berbaris'],ppl:['Regu Elang','Regu Rajawali','Regu Kenari','Regu Merpati','Regu Melati','Regu Mawar','Regu Anggrek','Regu Kenanga']},
  {g:'edu',k:'pmr',n:'PMR',c:['Pertolongan pertama','Teknik tandu','Kecepatan','Ketepatan'],ppl:['Tim Melati','Tim Cempaka','Tim Teratai','Tim Dahlia','Tim Seroja','Tim Kamboja','Tim Bakung','Tim Lili']},
@@ -1352,7 +1364,7 @@ acts:[
  {g:'edu',k:'paskibra',n:'Paskibra',c:['Sikap sempurna','Langkah tegap','Kekompakan','Ketegasan'],ppl:['Laras Ayu','Dimas Arya','Salsa Bila','Reza Fahmi','Tiara Putri','Gilang Ramadhan','Ayu Lestari','Fikri Hakim']}],
 catG:{biz:'Perusahaan',startup:'Startup',gov:'Instansi pemerintah',sport:'Cabang olahraga',edu:'Pendidikan'},catL:'Kategori',modeL:'Cara tampil',
 mSolo:'Satu per satu',mFour:'Berempat',mSoloS:'peserta maju bergantian',mFourS:'peserta dinilai sekaligus',
-aField:'Lapangan',aTurn:'Giliran',aPanel:'Panelis',aScreen:'Layar hasil',aCrit:'Kriteria dan bobot',aWait:'menilai',aEmpty:'Menunggu nilai pertama dari panelis',aSent:'terkirim',aAvg:'Rata-rata panelis',aLive:'Semua panelis menilai sendiri, layar hanya menampilkan hasil gabungan',
+aUse:'Buat sesi dengan kriteria ini',juryAlt:'Lima panelis duduk di meja juri dan menilai dari ponsel masing-masing',aField:'Sedang dinilai',aTurn:'Giliran',aPanel:'Panelis',aScreen:'Layar hasil',aCrit:'Kriteria dan bobot',aWait:'menilai',aEmpty:'Menunggu nilai pertama dari panelis',aSent:'terkirim',aAvg:'Rata-rata panelis',aLive:'Semua panelis menilai sendiri, layar hanya menampilkan hasil gabungan',
 hSplit:'Rekap di balik meja atau angka di depan semua orang',pSplit:'Geser garis di tengah untuk membandingkan',
 sOld:'Dulu',sNew:'Sekarang',sOldT:'Rekap nilai panitia',sOldR:[['Laras','85','88'],['Dimas','90','87'],['Salsa','82','84'],['Reza','79','80']],sOld1:'Diumumkan besok pagi',sOld2:'Hanya panitia yang tahu rinciannya',sOld3:'Angka bisa berubah tanpa jejak',
 sNewT:'Layar hasil live',sNew1:'Diperbarui barusan',sNew2:'Semua orang melihat angka yang sama',sNew3:'Setiap perubahan tercatat di audit',sHandle:'Geser',
@@ -1400,12 +1412,15 @@ hArena:'One scoreboard for every need',pArena:'Pick a category and watch the sco
 acts:[
  {g:'biz',k:'rekrut',n:'Hiring',c:['Technical skill','Communication','Problem solving','Culture fit'],ppl:['Dimas Pratama','Sari Wulandari','Andre Kusuma','Nadia Rahma','Bayu Saputra','Citra Lestari','Fajar Nugroho','Intan Permata']},
  {g:'biz',k:'kinerja',n:'Performance review',c:['Targets met','Work quality','Collaboration','Initiative'],ppl:['Rina Kartika','Hendra Wijaya','Maya Sari','Yoga Pranata','Dewi Lestari','Arif Hidayat','Putri Ayu','Galih Ramadhan']},
+ {g:'biz',k:'vendor',n:'Vendor selection',c:['Quality','Price','Service','Experience'],ppl:['Sinar Logistik','Lintas Kargo','Bintang Freight','Nusa Trans','Mitra Angkut','Cepat Sampai','Jaya Distribusi','Armada Kita']},
  {g:'startup',k:'pitch',n:'Startup pitching',c:['Problem and solution','Business model','Team strength','Traction'],ppl:['Lumbung Tani','Kirimin','Sehatku','Belajarin','Pasar Rakyat','Rumah Rapi','Dompet Hijau','Antar Jemput']},
  {g:'startup',k:'hackathon',n:'Hackathon and demo day',c:['Innovation','Technical quality','Impact','Presentation'],ppl:['Team Nebula','Team Orbit','Team Kode Kopi','Team Aurora','Team Pixel','Team Arunika','Team Sagara','Team Kalandra']},
  {g:'gov',k:'jabatan',n:'Leadership selection',c:['Managerial skill','Integrity','Policy insight','Presentation'],ppl:['Bambang Sutrisno','Lina Marlina','Rudi Hartono','Wulan Sari','Agus Salim','Ratna Dewi','Teguh Santoso','Yuni Astuti']},
  {g:'gov',k:'inovasi',n:'Regional innovation awards',c:['Novelty','Public benefit','Sustainability','Replicability'],ppl:['Sukamaju Village','Mekarsari Village','Sidomulyo Village','Tanjung Village','Cibodas Village','Karangsari Village','Pagerwangi Village','Sindang Village']},
  {g:'sport',k:'silat',n:'Pencak silat',c:['Technique','Power','Speed','Expression'],ppl:['Raka Aditya','Salsa Bila','Fikri Hakim','Tiara Putri','Reza Fahmi','Ayu Lestari','Gilang Ramadhan','Laras Ayu']},
  {g:'sport',k:'senam',n:'Gymnastics',c:['Difficulty','Execution','Artistry','Landing'],ppl:['Kirana Dewi','Alya Putri','Bima Saputra','Nayla Sari','Rafa Pratama','Keisha Rahma','Dafa Maulana','Zahra Ayu']},
+ {g:'edu',k:'duta',n:'Student ambassador',c:['Campus knowledge','Communication','Personality','Creativity'],ppl:['Alya Maharani','Bagus Pradana','Cindy Oktavia','Daffa Ramadhan','Elvira Natasya','Farrel Aditama','Gita Savitri','Hanif Maulana']},
+ {g:'edu',k:'beasiswa',n:'Scholarship selection',c:['Academic record','Interview','Motivation essay','Leadership'],ppl:['Nadia Putri','Rafi Pratama','Dinda Ayu','Kevin Wijaya','Aisyah Putri','Farhan Maulana','Nabila Sari','Bagas Aditya']},
  {g:'edu',k:'akademik',n:'Academic contests',c:['Answer accuracy','Reasoning','Speed','Presentation'],ppl:['Aisyah Putri','Rafi Pratama','Nabila Sari','Kevin Wijaya','Dinda Ayu','Farhan Maulana','Keisha Rahma','Bagas Aditya']},
  {g:'edu',k:'pramuka',n:'Scouts',c:['Knot tying','Semaphore','Teamwork','Drill'],ppl:['Eagle Patrol','Hawk Patrol','Canary Patrol','Dove Patrol','Jasmine Patrol','Rose Patrol','Orchid Patrol','Ylang Patrol']},
  {g:'edu',k:'pmr',n:'Youth Red Cross',c:['First aid','Stretcher technique','Speed','Accuracy'],ppl:['Team Melati','Team Cempaka','Team Teratai','Team Dahlia','Team Seroja','Team Kamboja','Team Bakung','Team Lili']},
@@ -1413,7 +1428,7 @@ acts:[
  {g:'edu',k:'paskibra',n:'Flag team',c:['Posture','Marching step','Cohesion','Command clarity'],ppl:['Laras Ayu','Dimas Arya','Salsa Bila','Reza Fahmi','Tiara Putri','Gilang Ramadhan','Ayu Lestari','Fikri Hakim']}],
 catG:{biz:'Companies',startup:'Startups',gov:'Government',sport:'Sports',edu:'Education'},catL:'Category',modeL:'How they perform',
 mSolo:'One by one',mFour:'Four at once',mSoloS:'participant at a time',mFourS:'participants scored together',
-aField:'Field',aTurn:'On stage',aPanel:'Panelists',aScreen:'Results screen',aCrit:'Criteria and weights',aWait:'scoring',aEmpty:'Waiting for the first panelist scores',aSent:'sent',aAvg:'Panelist average',aLive:'Each panelist scores alone, the screen only shows the combined result',
+aUse:'Create a session with these criteria',juryAlt:'Five panelists at the judging table, scoring on their own phones',aField:'Being scored',aTurn:'On stage',aPanel:'Panelists',aScreen:'Results screen',aCrit:'Criteria and weights',aWait:'scoring',aEmpty:'Waiting for the first panelist scores',aSent:'sent',aAvg:'Panelist average',aLive:'Each panelist scores alone, the screen only shows the combined result',
 hSplit:'A tally behind the desk or numbers in front of everyone',pSplit:'Drag the line in the middle to compare',
 sOld:'Then',sNew:'Now',sOldT:'Committee score tally',sOldR:[['Laras','85','88'],['Dimas','90','87'],['Salsa','82','84'],['Reza','79','80']],sOld1:'Announced tomorrow morning',sOld2:'Only the committee knows the details',sOld3:'Numbers can change without a trace',
 sNewT:'Live results screen',sNew1:'Updated just now',sNew2:'Everyone sees the same numbers',sNew3:'Every change is recorded in the audit log',sHandle:'Drag',
@@ -1692,11 +1707,12 @@ function buildTicker(){
 }
 
 /* ---------- Arena ---------- */
-const ACC={rekrut:'#2f6bff',kinerja:'#2f6bff',pitch:'#8b5cff',hackathon:'#8b5cff',jabatan:'#14b8a6',inovasi:'#14b8a6',silat:'#22c55e',senam:'#22c55e',akademik:'#22b8cf',paskibra:'#e8444d',pramuka:'#c99a3b',pmr:'#ff5f7e',seni:'#a855f7'};
+const ACC={rekrut:'#2f6bff',kinerja:'#2f6bff',vendor:'#2f6bff',duta:'#22b8cf',beasiswa:'#22b8cf',pitch:'#8b5cff',hackathon:'#8b5cff',jabatan:'#14b8a6',inovasi:'#14b8a6',silat:'#22c55e',senam:'#22c55e',akademik:'#22b8cf',paskibra:'#e8444d',pramuka:'#c99a3b',pmr:'#ff5f7e',seni:'#a855f7'};
 const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
-const PNL=['Bu Rina','Pak Joko','Kak Dewi','Pak Hadi','Bu Sari'];
+/* Urutannya mengikuti panelis di gambar meja juri dari kiri ke kanan */
+const PNL=['Pak Joko','Bu Rina','Pak Hadi','Bu Sari','Kak Dimas'];
 const WTS=[30,30,20,20];
-const A={act:2,mode:1,idx:0,res:[],tm:[],vis:false,run:false,talent:{}};
+const A={act:3,mode:1,idx:0,res:[],tm:[],vis:false,run:false,talent:{}};
 const ini2=n=>{const w=n.split(' ');return(w.length>1?w[0][0]+w[1][0]:n.slice(0,2)).toUpperCase()};
 function arenaBuild(){
   const acts=L('acts'),G=L('catG');
@@ -1717,8 +1733,9 @@ function arenaReset(swapWord,first){
   $('catCur').textContent=act.n;$('catMode').textContent=A.mode===1?L('mSolo'):L('mFour');
   $('modes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===A.mode)));
   $('aTitle').textContent=act.n;$('aSz').textContent=A.mode===1?L('mSolo'):L('mFour');
+  $('ause').href='admin-dashboard/index.html?demo&tpl='+act.k;
   $('acrit').innerHTML=act.c.map((k,i)=>`<span>${k}<b>${WTS[i]}%</b></span>`).join('');
-  $('apanel').innerHTML=PNL.map(n=>`<div class="pn"><span class="av">${ini2(n)}</span><b>${n}</b><small>${L('aWait')}</small><div class="vals"></div></div>`).join('');
+  $('apanel').innerHTML=PNL.map(n=>`<div class="pn"><b>${n}</b><small>${L('aWait')}</small><div class="vals"></div></div>`).join('');
   $('apps').innerHTML='';$('arank').innerHTML=`<div class="aempty">${L('aEmpty')}</div>`;$('aTurn').textContent='';$('aUpd').textContent='';
   A.res=act.ppl.slice(-3).map(p=>{const t=A.talent[p]??=76+Math.random()*16;return{n:p,s:t}});arenaRank([]);
   if(A.vis)A.tm.push(setTimeout(arenaRound,swapWord?500:200));
@@ -1811,6 +1828,7 @@ addEventListener('resize',()=>{introScroll();splitScroll()});
 function apply(){
   document.documentElement.lang=lang;document.title=L('title');
   document.querySelectorAll('[data-i]').forEach(e=>{const v=L(e.dataset.i);if(typeof v==='string')e.textContent=v});
+  document.querySelectorAll('[data-ialt]').forEach(e=>{e.alt=L(e.dataset.ialt)});
   document.querySelectorAll('[data-ia]').forEach(e=>e.setAttribute('aria-label',L(e.dataset.ia)));
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===lang)));
   buildIntro();buildTicker();arenaBuild();splitBuild();lists();$('rank').innerHTML='';rankHTML(C,$('rank'));prog();upd();go(step);buildOpener();typePrompt();observe();

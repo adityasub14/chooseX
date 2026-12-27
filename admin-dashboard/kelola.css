@@ -52,3 +52,6 @@ dialog.ntf{position:fixed;margin:0;inset:66px 24px auto auto;width:min(360px,cal
 #notif .count span+span{display:none}
 @media(max-width:900px){#notif:has(.count:not([hidden]))::before{content:none}#notif .count span{display:none}#notif .count span+span{display:inline}}
 .dupv{display:flex!important;flex-direction:row!important;align-items:center;gap:9px}.dupv input{width:16px;height:16px;min-height:0;flex:none;accent-color:#2f6bff}
+/* Kriteria bawaan jenis seleksi di dialog Buat Sesi */
+.tplc{display:flex;flex-wrap:wrap;gap:6px;margin:0}.tplc span{padding:4px 9px;border:1px solid var(--line,#2a3446);border-radius:8px;font-size:12px;color:#b9c3d6}.tplc b{font-weight:600;color:#fff;margin-left:3px}
+[data-tn][hidden]{display:none}
