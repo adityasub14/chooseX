@@ -364,6 +364,7 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
       <label><span data-i="fName">Nama sesi</span><input id="fNama" name="nama" maxlength="80" autocomplete="off"></label>
       <label><span data-i="fTpl">Jenis seleksi</span><select id="fTpl" name="jenis"></select></label>
       <p class="tplc" id="fTplC" aria-live="polite"></p>
+      <label class="dupv"><input type="checkbox" id="fDrop" name="buang"><span><span data-i="fDrop">Buang nilai tertinggi dan terendah</span><small data-i="fDropH">Berlaku untuk peserta dengan minimal 3 penilaian</small></span></label>
       <details class="more" id="fMore"><summary data-i="more">Opsi lain</summary>
       <div class="row2">
         <label><span data-i="thDue">Tenggat</span><input id="fTgl" name="tenggat" type="date"></label>
@@ -455,7 +456,7 @@ id:{grpMenu:'Menu',grpGen:'Umum',logout:'Keluar',nav:'Navigasi',team:'Tim Operas
  range:'Rentang',
  recent:'Aktivitas Terbaru',history:'Lihat riwayat',weights:'Bobot Kriteria',setW:'Atur kriteria',of100:'dari 100%',
  
- dlgT:'Buat Sesi Penilaian Baru',close:'Tutup',fName:'Nama sesi',fCat:'Kategori',fTpl:'Jenis seleksi',addCM:'Simpan, tambah lagi',cMore:(n,c)=>`${n} ditambahkan, ${c} peserta di sesi ini`,
+ dlgT:'Buat Sesi Penilaian Baru',close:'Tutup',fName:'Nama sesi',fCat:'Kategori',fTpl:'Jenis seleksi',fDrop:'Buang nilai tertinggi dan terendah',fDropH:'Berlaku untuk peserta dengan minimal 3 penilaian',addCM:'Simpan, tambah lagi',cMore:(n,c)=>`${n} ditambahkan, ${c} peserta di sesi ini`,
  c_proc:'Pengadaan',c_recr:'Rekrutmen',c_hr:'Pengembangan SDM',c_ops:'Operasional',c_comp:'Kompetisi',c_sport:'Olahraga',c_edu:'Pendidikan',c_gen:'Umum',
  fTitle:'Sebutan penilai',assessor:'Asesor',panelist:'Panelis',judge:'Juri',custom:'Kustom',fTarget:'Target penilaian',
  fCustom:'Sebutan kustom',cancel:'Batal',save:'Buat sesi',more:'Opsi lain',
@@ -483,7 +484,7 @@ en:{grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navigation',team:'Oper
  range:'Range',
  recent:'Recent Activity',history:'View history',weights:'Criteria Weights',setW:'Edit criteria',of100:'of 100%',
  
- dlgT:'Create New Evaluation Session',close:'Close',fName:'Session name',fCat:'Category',fTpl:'Type of selection',addCM:'Save and add another',cMore:(n,c)=>`${n} added, ${c} ${c===1?'participant':'participants'} in this session`,
+ dlgT:'Create New Evaluation Session',close:'Close',fName:'Session name',fCat:'Category',fTpl:'Type of selection',fDrop:'Drop the highest and lowest scores',fDropH:'Applies to participants with at least 3 evaluations',addCM:'Save and add another',cMore:(n,c)=>`${n} added, ${c} ${c===1?'participant':'participants'} in this session`,
  c_proc:'Procurement',c_recr:'Recruitment',c_hr:'HR Development',c_ops:'Operations',c_comp:'Competition',c_sport:'Sports',c_edu:'Education',c_gen:'General',
  fTitle:'Evaluator title',assessor:'Assessor',panelist:'Panelist',judge:'Judge',custom:'Custom',fTarget:'Evaluation target',
  fCustom:'Custom title',cancel:'Cancel',save:'Create session',more:'More options',
@@ -611,11 +612,14 @@ let cid=0;
 /* Mode demo: evals = penilaian tiap penilai {e: email, v: nilai per kriteria, st: submitted, draft, excluded}, off = tugas yang dilepas atau konflik.
    Rata-rata, jumlah penilaian masuk, dan skor dihitung dari situ, jadi buka ulang atau kecualikan langsung mengubah hasil */
 const okEv=c=>c.evals.filter(v=>v.st==='submitted'&&offOf(c,v.e)!=='conflict');
+/* Aturan lomba olahraga: penilaian dengan skor tertinggi dan terendah tidak ikut rata-rata, berlaku mulai 3 penilaian. Rumusnya sama dengan cx_recompute di server */
+const evSc=(v,w)=>v.v.reduce((b,n,k)=>b+n*w[k],0);
+const cntEv=c=>{const l=okEv(c),s=sesi.find(x=>x.n===c.s);if(!s||!s.drop||l.length<3)return l;const w=critOf(s).W;return[...l].sort((a,b)=>evSc(a,w)-evSc(b,w)).slice(1,-1)};
 const mkC=o=>LIVE?defG(o,{get sc(){return this.cr?Math.round(this.cr.reduce((a,v,i)=>a+v*W[i],0))/100:null}}):defG(Object.assign({evals:[],off:{}},o),{
   get a(){return okEv(this).length},set a(v){},
   get tot(){const i=sesi.findIndex(x=>x.n===this.s);return i<0?0:evs.filter(e=>e.ss.includes(i)&&!offOf(this,e.e)&&(evOf(this,e.e)||{}).st!=='excluded').length},
-  get cr(){const l=okEv(this);return l.length?kOf(this).W.map((_,k)=>Math.round(l.reduce((a,v)=>a+v.v[k],0)/l.length)):null},set cr(v){},
-  get sc(){const l=okEv(this),w=kOf(this).W;return l.length?Math.round(l.reduce((a,v)=>a+v.v.reduce((b,n,k)=>b+n*w[k],0),0)/l.length+1e-7)/100:null}});
+  get cr(){const l=cntEv(this);return l.length?kOf(this).W.map((_,k)=>Math.round(l.reduce((a,v)=>a+v.v[k],0)/l.length)):null},set cr(v){},
+  get sc(){const l=cntEv(this),w=kOf(this).W;return l.length?Math.round(l.reduce((a,v)=>a+evSc(v,w),0)/l.length+1e-7)/100:null}});
 /* Nilai contoh tiap penilai disusun supaya rata-ratanya sama dengan angka di daftar kandidat. Nilai Laras sama dengan data contoh aplikasi penilai */
 const SEED_E=[['rakapratama','mayaputri'],['dewilestari','intanpermata'],['intanpermata','arifsantoso'],['larasa','arifsantoso'],['larasa','rakapratama','bimasaputra']].map(l=>l.map(n=>n+'@contoh.id'));
 const LARAS={'Cabang Bandung Timur':[70,78,76,78,80],'Tas Daur Ulang Nusa':[92,90,84,85,82],'Aplikasi Antre Puskesmas':[86,84,88,82,84],'Panel Surya Lipat':[85,83,86,87,90]};
@@ -640,7 +644,7 @@ if(DUTA){evs.length=0;sesi.length=0;cands.length=0;acts.length=0;cid=0;
    dan bisa langsung dinilai di aplikasi penilai. Salinan yang lebih tua dari 7 hari dibuang karena tenggatnya sudah basi */
 const ST=NS+'data',ME=DUTA?DUTA.me:'citraw@contoh.id';let stJ='',stAud=null;
 const packSt=()=>JSON.stringify({v:1,me:ME,cid,
-  sesi:sesi.map(x=>({n:x.n,k:x.k,s:x.s,due:x.due||'',t0:x.t0,j:x.j,rev:x.rev,quo:x.quo,ties:x.ties,nm:critOf(x).nm,W:critOf(x).W,...(window.CXpages?CXpages.meta(x):x.m0)})),
+  sesi:sesi.map(x=>({n:x.n,k:x.k,s:x.s,due:x.due||'',t0:x.t0,j:x.j,rev:x.rev,quo:x.quo,ties:x.ties,drop:x.drop,nm:critOf(x).nm,W:critOf(x).W,...(window.CXpages?CXpages.meta(x):x.m0)})),
   cands:cands.map(({id,n,t,s,desc,img,evals,off})=>({id,n,t,s,desc,img,evals,off})),
   evs:evs.map(({n,e,ss,st})=>({n,e,ss,st})),staff:window.CX&&CX.staff.length?CX.staff:null,acts:acts.slice(0,30),aud:window.CXpages?CXpages.aud():stAud});
 const saveSt=()=>{if(LIVE||window.CXRESET)return;const j=packSt();if(j===stJ)return;stJ=j;try{localStorage.setItem(ST,JSON.stringify({at:Date.now(),d:j}))}catch(e){}};
@@ -806,7 +810,7 @@ const drawTpl=()=>{const o=x=>`<option value="${x.k}">${esc(x.n[lang])}</option>
   $('fTpl').innerHTML=o(CXTPL.base)+Object.keys(CXTPL.groups).map(g=>`<optgroup label="${esc(CXTPL.groups[g][lang])}">${CXTPL.list.filter(x=>x.g===g).map(o).join('')}</optgroup>`).join('');$('fTpl').value=v||''};
 /* Memilih jenis seleksi langsung memperlihatkan kriteria yang akan dipakai. Sebutan penilai ikut berubah selama organisasi belum menentukannya sendiri */
 const pickTpl=()=>{const x=CXTPL.get($('fTpl').value);$('fTplC').innerHTML=x[lang].map((n,i)=>`<span>${esc(n)} <b>${x.W[i]}%</b></span>`).join('');
-  window.CXpages&&CXpages.presetTitle();const s=$('fJudul');if(x.j&&s.selectedIndex===0){const i=[...s.options].findIndex(p=>p.dataset.i===({Juri:'judge',Panelis:'panelist'})[x.j]);if(i>0)s.selectedIndex=i}};
+  $('fDrop').checked=x.cat==='sport';window.CXpages&&CXpages.presetTitle();const s=$('fJudul');if(x.j&&s.selectedIndex===0){const i=[...s.options].findIndex(p=>p.dataset.i===({Juri:'judge',Panelis:'panelist'})[x.j]);if(i>0)s.selectedIndex=i}};
 $('fTpl').addEventListener('change',pickTpl);
 $('newBtn').addEventListener('click',()=>{drawTpl();pickTpl();$('fMore').open=false;$('err').textContent='';dlg.showModal();$('fNama').focus()});
 $('close').addEventListener('click',()=>dlg.close());
@@ -820,7 +824,7 @@ form.addEventListener('submit',e=>{
   if(!judul){$('fMore').open=true;$('err').textContent=L('e3');$('fCustom').focus();return}
   if(sesi.some(x=>x.n.toLowerCase()===nama.toLowerCase())){$('err').textContent=L('eDup');$('fNama').focus();return}
   const tp=CXTPL.get($('fTpl').value);
-  sesi.push(mkS({n:nama,k:tp.cat,s:'draft',t0:target,due:$('fTgl').value,j:judul,...(LIVE?{_tpl:tp[lang].map((n,i)=>({name:n,weight:tp.W[i]}))}:{_crit:mkCrit([...tp.id],[...tp.en],[...tp.W])})}));
+  sesi.push(mkS({n:nama,k:tp.cat,s:'draft',t0:target,due:$('fTgl').value,j:judul,drop:$('fDrop').checked,...(LIVE?{_tpl:tp[lang].map((n,i)=>({name:n,weight:tp.W[i]}))}:{_crit:mkCrit([...tp.id],[...tp.en],[...tp.W])})}));
   logD('session',nama,{id:'membuat sesi baru',en:'created a new session'});
   window.CX.redraw();
   dlg.close();window.CXmulai&&CXmulai.show();form.reset();$('customWrap').hidden=true;
@@ -832,7 +836,7 @@ addEventListener('storage',e=>{if(LIVE)return;
   if(e.key===ST&&e.newValue&&!document.querySelector('dialog[open]')&&loadSt()){window.CXpages&&CXpages.stale();drawAll();return}
   if(e.key!==NS+'nilai')return;const l=pullPen();if(!l.length&&!e.newValue)return;window.CX.redraw();window.CXpages&&CXpages.render();
   l.forEach(([w,c])=>{acts.unshift([initials(w),w,'done',c.s,'now']);window.CXpages&&CXpages.log('submit',c.s,{id:'mengajukan penilaian '+c.n,en:'submitted the evaluation for '+c.n},null,w);toast({type:'success',title:w+' '+L('acts').done,desc:c.n})});if(l.length)drawActs()});
-window.CX={mkCrit,CATS,KIND,kindFor,staff:stStaff||[],demoStaff:!stStaff&&!DUTA,duta:!!DUTA,savedAud:()=>stAud,focusS,log:logD,evOf,offOf,addCands:list=>{cands.forEach(c=>delete c.fresh);list.forEach(o=>cands.push(mkC({id:++cid,cr:null,a:0,img:'',fresh:true,...o})));window.CX.redraw()},live:LIVE,mkS,mkC,drawAll:()=>drawAll(),setDays:o=>{for(const k in DAYS)DAYS[k]=o[k]||{}},L,get lang(){return lang},T,sesi,cands,acts,evs,mkE,W,WC,C,toast,esc,ppHTML,ticks,fD,fS,fN,decN,initials,hueOf,readPhoto,openS,parseD,
+window.CX={mkCrit,CATS,KIND,kindFor,staff:stStaff||[],demoStaff:!stStaff&&!DUTA,duta:!!DUTA,savedAud:()=>stAud,focusS,log:logD,evOf,offOf,cntEv,okEv,addCands:list=>{cands.forEach(c=>delete c.fresh);list.forEach(o=>cands.push(mkC({id:++cid,cr:null,a:0,img:'',fresh:true,...o})));window.CX.redraw()},live:LIVE,mkS,mkC,drawAll:()=>drawAll(),setDays:o=>{for(const k in DAYS)DAYS[k]=o[k]||{}},L,get lang(){return lang},T,sesi,cands,acts,evs,mkE,W,WC,C,toast,esc,ppHTML,ticks,fD,fS,fN,decN,initials,hueOf,readPhoto,openS,parseD,
   newSession:k=>{$('newBtn').click();if(k){$('fTpl').value=k;pickTpl()}},addCand:i=>{$('addC').click();if(i>=0&&dlgC.open){$('cSesi').value=String(i);$('cJenis').value=kindFor(sesi[i])}},editW,critOf,
   redraw:()=>{drawStats();drawSesi();drawCands();drawActs();drawW();window.CXui&&window.CXui.render();window.CXkelola&&CXkelola.count();window.CXpages&&CXpages.snap();hook()},drawStatic,build,SERK};
 drawAll();

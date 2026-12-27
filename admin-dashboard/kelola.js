@@ -14,7 +14,7 @@ id:{ok:'Lanjutkan',why:'Alasan',whyE:'Tulis alasan minimal 5 karakter',load:'Mem
  cT:'Ubah Kandidat',name:'Nama',desc:'Deskripsi',nameE:'Nama minimal 2 karakter',
  delC:n=>`Hapus ${n}?`,delCP:'Semua penilaian untuk kandidat ini ikut terhapus dan tidak bisa dikembalikan',delCk:'Kandidat dihapus',
  evT:'Penilaian per penilai',evN:'Belum ada penilai di sesi ini',
- st:{submitted:'Terkirim',locked:'Terkunci',draft:'Draf',excluded:'Dikecualikan',none:'Belum mulai',conf:'Konflik'},
+ st:{submitted:'Terkirim',locked:'Terkunci',draft:'Draf',excluded:'Dikecualikan',none:'Belum mulai',conf:'Konflik',hi:'Tertinggi, dibuang',lo:'Terendah, dibuang'},
  reE:'Buka ulang',exE:'Kecualikan',inE:'Pulihkan',
  reEQ:n=>`Buka ulang penilaian ${n}?`,reEP:'Penilaian kembali menjadi draf dan bisa diubah penilai',reEk:'Penilaian dibuka ulang',
  exEQ:n=>`Kecualikan penilaian ${n}?`,exEP:'Nilainya tidak dihitung, riwayatnya tetap tersimpan',exEk:'Penilaian dikecualikan',inEk:'Penilaian dihitung lagi',
@@ -35,7 +35,7 @@ en:{ok:'Continue',why:'Reason',whyE:'Write a reason of at least 5 characters',lo
  cT:'Edit Candidate',name:'Name',desc:'Description',nameE:'Name must be at least 2 characters',
  delC:n=>`Delete ${n}?`,delCP:'Every evaluation of this candidate is deleted too and cannot be restored',delCk:'Candidate deleted',
  evT:'Evaluations by evaluator',evN:'This session has no evaluators yet',
- st:{submitted:'Submitted',locked:'Locked',draft:'Draft',excluded:'Excluded',none:'Not started',conf:'Conflict'},
+ st:{submitted:'Submitted',locked:'Locked',draft:'Draft',excluded:'Excluded',none:'Not started',conf:'Conflict',hi:'Highest, dropped',lo:'Lowest, dropped'},
  reE:'Reopen',exE:'Exclude',inE:'Restore',
  reEQ:n=>`Reopen the evaluation by ${n}?`,reEP:'It becomes a draft that the evaluator can change',reEk:'Evaluation reopened',
  exEQ:n=>`Exclude the evaluation by ${n}?`,exEP:'Its scores are not counted, the history is kept',exEk:'Evaluation excluded',inEk:'Evaluation counted again',
@@ -53,7 +53,7 @@ const both=f=>({id:f(D.id,'id'),en:f(D.en,'en')});
 const nameOf=m=>(X.evs.find(e=>e.e===m)||{n:m}).n;
 const DEMO={
  can:()=>true,
- async session(x,f){const old=x.n;x.k=f.k;x.due=f.due;x.j=f.j;x.rev=f.rev;x.quo=f.quo;
+ async session(x,f){const old=x.n;x.k=f.k;x.due=f.due;x.j=f.j;x.rev=f.rev;x.quo=f.quo;if(!!x.drop!==f.drop){x.drop=f.drop;x.ties=[]}
   if(f.n!==old){CXpages.renameMeta(old,f.n);x.n=f.n;X.cands.forEach(c=>{if(c.s===old)c.s=f.n});X.acts.forEach(a=>{if(a[3]===old)a[3]=f.n})}
   X.log('session',f.n,{id:'mengubah detail sesi',en:'edited the session details'})},
  async status(x,to,why){const from=x.s;x.s=to;X.log(from==='final'?'final':'session',x.n,{id:from==='final'?'membuka ulang hasil sesi':'mengubah status sesi',en:from==='final'?'reopened the session results':'changed the session status'},
@@ -65,9 +65,9 @@ const DEMO={
   X.log('session',x.n,{id:'menghapus sesi',en:'deleted the session'})},
  async cand(c,f){c.n=f.n;c.t=f.t;c.desc=f.desc;X.log('session',c.s,{id:'mengubah kandidat '+f.n,en:'edited candidate '+f.n})},
  async delCand(c){X.cands.splice(X.cands.indexOf(c),1);X.log('session',c.s,{id:'menghapus kandidat '+c.n,en:'deleted candidate '+c.n})},
- async detail(c){const i=X.sesi.findIndex(s=>s.n===c.s),fin=X.sesi[i]&&X.sesi[i].s==='final';
+ async detail(c){const i=X.sesi.findIndex(s=>s.n===c.s),fin=X.sesi[i]&&X.sesi[i].s==='final',W0=X.critOf(X.sesi[i]).W,raw=v=>v.v.reduce((a,n,k)=>a+n*W0[k],0),ok=X.okEv(c),use=X.cntEv(c),out=ok.filter(v=>!use.includes(v)).sort((a,b)=>raw(a)-raw(b));
   return X.evs.filter(e=>e.ss.includes(i)&&X.offOf(c,e.e)!=='off').map(e=>{const v=X.evOf(c,e.e),cf=X.offOf(c,e.e)==='conflict';
-   return{id:e.e,n:e.n,st:cf?'conf':!v?'none':fin&&v.st==='submitted'?'locked':v.st,v:v&&v.st!=='draft'?v.v:null,sc:v&&v.st!=='draft'?Math.round(v.v.reduce((a,n,k)=>a+n*X.critOf(X.sesi[i]).W[k],0))/100:null,why:v&&v.why||''}})},
+   return{id:e.e,n:e.n,st:cf?'conf':!v?'none':fin&&v.st==='submitted'?'locked':v.st,v:v&&v.st!=='draft'?v.v:null,sc:v&&v.st!=='draft'?Math.round(v.v.reduce((a,n,k)=>a+n*X.critOf(X.sesi[i]).W[k],0))/100:null,why:v&&v.why||'',cut:!v||!out.includes(v)?'':out[0]===v?'lo':'hi'}})},
  async reopen(c,r,why){const v=X.evOf(c,r.id);v.st='draft';X.log('final',c.s,{id:`membuka ulang penilaian ${c.n} oleh ${r.n}`,en:`reopened the evaluation of ${c.n} by ${r.n}`},{id:'Alasan: '+why,en:'Reason: '+why})},
  async exclude(c,r,why){const v=X.evOf(c,r.id);v.st='excluded';v.why=why;X.log('final',c.s,{id:`mengecualikan penilaian ${c.n} oleh ${r.n}`,en:`excluded the evaluation of ${c.n} by ${r.n}`},{id:'Alasan: '+why,en:'Reason: '+why})},
  async restore(c,r){const v=X.evOf(c,r.id);v.st='submitted';v.why='';X.log('final',c.s,{id:`memulihkan penilaian ${c.n} oleh ${r.n}`,en:`restored the evaluation of ${c.n} by ${r.n}`})},
@@ -121,12 +121,13 @@ function editSession(i){
   <label><span>${X.L('fTitle')}</span><select name="j">${opt([...TI.map(k=>[k,CXpages.titleLbl(k)]),['custom',X.L('custom')]],jv)}</select></label>
   <label data-cu${own?'':' hidden'}><span>${X.L('fCustom')}</span><input name="jc" maxlength="30" value="${own?esc(x.j):''}"></label>
   <label><span>${t('rev')}</span><select name="rev">${opt(Object.entries(t('revO')),x.rev==='until_closed'||!x.rev?'until_closed':'admin_approval')}</select></label>
-  <label><span>${t('quo')}</span><input name="quo" type="number" min="1" max="100" inputmode="numeric" value="${x.quo||100}"><small class="hint">${t('quoH')}</small></label>`,
+  <label><span>${t('quo')}</span><input name="quo" type="number" min="1" max="100" inputmode="numeric" value="${x.quo||100}"><small class="hint">${t('quoH')}</small></label>
+  <label class="dupv"><input type="checkbox" name="drop"${x.drop?' checked':''}><span>${X.L('fDrop')}<small>${X.L('fDropH')}</small></span></label>`,
   init:f=>{f.j.onchange=()=>{f.querySelector('[data-cu]').hidden=f.j.value!=='custom'};f.n.focus()},
   run:async f=>{const n=f.n.value.trim(),q=+f.quo.value,j=f.j.value==='custom'?f.jc.value.trim():f.j.value;
    if(n.length<3)return X.L('e1');if(X.sesi.some(s=>s!==x&&s.n.toLowerCase()===n.toLowerCase()))return X.L('eDup');
    if(j.length<2)return X.L('e3');if(!(q>=1&&q<=100)||q%1)return t('quoE');
-   await ops().session(x,{n,k:f.k.value,due:f.due.value,j,rev:f.rev.value,quo:q})}})}
+   await ops().session(x,{n,k:f.k.value,due:f.due.value,j,rev:f.rev.value,quo:q,drop:f.drop.checked})}})}
 /* Sesi berikutnya dalam acara yang sama: peserta, kriteria, dan bobot disalin tanpa nilai. Di mode live penilai tetap diundang lewat server */
 function dupSession(i){
  const x=X.sesi[i],K=X.critOf(x),cs=X.cands.filter(c=>c.s===x.n),rk=CXpages.rank(x.n);
@@ -139,7 +140,7 @@ function dupSession(i){
   run:async f=>{const n=f.n.value.trim();if(n.length<3)return X.L('e1');if(X.sesi.some(s=>s.n.toLowerCase()===n.toLowerCase()))return X.L('eDup');
    const tn=f.w&&f.w.value==='top'?+f.tn.value:0;if(f.w&&f.w.value==='top'&&!(tn>=1&&tn<=rk.length&&tn%1===0))return t('dupE')(rk.length);
    const go=tn?cs.filter(c=>top(tn).includes(c)):cs;
-   const o={n,k:x.k,s:'draft',due:'',t0:tn?go.length:x.t0||cs.length||1,j:x.j};
+   const o={n,k:x.k,s:'draft',due:'',t0:tn?go.length:x.t0||cs.length||1,j:x.j,drop:!!x.drop};
    if(X.live)o._tpl=K.N.map((m,k)=>({name:m,weight:K.W[k]}));else o._crit=X.mkCrit([...K.nm.id],[...K.nm.en],[...K.W]);
    X.sesi.push(X.mkS(o));if(f.v&&f.v.checked){const j=X.sesi.length-1;X.evs.forEach(e=>e.ss.includes(i)&&e.ss.push(j))}
    X.log('session',n,{id:'menduplikat sesi '+x.n,en:'duplicated the session '+x.n});
@@ -194,7 +195,7 @@ async function evals(box,c,again){
  if(!box.isConnected)return;
  box.innerHTML=`<h4>${t('evT')}</h4>${l.length?l.map((r,i)=>{const open=r.v||r.why||r.st==='excluded',B=(k,n)=>`<button type="button" class="mini" data-r="${i}" data-k="${k}">${n}</button>`;
   const b=lock?'':r.st==='submitted'||r.st==='locked'?B('reopen',t('reE'))+B('exclude',t('exE')):r.st==='excluded'&&ops().can('v2')?B('restore',t('inE')):'';
-  const h=`<b>${esc(r.n)}</b><span class="pill e-${r.st}">${t('st')[r.st]}</span><strong>${r.sc!=null?X.fN(r.sc):''}</strong>`;
+  const h=`<b>${esc(r.n)}</b><span class="pill e-${r.cut?'cut':r.st}">${t('st')[r.cut||r.st]}</span><strong>${r.sc!=null?X.fN(r.sc):''}</strong>`;
   return open?`<details class="evr"><summary>${h}</summary><div>${r.why?`<p>${t('why')}: ${esc(r.why)}</p>`:''}${r.v?`<dl>${r.v.map((v,k)=>`<dt>${esc(K.N[k])}</dt><dd>${v==null?'':String(v).replace('.',',')}</dd>`).join('')}</dl>`:''}${b?`<div class="btnrow">${b}</div>`:''}</div></details>`:`<div class="evr">${h}</div>`}).join(''):`<p class="hint">${t('evN')}</p>`}`;
  box.onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=l[+b.dataset.r],k=b.dataset.k;
   if(k==='restore'){b.disabled=true;ops().restore(c,r).then(()=>{fresh();X.toast({type:'success',title:t('inEk')});again()},x=>{b.disabled=false;X.toast({type:'error',title:errT(x)})});return}

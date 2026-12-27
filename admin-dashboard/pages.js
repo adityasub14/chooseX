@@ -49,6 +49,7 @@ id:{
  rule1:'Skor tiap penilai dihitung berbobot, jumlah (skor kriteria x bobot) dibagi 100, dan total bobot wajib 100%',
  rule2:'Skor akhir adalah rata-rata skor berbobot dari penilai yang sudah mengajukan, dengan bobot penilai sama',
  rule3:n=>`${n===2?'Skor dan peringkat memakai 2 desimal':`Skor ditampilkan dengan ${n} desimal, sedangkan peringkat selalu dihitung dari 2 desimal`}, dan skor yang sama mengikuti aturan peringkat seri di Pengaturan`,
+ ruleD:'Nilai tertinggi dan terendah tiap peserta tidak ikut rata-rata, berlaku mulai 3 penilaian',dropB:'Tanpa nilai tertinggi dan terendah',
  rule4:'Penilaian yang belum lengkap tidak dihitung sebagai final',
  noCand:'Belum ada skor di sesi ini',lastUpd:'Terakhir diperbarui',progressL:'Terkumpul',exit:'Keluar',
  repNew:'Buat laporan baru',fmt:'Format',include:'Isi laporan',iScore:'Skor',iRank:'Peringkat',iCrit:'Kriteria & bobot',iProg:'Progres penilaian',iAudit:'Ringkasan audit',
@@ -111,6 +112,7 @@ en:{
  rule1:'Each evaluator score is weighted, the sum of (criterion score x weight) divided by 100, and weights must total 100%',
  rule2:'The final score averages the weighted scores of evaluators who submitted, with equal evaluator weights',
  rule3:n=>`${n===2?'Scores and rankings use 2 decimals':`Scores are shown with ${n} decimal${n===1?'':'s'}, while rankings always use 2 decimals`}, and equal scores follow the tie rule set in Settings`,
+ ruleD:'The highest and lowest scores of each participant are left out of the average, from 3 evaluations on',dropB:'Highest and lowest dropped',
  rule4:'Incomplete evaluations are never treated as final',
  noCand:'No scores in this session yet',lastUpd:'Last updated',progressL:'Submitted',exit:'Exit',
  repNew:'Create a new report',fmt:'Format',include:'Report contents',iScore:'Scores',iRank:'Rankings',iCrit:'Criteria & weights',iProg:'Evaluation progress',iAudit:'Audit summary',
@@ -132,6 +134,7 @@ en:{
  dec:'Decrease',inc:'Increase'
 }};
 const t=k=>{const d=P[X.lang]||P.id;return k in d?d[k]:X.L(k)};
+const RULES=d=>['rule1','rule2',...(d?['ruleD']:[]),'rule3','rule4'];
 const ruleT=k=>{const r=t(k);return typeof r==='function'?r(X.decN()):r};
 const hm=d=>d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 const NS=window.CXDB?CXDB.ns:'choosex-',store={get(k,d){try{const v=localStorage.getItem(NS+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v))}catch(e){}}};
@@ -424,6 +427,7 @@ function pHasil(){
  host.innerHTML=head(t('hasilT'),`${CXkelola.topTie(ses)&&CXkelola.ready(ses)&&CXkelola.can('v2')?`<button class="btn ghost" data-act="tie">${t('tieB')}</button>`:''}<button class="btn ghost" data-act="editw">${X.L('setW')}</button><button class="btn" data-act="present">${t('present')}</button>`)+
  `<section class="card"><div class="toolbar">${sesPick()}
   <span class="${fin?'badge-final':'badge-prov'}">${fin?t('fin'):t('prov')}</span>
+  ${ses.drop?`<span class="pill e-cut">${t('dropB')}</span>`:''}
   <span class="tmeta">${t('progressL')}: ${ses.d} ${X.L("of")} ${ses.t}</span></div>
   <div class="ph" style="padding-bottom:6px"><h2>${t('visibility')}</h2>
   <div class="seg" role="group" aria-label="${t('visibility')}">${['priv','live','final'].map(v=>`<button type="button" data-vis="${v}" title="${t(v==='priv'?'vPrivD':v==='live'?'vLiveD':'vFinalD')}" aria-pressed="${vis===v}">${t(v==='priv'?'vPriv':v==='live'?'vLive':'vFinal')}</button>`).join('')}</div></div>
@@ -435,7 +439,7 @@ function pHasil(){
    <td class="hide-sm">${X.ticks(x.c.a||0,tot,16)}</td></tr>`}).join('')}</tbody></table></div>
   <div class="chips rleg">${N.map((n,i)=>`<span class="chip"><i style="background:${K.C[i]}"></i>${esc(n)} ${K.W[i]}%</span>`).join('')}</div>`:`<div class="empty"><b>${t('noCand')}</b></div>`}
  </section>
- <details class="card fold"><summary>${t('rulesT')}</summary><div class="rules">${['rule1','rule2','rule3','rule4'].map(k=>`<p>${ruleT(k)}</p>`).join('')}</div></details>`;
+ <details class="card fold"><summary>${t('rulesT')}</summary><div class="rules">${RULES(ses.drop).map(k=>`<p>${ruleT(k)}</p>`).join('')}</div></details>`;
  bindPick();
 }
 const pres=document.createElement('div');pres.className='present';pres.hidden=true;pres.setAttribute('role','dialog');pres.setAttribute('aria-modal','true');document.body.appendChild(pres);
@@ -524,7 +528,7 @@ const saveREP=()=>store.set('reports',X.live?REP.map(({snap,...r})=>r):REP);
 function snapshot(si,at,aud){
  const ses=X.sesi[si],cs=X.cands.filter(c=>c.s===ses.n),tm=X.live?TIE[ses._tie]||'tie2':(store.get('settings',DEF)||{}).tie||'tie2',K=X.critOf(ses),ev=X.evs.filter(e=>e.ss.includes(si));
  return{lang:X.lang,org:orgN(),name:ses.n,cat:X.L('c_'+ses.k),due:ses.due?X.fD(parseD(ses.due)):'',st:ses.s,dec:X.decN(),
-  made:[X.fD(new Date(at)),hm(new Date(at))],W:[...K.W],N:[...K.N],tie:t(tm),
+  made:[X.fD(new Date(at)),hm(new Date(at))],W:[...K.W],N:[...K.N],tie:t(tm),drop:!!ses.drop,
   prog:[ses.d,ses.t,cs.filter(c=>c.tot&&c.a>=c.tot).length,cs.length,ev.length],
   rows:rankList(ses.n).map(x=>[x.r,x.shared,x.c.n,x.c.t,x.w,[...x.cs]]),wait:cs.filter(c=>c.sc==null).map(c=>[c.n,c.t]),
   audit:aud?aud.map(a=>[`${X.fD(new Date(at-a[0]*864e5))} ${a[1]}`,a[3],a[6][X.lang],a[7][X.lang]]):X.live?X.acts.filter(a=>a[3]===ses.n).map(a=>[X.L('ago')(a[4]),a[1],X.L('acts')[a[2]]||'',''])
@@ -538,7 +542,7 @@ async function download(i){
   const file=r.n.replace(/[^\p{L}\p{N}\- ]+/gu,'').trim()||'chooseX',rk=x=>x[1]?`${x[0]} (${l('sharedRank')})`:String(x[0]);
   if(r.f==='pdf'){
    const col=(h,w,o)=>({h,w,...o}),num={a:'r'},B={b:1};
-   const rule=['rule1','rule2','rule3','rule4'].map(k=>{const v=P[q.lang][k];return typeof v==='function'?v(q.dec):v});
+   const rule=RULES(q.drop).map(k=>{const v=P[q.lang][k];return typeof v==='function'?v(q.dec):v});
    saveAs(await CXreport.pdf({name:q.name,org:q.org,final:q.st==='final',badge:l(q.st==='final'?'fin':'prov'),
     sub:[q.cat,q.due&&`${l('dueL')} ${q.due}`,l('evL')(q.prog[4])].filter(Boolean).join(', '),made:`${l('rMade')(...q.made)}, chooseX`,
     l:{title:l('rTitle'),provNote:l('rProvNote'),of:l('rOf'),prog:l('iProg'),rank:l('iRank'),score:l('rScoreT'),crit:l('iCrit'),audit:l('iAudit'),none:l('noCand'),noAudit:l('rNoAudit'),rules:l('rulesT'),page:l('rPage')},
@@ -551,7 +555,7 @@ async function download(i){
     rules:[...rule,`${l('sTie')}: ${q.tie}`]}),file+'.pdf');
   }else{
    const H=s=>({v:s,s:1}),N=v=>typeof v==='number'?v:v==null?'':v,pct=v=>({v:v/100,s:v%1?4:3}),num=v=>({v:+(+v).toFixed(q.dec),s:q.dec===0?5:q.dec===1?6:q.dec===3?7:2}),sheets=[];
-   sheets.push({name:l('rSum'),w:[26,34,12],rows:[[H(l('rTitle')),''],[l('session'),q.name],[l('sOrg'),q.org],[l('status'),l(q.st==='final'?'fin':'prov')],[l('dueL'),q.due],[l('thEval'),q.prog[4]],[l('sTie'),q.tie],['',''],
+   sheets.push({name:l('rSum'),w:[26,34,12],rows:[[H(l('rTitle')),''],[l('session'),q.name],[l('sOrg'),q.org],[l('status'),l(q.st==='final'?'fin':'prov')],[l('dueL'),q.due],[l('thEval'),q.prog[4]],[l('sTie'),q.tie],...(q.drop?[[X.T[q.lang].fDrop,l('ruleD')]]:[]),['',''],
     ...(has('prog')?[[l('rTask'),q.prog[0],`${l('rOf')} ${q.prog[1]}`],[l('rObj'),q.prog[2],`${l('rOf')} ${q.prog[3]}`]]:[])]});
    if(has('rank')||has('score'))sheets.push({name:l(has('rank')?'iRank':'iScore'),w:[12,36,16,16,...q.N.map(()=>20)],freeze:1,rows:[[l('thRank'),l('thCand'),l('cType'),l('thScore'),...(has('score')?q.N:[])].map(H),
     ...q.rows.map(x=>[x[1]?rk(x):x[0],x[2],kind(x[3]),num(x[4]),...(has('score')?x[5].map(N):[])]),...q.wait.map(x=>['',x[0],kind(x[1]),l('noScore')])]});
