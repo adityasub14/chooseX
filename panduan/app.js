@@ -50,6 +50,7 @@ id: {
     ['Panelis', 'Ponsel masing-masing', 'Perlu, masuk dengan email yang diundang', 'Peserta yang ditugaskan dan nilainya sendiri'],
     ['Penonton', 'Tidak ada', 'Tidak perlu', 'Nama peserta, skor gabungan, dan peringkat di proyektor']],
   hFaq: 'Yang sering ditanyakan panitia', faq: [
+    ['Berapa biaya memakai chooseX', 'HARGA'],
     ['Apakah panelis bisa melihat nilai panelis lain', 'Tidak, aplikasi penilai hanya menampilkan nilainya sendiri. Di proyektor yang tampil hanya nilai gabungan tanpa nama panelis'],
     ['Bagaimana kalau internet panelis putus', 'Nilai tersimpan di ponsel dan terkirim sendiri begitu tersambung lagi, tanpa tercatat dua kali'],
     ['Bagaimana kalau panelis salah memasukkan nilai', 'Panelis bisa mengubahnya selama sesi belum ditutup, kecuali panitia mengatur perubahan harus lewat admin. Setiap perubahan tercatat di audit'],
@@ -102,6 +103,7 @@ en: {
     ['Panelists', 'Their own phone', 'Needed, signed in with the invited email', 'Their assigned participants and their own scores'],
     ['Audience', 'None', 'Not needed', 'Participant names, combined scores, and rankings on the projector']],
   hFaq: 'What organisers often ask', faq: [
+    ['How much does chooseX cost', 'HARGA'],
     ['Can panelists see each other\u2019s scores', 'No, the evaluator app only shows their own scores. The projector only shows the combined score without panelist names'],
     ['What if a panelist loses connection', 'Scores stay on the phone and are sent once it reconnects, never counted twice'],
     ['What if a panelist enters a wrong score', 'They can change it until the session closes, unless the organiser requires an admin to reopen it. Every change is kept in the audit log'],
@@ -208,7 +210,8 @@ function page() {
   kinds();
   var d = L('need');
   $('need').innerHTML = '<thead><tr>' + d[0].map(function (h) { return h ? '<th scope="col">' + h + '</th>' : '<td></td>'; }).join('') + '</tr></thead><tbody>' + d.slice(1).map(function (r) { return '<tr><th scope="row">' + r[0] + '</th>' + r.slice(1).map(function (c, i) { return '<td data-l="' + d[0][i + 1] + '">' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody>';
-  $('faq').innerHTML = L('faq').map(function (q) { return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]).split('. ').join('<br>') + '</p></details>'; }).join('');
+  $('faq').innerHTML = L('faq').map(function (q) { return '<details><summary>' + esc(q[0]) + '</summary><p' + (q[1] === 'HARGA' ? ' data-harga="baris">' : '>' + esc(q[1]).split('. ').join('<br>')) + '</p></details>'; }).join('');
+  if (window.CXHARGA) CXHARGA.draw();
 }
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-l]'); if (!b || b.tagName !== 'BUTTON') return; lang = b.dataset.l; try { localStorage.setItem('choosex-lang', lang); } catch (x) {} page(); draw(); });
 reset(); page(); draw();

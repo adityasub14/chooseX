@@ -244,6 +244,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
         <span class="lbl" id="roleL" data-i="roleL">Saya mendaftar sebagai</span>
         <div class="role" id="role" role="group" aria-labelledby="roleL"><button type="button" data-r="admin" aria-pressed="true" data-i="rAdmin">Penyelenggara</button><button type="button" data-r="evaluator" aria-pressed="false" data-i="rEval">Panelis</button></div>
         <div class="ferr" role="alert"></div>
+        <p data-harga="baris" style="text-align:center;margin:14px 0 10px"></p>
         <button class="btn" type="submit"><span class="spin"></span><span class="bl" data-i="regBtn">Buat akun</span></button>
         <div class="or" data-i="or">atau lanjut dengan</div>
         <div class="socials"><button type="button" class="soc" data-soc="google"><span class="g">G</span>Google</button><button type="button" class="soc" data-soc="azure"><span class="ms"><i></i><i></i><i></i><i></i></span>Microsoft</button></div>
@@ -551,5 +552,6 @@ if(known)(async()=>{let r={ok:false},had=false;
   if(FIRST!=='v-login')show(FIRST);
   if(had&&r.code)toast(eMsg(r.code))})();
 </script>
+<script src="../lib/cx-harga.js"></script>
 </body>
 </html>
