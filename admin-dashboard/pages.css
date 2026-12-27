@@ -300,3 +300,5 @@ dialog[open]{max-height:calc(100dvh - 24px);overflow:auto}
 @media(prefers-reduced-motion:reduce){.present .sts.hot>b{animation:none}}
 @media(max-width:620px){.present .meta{flex:1 1 100%;flex-wrap:wrap}.present .meta .px{margin-left:auto}.present .stage{gap:18px}}
 @media(max-width:620px){.present .meta .pill{display:none}}
+.acf{display:grid;gap:10px;width:280px;max-width:100%}.acf .err{margin:0}.acf .err:empty{display:none}.acf label{display:grid;gap:5px;font-size:12px;color:var(--mute)}.srow .acf input{width:100%}.acm{font-size:12.5px;overflow-wrap:anywhere}
+@media(max-width:720px){.acf{width:100%}}

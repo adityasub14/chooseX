@@ -35,6 +35,13 @@
         SESSION_NOT_CLOSED: 'Sesi harus ditutup dulu',
         NOT_EXCLUDED: 'Penilaian ini sudah dihitung',
         NOT_FOUND: 'Data ini sudah tidak ada',
+        OWNER_ONLY: 'Hanya pemilik ruang kerja yang bisa melakukan ini',
+        ALREADY_ADMIN: 'Email ini sudah menjadi admin',
+        SCHEDULE_PAST: 'Pilih waktu yang belum lewat',
+        INVALID_CREDENTIALS: 'Kata sandi sekarang belum cocok',
+        SAME_PASSWORD: 'Kata sandi baru harus berbeda dari yang sekarang',
+        WEAK_PASSWORD: 'Kata sandi ini mudah ditebak, pilih yang lain',
+        RATE_LIMIT: 'Terlalu banyak percobaan, tunggu sebentar lalu coba lagi',
         HAS_EVAL: 'Penilai ini sudah mulai menilai, jadi tugasnya tidak bisa dilepas',
         GONE: 'Data ini sudah berubah atau terkunci, tampilan dimuat ulang',
         other: 'Server menolak perubahan, data dimuat ulang'
@@ -66,6 +73,13 @@
         SESSION_NOT_CLOSED: 'The session must be closed first',
         NOT_EXCLUDED: 'This evaluation is already counted',
         NOT_FOUND: 'This record no longer exists',
+        OWNER_ONLY: 'Only the workspace owner can do this',
+        ALREADY_ADMIN: 'This email is already an admin',
+        SCHEDULE_PAST: 'Pick a time that has not passed',
+        INVALID_CREDENTIALS: 'Your current password does not match',
+        SAME_PASSWORD: 'The new password must differ from the current one',
+        WEAK_PASSWORD: 'This password is easy to guess, choose another',
+        RATE_LIMIT: 'Too many attempts, wait a moment and try again',
         HAS_EVAL: 'This evaluator has started scoring, so the task cannot be removed',
         GONE: 'This record has changed or is locked, the view was reloaded',
         other: 'The server rejected the change, data was reloaded'
@@ -107,7 +121,7 @@
   var BASE = { id: ['Kualitas', 'Manfaat', 'Kesesuaian', 'Kelayakan', 'Penyajian'], en: ['Quality', 'Benefit', 'Relevance', 'Feasibility', 'Presentation'], W: [30, 25, 20, 15, 10] };
   var baseCrit = function () { return BASE[X.lang === 'en' ? 'en' : 'id'].map(function (n, i) { return { name: n, weight: BASE.W[i] }; }); };
 
-  var S = { v: 1, ex: null, sb: null, org: null, data: null, snap: null, busy: false, again: false, applying: false, chan: null, photos: {} };
+  var S = { v: 1, ex: null, sb: null, org: null, data: null, snap: null, busy: false, again: false, applying: false, chan: null, photos: {}, photoAt: {} };
 
   var initials = function (n) { return X.initials(n || '?'); };
 
@@ -119,16 +133,16 @@
   }
 
   async function signedUrls(paths) {
-    var need = paths.filter(function (p) { return p && !S.photos[p]; });
+    var need = paths.filter(function (p) { return p && !(S.photos[p] && Date.now() - S.photoAt[p] < 45 * 6e4); });
     if (!need.length) return;
     var r = await S.sb.storage.from('object-photos').createSignedUrls(need, 3600);
-    (r.data || []).forEach(function (x) { if (x.signedUrl) S.photos[x.path] = x.signedUrl; });
+    (r.data || []).forEach(function (x) { if (x.signedUrl) { S.photos[x.path] = x.signedUrl; S.photoAt[x.path] = Date.now(); } });
   }
 
   async function load() {
     var d = await CXDB.rpc('cx_dashboard', { p_org: S.org });
     var r = await Promise.all([extra().catch(function () { return null; }), signedUrls(d.objects.map(function (o) { return o.photo_path; })).catch(function () {})]);
-    apply(d, r[0] || { ses: {}, obj: {}, exc: {}, staff: [] });
+    apply(d, r[0] || { ses: {}, obj: {}, exc: {}, staff: [], admins: [], ars: [] });
   }
 
   /* Hasil kueri tabel langsung. Aturan akses di database tetap berlaku */
@@ -150,12 +164,14 @@
   async function extra() {
     var sb = S.sb, org = S.org;
     var r = await Promise.all([
-      all(function () { return sb.from('sessions').select('id,revision_policy,quorum_pct,drop_extremes').eq('org_id', org).order('id'); }),
+      all(function () { return sb.from('sessions').select('id,title,category,status,starts_at,revision_policy,quorum_pct,drop_extremes').eq('org_id', org).order('id'); }),
       all(function () { return sb.from('evaluation_objects').select('id,description').eq('org_id', org).order('id'); }),
       all(function () { return sb.from('evaluations').select('id,object_id,assignment_id').eq('org_id', org).eq('status', 'excluded').order('id'); }),
       q(sb.from('session_members').select('session_id,user_id,role').eq('org_id', org).in('role', ['viewer', 'presenter'])),
       q(sb.from('invitations').select('session_id,email,full_name,role,status,expires_at').eq('org_id', org).in('role', ['viewer', 'presenter']).in('status', ['sent', 'opened', 'expired'])),
-      CXDB.rpc('cx_version', {}).catch(function () { return 1; })
+      CXDB.rpc('cx_version', {}).catch(function () { return 1; }),
+      q(sb.from('organization_members').select('user_id,role,created_at').eq('org_id', org).order('created_at')),
+      q(sb.from('invitations').select('session_id,email,full_name,status,expires_at').eq('org_id', org).eq('role', 'admin').in('status', ['sent', 'opened', 'expired']))
     ]);
     S.v = Number(r[5]) || 1;
     var exc = {};
@@ -163,12 +179,16 @@
       var cf = by(await q(sb.from('assignments').select('id').eq('org_id', org).eq('conflict', true)), 'id');
       r[2].forEach(function (e) { if (!cf[e.assignment_id]) exc[e.object_id] = (exc[e.object_id] || 0) + 1; });
     }
-    var pp = await people(r[3].map(function (x) { return x.user_id; })), st = {}, on = {};
+    var pp = await people(r[3].concat(r[6]).map(function (x) { return x.user_id; })), st = {}, on = {};
     var put = function (mail, name, role, st1, sid, uid) {
       var k = mail + role + st1; (st[k] = st[k] || { n: name || mail, e: mail, role: role, st: st1, uid: uid, sids: [] }).sids.push(sid); };
     r[3].forEach(function (x) { var p = pp[x.user_id]; if (!p) return; on[p.email.toLowerCase() + x.session_id] = 1; put(p.email, p.n, x.role, 'acc', x.session_id, x.user_id); });
     r[4].forEach(function (i) { if (!on[i.email + i.session_id]) put(i.email, i.full_name, i.role, i.status === 'expired' || new Date(i.expires_at) < new Date() ? 'exp' : 'sent', i.session_id); });
-    return { ses: by(r[0], 'id'), obj: by(r[1], 'id'), exc: exc, staff: Object.keys(st).map(function (k) { return st[k]; }) };
+    var adm = r[6].filter(function (x) { return pp[x.user_id]; }).map(function (x) { var p = pp[x.user_id]; return { n: p.n, e: p.email, role: x.role, st: 'acc', _uid: x.user_id, me: x.user_id === S.uid }; });
+    r[7].filter(function (i) { return !i.session_id; }).forEach(function (i) {
+      if (!adm.some(function (a) { return a.e.toLowerCase() === i.email; })) adm.push({ n: i.full_name || i.email, e: i.email, role: 'admin', st: i.status === 'expired' || new Date(i.expires_at) < new Date() ? 'exp' : 'sent' }); });
+    var ars = r[0].filter(function (x) { return x.status === 'archived'; }).map(function (x) { return { id: x.id, n: x.title, k: X.T.id['c_' + x.category] ? x.category : 'comp' }; });
+    return { admins: adm, ars: ars, ses: by(r[0], 'id'), obj: by(r[1], 'id'), exc: exc, staff: Object.keys(st).map(function (k) { return st[k]; }) };
   }
 
   function apply(d, ex) {
@@ -186,6 +206,7 @@
       o._crit = { ids: s.criteria.map(function (c) { return c.id; }), N: s.criteria.map(function (c) { return c.name; }),
         W: s.criteria.map(function (c) { return Number(c.weight); }), C: s.criteria.map(function (c, i) { return PAL[i % PAL.length]; }) };
       var xs = ex.ses[s.id] || {}, its = s.result && s.result.items || [];
+      o.at = s.status === 'scheduled' && xs.starts_at || '';
       o.rev = xs.revision_policy; o.drop = !!xs.drop_extremes; o.quo = xs.quorum_pct != null ? Number(xs.quorum_pct) : 100;
       o._ready = its.length > 0 && its.every(function (i) { return i.quorum_ok; });
       Object.defineProperty(o, 't', { configurable: true, get: function () {
@@ -234,6 +255,9 @@
       return { n: p.n, e: p.e, role: p.role, st: p.st, _uid: p.uid, ss: p.sids.map(function (i) { return idx[i]; }).filter(function (i) { return i != null; }) };
     }).filter(function (p) { return p.ss.length; })));
 
+    X.admins.splice.apply(X.admins, [0, X.admins.length].concat(ex.admins));
+    X.arsip.splice.apply(X.arsip, [0, X.arsip.length].concat(ex.ars));
+
     /* Aktivitas terbaru dari audit trail */
     var verb = function (a) {
       if (a.action === 'settings') return 'set';
@@ -274,6 +298,7 @@
       var u = document.querySelector('.user');
       if (u) {
         var nm = d.me.full_name || d.me.email;
+        X.me = { name: d.me.full_name || '', email: d.me.email, pw: S.pw };
         var av = u.querySelector('.avatar'), b = u.querySelector('b'), sm = u.querySelector('small');
         if (av) av.textContent = initials(nm);
         if (b) b.textContent = nm;
@@ -416,6 +441,36 @@
     return { tokens: tokens, link: new URL('../auth/?invite=' + tokens.join(',') + '#daftar', location.href).href };
   }
 
+  async function inviteAdmin(o) {
+    var r = await CXDB.rpc('cx_invite_admin', { p_org: S.org, p_email: o.email, p_name: o.name });
+    try { await load(); } catch (e) {}
+    return { tokens: [r.token], link: new URL('../auth/?invite=' + r.token + '#daftar', location.href).href };
+  }
+
+  /* ---------- Akun ---------- */
+  function authOk(r) {
+    if (!r.error) return r;
+    var c = r.error.code || '', s = r.error.message || '';
+    if (c === 'same_password' || /different from the old/i.test(s)) throw new Error('SAME_PASSWORD');
+    if (c === 'weak_password') throw new Error('WEAK_PASSWORD');
+    CXDB.fail(r.error);
+  }
+  var ACC = {
+    name: async function (n) {
+      var l = await q(S.sb.from('profiles').update({ full_name: n }).eq('id', S.uid).select('id'));
+      if (!l.length) throw new Error('FORBIDDEN');
+      authOk(await S.sb.auth.updateUser({ data: { full_name: n } }));
+      await load();
+    },
+    /* Kata sandi sekarang diperiksa dulu, supaya laptop yang tertinggal terbuka tidak bisa dipakai mengganti kata sandi */
+    password: async function (old, now) {
+      authOk(await S.sb.auth.signInWithPassword({ email: X.me.email, password: old }));
+      authOk(await S.sb.auth.updateUser({ password: now }));
+    },
+    others: async function () { authOk(await S.sb.auth.signOut({ scope: 'others' })); }
+  };
+  function useOrg(id) { try { localStorage.setItem('choosex-org', id); } catch (e) {} location.reload(); }
+
   /* Email dikirim Edge Function invite-email, kunci layanan email hanya ada di server */
   async function inviteEmail(tokens) {
     var r;
@@ -460,9 +515,15 @@
       S.sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') location.replace('../auth/'); });
       var b = await CXDB.rpc('cx_bootstrap', {});
       if (!b.org_id) { location.replace((b.sessions || []).some(function (s) { return s.role === 'evaluator'; }) || !(b.sessions || []).length ? '../penilai/' : '../hasil/'); return; }
-      S.org = b.org_id;
+      /* Admin yang punya lebih dari satu ruang kerja kembali ke yang terakhir dipilih */
+      var pick = ''; try { pick = localStorage.getItem('choosex-org') || ''; } catch (e) {}
+      var orgs = b.orgs || [], cur = orgs.find(function (o) { return o.id === pick; }) || orgs.find(function (o) { return o.id === b.org_id; });
+      S.uid = b.user_id; S.org = cur ? cur.id : b.org_id;
+      S.pw = !(ses.user && ses.user.app_metadata && ses.user.app_metadata.providers) || ses.user.app_metadata.providers.indexOf('email') >= 0;
+      X.orgs = orgs; X.orgId = S.org; X.role = cur ? cur.role : b.org_role;
       await load();
       subscribe();
+      setInterval(function () { if (!document.hidden) soon(); }, 40 * 6e4);
     } catch (e) {
       X.toast({ type: 'error', title: m('loadFail'), desc: msg(e), ms: 0, action: { label: X.L('retry'), run: boot } });
     }
@@ -496,7 +557,15 @@
   var st = function (x, to, why) { return CXDB.rpc('cx_set_status', { p_session: x._id, p_to: to, p_reason: why || null }); };
 
   var OPS = {
-    can: function () { return S.v >= 2; },
+    can: function (k) { return S.v >= (k === 'v3' ? 3 : 2); },
+    schedule: act(function (x, at) { return CXDB.rpc('cx_schedule', { p_session: x._id, p_at: at }); }),
+    archive: act(function (x) { return CXDB.rpc('cx_archive_session', { p_session: x._id, p_archive: true }); }),
+    restoreS: act(function (a) { return CXDB.rpc('cx_archive_session', { p_session: a.id, p_archive: false }); }),
+    delAdmin: act(async function (p) {
+      if (p.st !== 'acc') return CXDB.rpc('cx_revoke_admin_invite', { p_org: S.org, p_email: p.e });
+      await CXDB.rpc('cx_remove_admin', { p_org: S.org, p_user: p._uid });
+      if (p.me) { try { localStorage.removeItem('choosex-org'); } catch (e) {} location.reload(); }
+    }),
     session: act(async function (x, f) {
       await must(S.sb.from('sessions').update({ title: f.n, category: f.k, due_date: f.due || null, evaluator_title: f.j, revision_policy: f.rev, quorum_pct: f.quo }).eq('id', x._id).select('id'));
       if (!!x.drop !== f.drop) await CXDB.rpc('cx_set_drop', { p_session: x._id, p_drop: f.drop });
@@ -508,7 +577,7 @@
     detail: async function (c) {
       var r = await Promise.all([
         q(S.sb.from('assignments').select('id,evaluator_id,conflict').eq('object_id', c._id)),
-        q(S.sb.from('evaluations').select('id,assignment_id,status,weighted_score,excluded_reason').eq('object_id', c._id))]);
+        q(S.sb.from('evaluations').select('id,assignment_id,status,weighted_score,excluded_reason' + (S.v >= 3 ? ',note' : '')).eq('object_id', c._id))]);
       var pp = await people(r[0].map(function (a) { return a.evaluator_id; })), ev = by(r[1], 'assignment_id'), ids = r[1].filter(function (e) { return e.status !== 'draft'; }).map(function (e) { return e.id; }), sc = {};
       if (ids.length) (await q(S.sb.from('criterion_scores').select('evaluation_id,criterion_id,value').in('evaluation_id', ids))).forEach(function (s) { (sc[s.evaluation_id] = sc[s.evaluation_id] || {})[s.criterion_id] = Number(s.value); });
       var s0 = X.sesi.find(function (x) { return x._id === c._sid; }), cr = s0 && s0._crit ? s0._crit.ids : [];
@@ -518,7 +587,7 @@
       return r[0].map(function (a) {
         var e = ev[a.id], v = e && sc[e.id];
         return { id: e && e.id, n: (pp[a.evaluator_id] || {}).n || '', st: a.conflict ? 'conf' : e ? e.status : 'none', v: v ? cr.map(function (k) { return v[k]; }) : null,
-          sc: e && e.status !== 'draft' && e.weighted_score != null ? Math.round(Number(e.weighted_score) * 100) / 100 : null, why: e && e.excluded_reason || '', cut: !trim || !e ? '' : e === used[0] ? 'lo' : e === used[used.length - 1] ? 'hi' : '' };
+          sc: e && e.status !== 'draft' && e.weighted_score != null ? Math.round(Number(e.weighted_score) * 100) / 100 : null, why: e && e.excluded_reason || '', note: e && e.status !== 'draft' && e.note || '', cut: !trim || !e ? '' : e === used[0] ? 'lo' : e === used[used.length - 1] ? 'hi' : '' };
       }).sort(function (a, b) { return a.n.localeCompare(b.n); });
     },
     reopen: act(function (c, r, why) { return CXDB.rpc('cx_reopen_evaluation', { p_evaluation: r.id, p_reason: why }); }),
@@ -561,7 +630,7 @@
     return q(p.order('id', { ascending: false }).limit(200));
   }
   /* Kalimat audit dalam dua bahasa: [Indonesia, Inggris] */
-  var F = { title: ['Nama', 'Name'], name: ['Nama', 'Name'], category: ['Kategori', 'Category'], due_date: ['Tenggat', 'Deadline'], evaluator_title: ['Sebutan', 'Title'], visibility: ['Visibilitas', 'Visibility'], tie_rule: ['Aturan seri', 'Tie rule'],
+  var F = { title: ['Nama', 'Name'], name: ['Nama', 'Name'], category: ['Kategori', 'Category'], due_date: ['Tenggat', 'Deadline'], starts_at: ['Waktu buka', 'Opening time'], evaluator_title: ['Sebutan', 'Title'], visibility: ['Visibilitas', 'Visibility'], tie_rule: ['Aturan seri', 'Tie rule'],
     revision_policy: ['Perubahan nilai', 'Score changes'], quorum_pct: ['Kuorum', 'Quorum'], drop_extremes: ['Buang nilai tertinggi dan terendah', 'Drop highest and lowest'], kind: ['Jenis', 'Type'], weight: ['Bobot', 'Weight'], description: ['Deskripsi', 'Description'], photo_path: ['Foto', 'Photo'], timezone: ['Zona waktu', 'Time zone'],
     score_max: ['Skor maksimum', 'Maximum score'], decimals: ['Desimal', 'Decimals'], code_hours: ['Masa berlaku kode', 'Code validity'] };
   var V = { draft: ['Draf', 'Draft'], scheduled: ['Terjadwal', 'Scheduled'], active: ['Aktif', 'Active'], paused: ['Dijeda', 'Paused'], closed: ['Ditutup', 'Closed'], finalized: ['Final', 'Final'], archived: ['Diarsipkan', 'Archived'],
@@ -571,6 +640,7 @@
     if (v == null || v === '') return l ? 'Empty' : 'Kosong';
     if (k === 'category') return X.T[l ? 'en' : 'id']['c_' + v] || String(v);
     if (k === 'kind') return X.T[l ? 'en' : 'id']['t_' + v] || String(v);
+    if (k === 'starts_at') return X.fS(inTz(new Date(v))) + ' ' + inTz(new Date(v)).toTimeString().slice(0, 5);
     if (k === 'weight' || k === 'quorum_pct') return String(Number(v)).replace('.', ',') + '%';
     if (k === 'drop_extremes') return v ? (l ? 'Yes' : 'Ya') : (l ? 'No' : 'Tidak');
     return V[v] && k !== 'name' && k !== 'title' ? V[v][l] : String(v);
@@ -612,7 +682,7 @@
           else if (r.action === 'finalize') add('final', W2('memfinalkan hasil sesi', 'finalized the session results'));
           else if (r.action === 'status') { var re = b.status === 'finalized' && a.status === 'closed'; add(re ? 'final' : 'session', re ? W2('membuka ulang hasil sesi', 'reopened the session results') : W2('mengubah status sesi', 'changed the session status'),
             two(function (n) { return val('s', b.status, n) + ' \u2192 ' + val('s', a.status, n) + (a.reason ? (n ? ', Reason: ' : ', Alasan: ') + a.reason : ''); })); }
-          else if (r.action === 'update') { var dd = two(function (n) { return diff(b, a, ['title', 'category', 'due_date', 'evaluator_title', 'visibility', 'tie_rule', 'revision_policy', 'quorum_pct', 'drop_extremes'], n); }); if (dd.id) add('session', W2('mengubah detail sesi', 'edited the session details'), dd); }
+          else if (r.action === 'update') { var dd = two(function (n) { return diff(b, a, ['title', 'category', 'due_date', 'starts_at', 'evaluator_title', 'visibility', 'tie_rule', 'revision_policy', 'quorum_pct', 'drop_extremes'], n); }); if (dd.id) add('session', W2('mengubah detail sesi', 'edited the session details'), dd); }
         }
         else if (r.action === 'submit') ev('submit', 'mengajukan penilaian', 'submitted the evaluation for');
         else if (r.action === 'revise') ev('score', 'mengubah nilai', 'changed the scores for');
@@ -621,6 +691,8 @@
         else if (r.action === 'restore') ev('final', 'memulihkan penilaian', 'restored the evaluation of');
         else if (r.action === 'invite') add('perm', W2('mengundang ' + a.email, 'invited ' + a.email), two(function (n) { return val('role', a.role, n); }));
         else if (r.action === 'revoke_invite') add('perm', W2('membatalkan undangan ' + a.email, 'cancelled the invitation for ' + a.email));
+        else if (r.action === 'remove_admin') add('perm', W2('mengeluarkan ' + b.email, 'removed ' + b.email), W2('Admin', 'Admin'));
+        else if (r.action === 'note') ev('score', 'mengubah catatan', 'changed the note for');
         else if (r.action === 'accept_invite') add('perm', W2('menerima undangan', 'accepted the invitation'));
         else if (r.action === 'create_code') add('perm', W2('membuat kode sesi', 'created a session code'));
         else if (r.action === 'revoke_code') add('perm', W2('mencabut kode sesi', 'revoked the session code'));
@@ -656,6 +728,6 @@
     return out;
   }
 
-  window.CXlive = { ops: OPS, audit: audit, auditRows: auditRows, loaded: function () { return !!S.loaded; }, sync: function () { sync(); }, load: load, code: code, known: known, invite: invite, inviteEmail: inviteEmail, saveCrit: saveCrit, saveSettings: saveSettings, setVis: setVis, focus: function () { return S.focus; }, wall: inTz, msg: msg };
+  window.CXlive = { ops: OPS, audit: audit, auditRows: auditRows, loaded: function () { return !!S.loaded; }, sync: function () { sync(); }, load: load, code: code, known: known, invite: invite, inviteAdmin: inviteAdmin, account: ACC, useOrg: useOrg, inviteEmail: inviteEmail, saveCrit: saveCrit, saveSettings: saveSettings, setVis: setVis, focus: function () { return S.focus; }, wall: inTz, msg: msg };
   boot();
 })();

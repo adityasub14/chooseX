@@ -5,6 +5,7 @@
      assignments()                        cx_my_assignments      daftar tugas berikut kriteria dan nilai terakhir
      saveDraft(id, nilai)                 cx_save_draft          {status,saved_at}
      submit(id, nilai, kunci)             cx_submit_evaluation   {status,version,duplicate}
+     saveNote(id, catatan)                cx_set_note            catatan untuk penyelenggara, dikirim sebelum nilainya
    Kegagalan dilempar sebagai Error dengan kode pendek, misalnya NETWORK, CODE_INVALID, SESSION_NOT_ACTIVE
    Mode demo membaca acara yang tersimpan dari dasbor simulasi di browser yang sama */
 (function () {
@@ -18,7 +19,8 @@
   var STATUS = { draft: 'scheduled', on: 'active', pause: 'paused', closed: 'closed', final: 'finalized' };
 
   /* Sesi, kandidat, dan penilai dibaca dari simulasi dasbor, jadi acara yang dibuat pengunjung langsung bisa dinilai di sini */
-  function data() { var o = get(DATA); try { return o && JSON.parse(o.d); } catch (e) { return null; } }
+  /* Sesi terjadwal yang waktunya sudah lewat dianggap aktif walau dasbor simulasinya sedang tidak dibuka */
+  function data() { var o = get(DATA), d; try { d = o && JSON.parse(o.d); } catch (e) { return null; } if (d) d.sesi.forEach(function (s) { if (s.s === 'draft' && s.at && new Date(s.at) <= new Date()) s.s = 'on'; }); return d; }
   function box() { var b = get(KEY); return b && b.ev ? b : { ev: {} }; }
   function save(b) { try { localStorage.setItem(KEY, JSON.stringify(b)); } catch (e) {} }
   var slug = function (m) { return m.replace(/[^a-z0-9]/gi, '_'); };
@@ -28,9 +30,9 @@
   /* Penilaian yang berlaku: kiriman dari sini, kecuali admin di dasbor sudah membuka ulang atau mengecualikannya */
   function current(b, id, c, mail, st) {
     var n = b.ev[id], s = (c.evals || []).find(function (v) { return v.e === mail; }), r = null;
-    if (n && !(s && s.key === n.status + n.version + JSON.stringify(n.scores))) r = Object.assign({}, n);
+    if (n && !(s && s.key === n.status + n.version + JSON.stringify(n.scores) + (n.note || ''))) r = Object.assign({}, n);
     else if (n) r = Object.assign({}, n, { status: s.st });
-    else if (s) { r = { status: s.st, version: 1, scores: {}, keys: [] }; s.v.forEach(function (v, k) { if (typeof v === 'number') r.scores['c' + k] = v; }); }
+    else if (s) { r = { status: s.st, version: 1, scores: {}, keys: [], note: s.note || '' }; s.v.forEach(function (v, k) { if (typeof v === 'number') r.scores['c' + k] = v; }); }
     if (r && r.status === 'submitted' && st === 'final') r.status = 'locked';
     return r;
   }
@@ -93,10 +95,10 @@
       var l = lang(), tt = title();
       return tasks().map(function (t) {
         return {
-          assignment_id: t.id, session_id: 's' + t.i, session_title: t.s.n, session_status: STATUS[t.s.s], session_due: t.s.due || null,
+          assignment_id: t.id, session_id: 's' + t.i, session_title: t.s.n, session_status: STATUS[t.s.s], session_due: t.s.due || null, session_starts: t.s.s === 'draft' && t.s.at || null, can_note: true,
           evaluator_title: tt, conflict: t.conflict,
-          object: { id: 'o' + t.c.id, name: t.c.n, kind: t.c.t, description: t.c.desc || '', photo_path: null },
-          evaluation: t.e ? { status: t.e.status, version: t.e.version, scores: Object.assign({}, t.e.scores) } : null,
+          object: { id: 'o' + t.c.id, name: t.c.n, kind: t.c.t, description: t.c.desc || '', img: t.c.img || '' },
+          evaluation: t.e ? { status: t.e.status, version: t.e.version, note: t.e.note || '', scores: Object.assign({}, t.e.scores) } : null,
           criteria: t.s.W.map(function (w, k) { return { id: 'c' + k, name: t.s.nm[l][k], weight: w, min: 0, max: 100, step: 1 }; })
         };
       });
@@ -106,9 +108,14 @@
       var t = owned(id); check(t, scores, false);
       if (t.e && t.e.status !== 'draft') fail('EVALUATION_ALREADY_SUBMITTED');
       var b = box(); b.acc = acc().e;
-      b.ev[id] = { status: 'draft', version: t.e ? t.e.version : 1, scores: Object.assign({}, scores), keys: t.e && t.e.keys || [] };
+      b.ev[id] = { status: 'draft', version: t.e ? t.e.version : 1, scores: Object.assign({}, scores), keys: t.e && t.e.keys || [], note: t.e && t.e.note || '' };
       save(b);
       return { status: 'draft', saved_at: new Date().toISOString() };
+    },
+    saveNote: async function (id, note) {
+      var t = owned(id), b = box(), e = b.ev[id] || t.e || { status: 'draft', version: 1, scores: {}, keys: [] };
+      if (e.status === 'locked') fail('EVALUATION_LOCKED');
+      b.acc = acc().e; b.ev[id] = Object.assign({}, e, { note: note }); save(b);
     },
     submit: async function (id, scores, key) {
       await net(800);
@@ -117,7 +124,7 @@
       var t = owned(id); check(t, scores, true);
       if (t.e && t.e.status === 'locked') fail('EVALUATION_LOCKED');
       b.acc = acc().e;
-      b.ev[id] = { status: 'submitted', version: o || t.e ? (o || t.e).version + 1 : 1, scores: Object.assign({}, scores), keys: (o ? o.keys : []).concat(key) };
+      b.ev[id] = { status: 'submitted', version: o || t.e ? (o || t.e).version + 1 : 1, scores: Object.assign({}, scores), keys: (o ? o.keys : []).concat(key), note: (o || t.e || {}).note || '' };
       save(b);
       return { status: 'submitted', version: b.ev[id].version, duplicate: false };
     }
@@ -143,6 +150,18 @@
     catch (e) { if (e.message === 'NOT_AUTHENTICATED' || /jwt/i.test(e.message)) toLogin(); throw e; }
   }
 
+  /* Tautan foto hanya berlaku satu jam, jadi diminta lagi sebelum habis. Tanpa foto, inisial yang tampil */
+  var urls = {};
+  async function photos(list) {
+    var now = Date.now(), need = Array.from(new Set(list.map(function (a) { return a.object.photo_path; }))).filter(function (p) { return p && !(urls[p] && now - urls[p].at < 45 * 6e4); });
+    if (need.length) try {
+      var sb = await CXDB.ready(), late = new Promise(function (ok) { setTimeout(ok, 4000, {}); });
+      var r = await Promise.race([sb.storage.from('object-photos').createSignedUrls(need, 3600), late]);
+      (r.data || []).forEach(function (x) { if (x.signedUrl) urls[x.path] = { u: x.signedUrl, at: now }; });
+    } catch (e) {}
+    list.forEach(function (a) { var x = urls[a.object.photo_path]; a.object.img = x ? x.u : ''; });
+  }
+
   window.CXPData = {
     live: true,
     demo: null,
@@ -152,10 +171,18 @@
     assignments: async function () {
       var list = (await call('cx_my_assignments', {})) || [];
       list.forEach(function (a) { a.criteria = a.criteria || []; if (a.evaluation) a.evaluation.scores = a.evaluation.scores || {}; });
+      await photos(list);
       return list;
     },
     saveDraft: function (id, scores) { return call('cx_save_draft', { p_assignment: id, p_scores: scores }); },
-    submit: function (id, scores, key) { return call('cx_submit_evaluation', { p_assignment: id, p_scores: scores, p_idempotency_key: key }); }
+    submit: function (id, scores, key) { return call('cx_submit_evaluation', { p_assignment: id, p_scores: scores, p_idempotency_key: key }); },
+    saveNote: function (id, note) { return call('cx_set_note', { p_assignment: id, p_note: note }); },
+    setName: async function (n) {
+      var sb = await CXDB.ready(), r = await sb.from('profiles').update({ full_name: n }).eq('id', user.id).select('id');
+      if (r.error) CXDB.fail(r.error); if (!r.data.length) throw new Error('other');
+      r = await sb.auth.updateUser({ data: { full_name: n } }); if (r.error) CXDB.fail(r.error);
+      meta.full_name = n;
+    }
   };
 
   /* Keluar dari dialog Akun = akhiri sesi Supabase juga */

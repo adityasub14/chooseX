@@ -8,7 +8,7 @@ var $ = function (id) { return document.getElementById(id); };
 var DEMO = '../admin-dashboard/index.html?demo=duta';
 var T = {
 id: {
-  title: 'Panduan', home: 'Beranda', up: 'Daftar', lang: 'Bahasa',
+  title: 'Panduan', home: 'Beranda', up: 'Daftar', priv: 'Kebijakan privasi', lang: 'Bahasa',
   h1: 'Tiga sesi, peserta bergiliran, juara yang bisa dijelaskan', lead: 'Ambil kursi panelis di contoh Seleksi Duta Mahasiswa ini, lalu lihat nilaimu muncul di layar yang ditonton semua orang',
   cLap: 'Panitia mengatur acara dari laptop', cHp: 'Panelis menilai dari ponsel', jury: 'Lima panelis duduk di meja juri, masing-masing memegang ponsel', you: 'Kamu', done: 'Terkirim',
   phone: 'Ponsel kamu, panelis kelima', proj: 'Layar proyektor yang dilihat penonton', ses: ['Wawancara', 'Unjuk Bakat', 'Grand Final'], org: 'Seleksi Duta Mahasiswa',
@@ -57,11 +57,12 @@ id: {
     ['Bagaimana kalau ada panelis yang berhalangan', 'Panitia bisa menurunkan kuorum sesi atau melepas tugas panelis itu, jadi sesi tetap bisa difinalkan'],
     ['Bagaimana kalau dua peserta nilainya sama', 'Untuk satu sesi, pilih peringkat bersama, kriteria berbobot tertinggi, atau keputusan admin. Di hasil gabungan keduanya mendapat peringkat bersama'],
     ['Apakah nilai bisa disembunyikan dulu dari penonton', 'Bisa, proyektor hanya menampilkan yang dibuka panitia. Akun penonton mengikuti pilihan Privat, Live, atau Hanya final di setiap sesi'],
-    ['Apakah hanya untuk duta mahasiswa', 'Tidak, alur yang sama cocok untuk lomba, audisi, rekrutmen, pitching, dan pemilihan vendor']],
+    ['Apakah hanya untuk duta mahasiswa', 'Tidak, alur yang sama cocok untuk lomba, audisi, rekrutmen, pitching, dan pemilihan vendor'],
+    ['Ke mana kalau butuh bantuan', 'Tulis ke team@gunungkebun.com']],
   hEnd: 'Babak pertamamu bisa siap hari ini', pEnd: 'Coba dulu tanpa akun, atau langsung buat ruang kerjamu', dash: 'Buka dasbor contoh'
 },
 en: {
-  title: 'Guide', home: 'Home', up: 'Sign up', lang: 'Language',
+  title: 'Guide', home: 'Home', up: 'Sign up', priv: 'Privacy policy', lang: 'Language',
   h1: 'Three rounds, one stage, a winner you can explain', lead: 'Take a panelist seat in this Student Ambassador selection and watch your scores appear on the screen everyone sees',
   cLap: 'The organiser runs it from a laptop', cHp: 'Panelists score on their phones', jury: 'Five panelists at the judging table, each holding a phone', you: 'You', done: 'Sent',
   phone: 'Your phone, fifth panelist', proj: 'The projector the audience sees', ses: ['Interview', 'Talent Show', 'Grand Final'], org: 'Student Ambassador Selection',
@@ -110,7 +111,8 @@ en: {
     ['What if a panelist cannot attend', 'Lower the session quorum or unassign that panelist, and the session can still be finalized'],
     ['What if two participants have the same score', 'Within one session, choose a shared rank, the highest-weight criterion, or an admin decision. In the combined results both get a shared rank'],
     ['Can scores be hidden from the audience at first', 'Yes, the projector only shows what the organiser opens. Viewer accounts follow the Private, Live, or Final only setting of each session'],
-    ['Is it only for student ambassadors', 'No, the same flow fits competitions, auditions, recruitment, pitching, and vendor selection']],
+    ['Is it only for student ambassadors', 'No, the same flow fits competitions, auditions, recruitment, pitching, and vendor selection'],
+    ['Where can I get help', 'Write to team@gunungkebun.com']],
   hEnd: 'Your first round can be ready today', pEnd: 'Try it without an account first, or create your workspace right away', dash: 'Open the sample dashboard'
 }};
 var lang = 'id'; try { if (localStorage.getItem('choosex-lang') === 'en') lang = 'en'; } catch (e) {}

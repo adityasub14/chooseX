@@ -22,6 +22,9 @@ id:{ok:'Lanjutkan',why:'Alasan',whyE:'Tulis alasan minimal 5 karakter',load:'Mem
  kick:'Keluarkan',kickQ:(n,s)=>`Keluarkan ${n} dari ${s}?`,kickP:'Penilai tidak bisa lagi membuka sesi ini',kickE:'Penilai ini sudah pernah menilai, jadi kecualikan penilaiannya dari rincian kandidat',kickK:'Penilai dikeluarkan',
  canc:'Batalkan',cancQ:n=>`Batalkan undangan ${n}?`,cancP:'Tautan undangan langsung tidak berlaku',cancK:'Undangan dibatalkan',
  staffQ:(n,s)=>`Cabut akses ${n} ke ${s}?`,staffP:'Hasil sesi ini tidak bisa dibuka lagi olehnya',staffK:'Akses dicabut',
+ note:'Catatan',sch:'Jadwalkan',schE:'Ubah jadwal',schT:'Jadwalkan Sesi',schL:'Dibuka otomatis pada',schP:'Kosongkan untuk membatalkan jadwalnya',schF:'Pilih waktu yang belum lewat',schN:'Isi waktunya dulu',schK:'Sesi dijadwalkan',schC:'Jadwal dibatalkan',
+ arc:'Arsipkan',arcQ:n=>`Arsipkan sesi ${n}?`,arcP:'Sesi hilang dari semua daftar, hasilnya tetap tersimpan dan bisa dikembalikan',arcK:'Sesi diarsipkan',arcB:'Sesi dikembalikan',
+ admQ:n=>`Keluarkan ${n} dari admin?`,admP:'Ia langsung kehilangan akses ke seluruh ruang kerja ini',admK:'Admin dikeluarkan',lvQ:'Keluar dari ruang kerja ini?',lvP:'Kamu tidak bisa membukanya lagi sampai diundang ulang',lv:'Keluar',lvK:'Kamu sudah keluar',
  tie:'Posisi teratas masih seri',tieB:'Tentukan urutan',tieT:'Tentukan Urutan Nilai Seri',tieP:'Sesi akan ditutup dan tidak menerima nilai lagi',tieS:s=>`Skor sama ${s}`,up:'Naikkan',dn:'Turunkan',tieK:'Urutan disimpan',tieN:'Pakai aturan kriteria berbobot tertinggi di Pengaturan untuk memisahkannya',
  nT:'Notifikasi',nC:n=>`${n} perlu dicek`,nCs:n=>`${n} notif`,nNo:'Tidak ada yang perlu ditindaklanjuti',nNew:'Terbaru',nAll:'Buka audit',
  nLate:'Tenggat sudah lewat',nDue:n=>n===0?'Tenggat hari ini':n===1?'Tenggat besok':`Tenggat ${n} hari lagi`,nProg:(a,b)=>`${a} dari ${b} penilaian masuk`,nRdy:'Siap difinalkan',nTie:'Nilai teratas seri, perlu keputusan',nNoC:'Sesi aktif belum punya kandidat',nNoE:'Sesi aktif belum punya penilai',nExp:'Undangan kedaluwarsa',nA:n=>`Notifikasi, ${n} perlu ditindaklanjuti`},
@@ -43,6 +46,9 @@ en:{ok:'Continue',why:'Reason',whyE:'Write a reason of at least 5 characters',lo
  kick:'Remove',kickQ:(n,s)=>`Remove ${n} from ${s}?`,kickP:'The evaluator can no longer open this session',kickE:'This evaluator has already scored, exclude the evaluations from the candidate details instead',kickK:'Evaluator removed',
  canc:'Cancel',cancQ:n=>`Cancel the invitation for ${n}?`,cancP:'The invitation link stops working right away',cancK:'Invitation cancelled',
  staffQ:(n,s)=>`Revoke access to ${s} for ${n}?`,staffP:'They can no longer open the results of this session',staffK:'Access revoked',
+ note:'Note',sch:'Schedule',schE:'Change schedule',schT:'Schedule Session',schL:'Opens automatically at',schP:'Leave empty to cancel the schedule',schF:'Pick a time that has not passed',schN:'Pick the time first',schK:'Session scheduled',schC:'Schedule cancelled',
+ arc:'Archive',arcQ:n=>`Archive the session ${n}?`,arcP:'It leaves every list, its results are kept and can be restored',arcK:'Session archived',arcB:'Session restored',
+ admQ:n=>`Remove ${n} as admin?`,admP:'They lose access to this whole workspace right away',admK:'Admin removed',lvQ:'Leave this workspace?',lvP:'You cannot open it again until you are invited',lv:'Leave',lvK:'You left the workspace',
  tie:'The top position is still tied',tieB:'Decide the order',tieT:'Decide the Order of Tied Scores',tieP:'The session will close and stop accepting scores',tieS:s=>`Same score ${s}`,up:'Move up',dn:'Move down',tieK:'Order saved',tieN:'Use the highest-weight criterion rule in Settings to separate them',
  nT:'Notifications',nC:n=>`${n} to check`,nCs:n=>`${n} notif`,nNo:'Nothing needs your attention',nNew:'Latest',nAll:'Open audit',
  nLate:'The deadline has passed',nDue:n=>n===0?'Due today':n===1?'Due tomorrow':`Due in ${n} days`,nProg:(a,b)=>`${a} of ${b} evaluations received`,nRdy:'Ready to finalize',nTie:'Top score tied, needs a decision',nNoC:'Active session has no candidates',nNoE:'Active session has no evaluators',nExp:'Invitation expired',nA:n=>`Notifications, ${n} need attention`}};
@@ -51,6 +57,11 @@ const both=f=>({id:f(D.id,'id'),en:f(D.en,'en')});
 
 /* ---------- Mode demo ---------- */
 const nameOf=m=>(X.evs.find(e=>e.e===m)||{n:m}).n;
+const when=(at,l)=>new Date(at).toLocaleString(l==='en'?'en-GB':'id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(/\./g,':');
+const gone=x=>{const i=X.sesi.indexOf(x);X.sesi.splice(i,1);
+  for(let k=X.cands.length-1;k>=0;k--)if(X.cands[k].s===x.n)X.cands.splice(k,1);
+  [...X.evs,...X.staff].forEach(e=>{e.ss=e.ss.filter(s=>s!==i).map(s=>s>i?s-1:s)});
+  for(const l of [X.evs,X.staff])for(let k=l.length-1;k>=0;k--)if(!l[k].ss.length)l.splice(k,1);};
 const DEMO={
  can:()=>true,
  async session(x,f){const old=x.n;x.k=f.k;x.due=f.due;x.j=f.j;x.rev=f.rev;x.quo=f.quo;if(!!x.drop!==f.drop){x.drop=f.drop;x.ties=[]}
@@ -58,16 +69,22 @@ const DEMO={
   X.log('session',f.n,{id:'mengubah detail sesi',en:'edited the session details'})},
  async status(x,to,why){const from=x.s;x.s=to;X.log(from==='final'?'final':'session',x.n,{id:from==='final'?'membuka ulang hasil sesi':'mengubah status sesi',en:from==='final'?'reopened the session results':'changed the session status'},
    why?{id:'Alasan: '+why,en:'Reason: '+why}:{id:`${X.T.id[from]} \u2192 ${X.T.id[to]}`,en:`${X.T.en[from]} \u2192 ${X.T.en[to]}`})},
- async delSession(x){const i=X.sesi.indexOf(x);X.sesi.splice(i,1);
-  for(let k=X.cands.length-1;k>=0;k--)if(X.cands[k].s===x.n)X.cands.splice(k,1);
-  [...X.evs,...X.staff].forEach(e=>{e.ss=e.ss.filter(s=>s!==i).map(s=>s>i?s-1:s)});
-  for(const l of [X.evs,X.staff])for(let k=l.length-1;k>=0;k--)if(!l[k].ss.length)l.splice(k,1);
-  X.log('session',x.n,{id:'menghapus sesi',en:'deleted the session'})},
+ async schedule(x,at){x.at=at||'';X.log('session',x.n,at?{id:'menjadwalkan sesi',en:'scheduled the session'}:{id:'membatalkan jadwal sesi',en:'cancelled the session schedule'},at?{id:when(at,'id'),en:when(at,'en')}:undefined)},
+ /* Sesi, kandidat, dan daftar penilainya disimpan utuh supaya bisa dikembalikan persis seperti semula */
+ async archive(x){const i=X.sesi.indexOf(x),who=l=>l.filter(e=>e.ss.includes(i)).map(({n,e,st,role})=>({n,e,st,role}));
+  X.arsip.unshift({id:'a'+Date.now(),n:x.n,k:x.k,at:Date.now(),x:X.packS(x),c:X.cands.filter(c=>c.s===x.n).map(X.packC),ev:who(X.evs),sf:who(X.staff)});gone(x);X.log('session',x.n,{id:'mengarsipkan sesi',en:'archived the session'})},
+ async restoreS(a){if(X.sesi.some(s=>s.n.toLowerCase()===a.n.toLowerCase()))throw new Error(X.L('eDup'));
+  X.arsip.splice(X.arsip.indexOf(a),1);const j=X.sesi.push(X.unS(a.x))-1;X.cands.push(...a.c.map(X.mkC));
+  a.ev.forEach(p=>{const e=X.evs.find(o=>o.e===p.e);e?e.ss.push(j):X.evs.push(X.mkE({n:p.n,e:p.e,st:p.st,ss:[j]}))});
+  a.sf.forEach(p=>{const e=X.staff.find(o=>o.e===p.e&&o.role===p.role);e?e.ss.push(j):X.staff.push({...p,ss:[j]})});
+  X.log('session',a.n,{id:'mengembalikan sesi dari arsip',en:'restored the session from the archive'})},
+ async delAdmin(p){X.admins.splice(X.admins.indexOf(p),1);X.log('perm','',{id:'mengeluarkan '+p.n,en:'removed '+p.n},{id:'Admin',en:'Admin'})},
+ async delSession(x){gone(x);X.log('session',x.n,{id:'menghapus sesi',en:'deleted the session'})},
  async cand(c,f){c.n=f.n;c.t=f.t;c.desc=f.desc;X.log('session',c.s,{id:'mengubah kandidat '+f.n,en:'edited candidate '+f.n})},
  async delCand(c){X.cands.splice(X.cands.indexOf(c),1);X.log('session',c.s,{id:'menghapus kandidat '+c.n,en:'deleted candidate '+c.n})},
  async detail(c){const i=X.sesi.findIndex(s=>s.n===c.s),fin=X.sesi[i]&&X.sesi[i].s==='final',W0=X.critOf(X.sesi[i]).W,raw=v=>v.v.reduce((a,n,k)=>a+n*W0[k],0),ok=X.okEv(c),use=X.cntEv(c),out=ok.filter(v=>!use.includes(v)).sort((a,b)=>raw(a)-raw(b));
   return X.evs.filter(e=>e.ss.includes(i)&&X.offOf(c,e.e)!=='off').map(e=>{const v=X.evOf(c,e.e),cf=X.offOf(c,e.e)==='conflict';
-   return{id:e.e,n:e.n,st:cf?'conf':!v?'none':fin&&v.st==='submitted'?'locked':v.st,v:v&&v.st!=='draft'?v.v:null,sc:v&&v.st!=='draft'?Math.round(v.v.reduce((a,n,k)=>a+n*X.critOf(X.sesi[i]).W[k],0))/100:null,why:v&&v.why||'',cut:!v||!out.includes(v)?'':out[0]===v?'lo':'hi'}})},
+   return{id:e.e,n:e.n,st:cf?'conf':!v?'none':fin&&v.st==='submitted'?'locked':v.st,v:v&&v.st!=='draft'?v.v:null,sc:v&&v.st!=='draft'?Math.round(v.v.reduce((a,n,k)=>a+n*X.critOf(X.sesi[i]).W[k],0))/100:null,why:v&&v.why||'',note:v&&v.st!=='draft'&&v.note||'',cut:!v||!out.includes(v)?'':out[0]===v?'lo':'hi'}})},
  async reopen(c,r,why){const v=X.evOf(c,r.id);v.st='draft';X.log('final',c.s,{id:`membuka ulang penilaian ${c.n} oleh ${r.n}`,en:`reopened the evaluation of ${c.n} by ${r.n}`},{id:'Alasan: '+why,en:'Reason: '+why})},
  async exclude(c,r,why){const v=X.evOf(c,r.id);v.st='excluded';v.why=why;X.log('final',c.s,{id:`mengecualikan penilaian ${c.n} oleh ${r.n}`,en:`excluded the evaluation of ${c.n} by ${r.n}`},{id:'Alasan: '+why,en:'Reason: '+why})},
  async restore(c,r){const v=X.evOf(c,r.id);v.st='submitted';v.why='';X.log('final',c.s,{id:`memulihkan penilaian ${c.n} oleh ${r.n}`,en:`restored the evaluation of ${c.n} by ${r.n}`})},
@@ -81,6 +98,7 @@ const DEMO={
 };
 const drop=(l,p,i)=>{p.ss=p.ss.filter(s=>s!==i);if(!p.ss.length)l.splice(l.indexOf(p),1)};
 if(!X.live&&X.demoStaff)X.staff.push({n:'Sari Handayani',e:'sarih@contoh.id',role:'viewer',ss:[0,4],st:'acc'},{n:'Layar Aula Utama',e:'aula@contoh.id',role:'presenter',ss:[0,1],st:'acc'},{n:'Doni Kurniawan',e:'donik@contoh.id',role:'viewer',ss:[4],st:'sent'});
+if(!X.live&&X.demoAdm)X.admins.push({n:'Nara Putri',e:'nara@contoh.id',role:'owner',st:'acc',me:1},...(X.duta?[]:[{n:'Rizky Maulana',e:'rizkym@contoh.id',role:'admin',st:'acc'}]));
 const ops=()=>X.live?window.CXlive?CXlive.ops:{can:()=>false}:DEMO;
 const errT=e=>e&&e.message==='HAS_EVAL'?t('kickE'):X.live?CXlive.msg(e):String(e&&e.message||e);
 const fresh=()=>{if(!X.live){X.redraw();window.CXpages.render()}};
@@ -103,12 +121,12 @@ function ask({q,p,b,reason,danger,done,run}){
  dq.open||dq.showModal();(ta||sb).focus()}
 
 /* Formulir umum: get membaca isian dan mengembalikan teks galat, run menyimpan */
-function form({h,body,b,run,done,init,wide}){
+function form(o){const{h,body,b,run,init,wide}=o;
  df.className='kel'+(wide?' wide':'');
  df.innerHTML=`<form novalidate>${top('kelT',h)}<div class="mb">${body}<p class="err" role="alert"></p></div><div class="mf"><button class="btn">${esc(b||t('save'))}</button></div></form>`;
  const f=df.querySelector('form'),er=df.querySelector('.err'),sb=f.querySelector('.mf .btn');
  df.querySelector('[data-x]').onclick=()=>df.close();f.oninput=()=>{er.textContent=''};
- f.onsubmit=async e=>{e.preventDefault();sb.disabled=true;try{const m=await run(f);if(m){er.textContent=m;return}df.close();fresh();X.toast({type:'success',title:done||t('saved')})}catch(x){er.textContent=errT(x)}finally{sb.disabled=false}};
+ f.onsubmit=async e=>{e.preventDefault();sb.disabled=true;try{const m=await run(f);if(m){er.textContent=m;return}df.close();fresh();X.toast({type:'success',title:o.done||t('saved')})}catch(x){er.textContent=errT(x)}finally{sb.disabled=false}};
  init&&init(f);df.open||df.showModal()}
 const opt=(l,v)=>l.map(([k,n])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(n)}</option>`).join('');
 
@@ -145,6 +163,15 @@ function dupSession(i){
    X.sesi.push(X.mkS(o));if(f.v&&f.v.checked){const j=X.sesi.length-1;X.evs.forEach(e=>e.ss.includes(i)&&e.ss.push(j))}
    X.log('session',n,{id:'menduplikat sesi '+x.n,en:'duplicated the session '+x.n});
    if(go.length)X.addCands(go.map(c=>({n:c.n,t:c.t,desc:c.desc||'',s:n,...(X.live?{}:{img:c.img})})));else X.redraw()}})}
+/* Jadwal buka: di mode live server yang membukanya, jadi dasbor boleh ditutup */
+const pad=n=>String(n).padStart(2,'0'),inp=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+function schedule(i){
+ const x=X.sesi[i],o={h:t('schT'),done:t('schK'),body:`<p class="askp">${esc(x.n)}</p><label><span>${t('schL')}</span><input name="at" type="datetime-local" min="${inp(new Date())}" value="${x.at?inp(new Date(x.at)):''}">${x.at?`<small class="hint">${t('schP')}</small>`:''}</label>`,
+  init:f=>f.at.focus(),run:async f=>{const v=f.at.value,d=v?new Date(v):null;if(!d&&!x.at)return t('schN');if(d&&!(d>new Date()))return t('schF');
+   o.done=t(d?'schK':'schC');await ops().schedule(x,d?d.toISOString():null)}};
+ form(o)}
+const restoreS=a=>ops().restoreS(a).then(()=>{fresh();X.toast({type:'success',title:t('arcB'),desc:a.n})},e=>X.toast({type:'error',title:errT(e),desc:a.n}));
+const delAdmin=p=>p.st==='acc'?ask({q:p.me?t('lvQ'):t('admQ')(p.n),p:t(p.me?'lvP':'admP'),b:t(p.me?'lv':'kick'),danger:1,done:t(p.me?'lvK':'admK'),run:()=>ops().delAdmin(p)}):ask({q:t('cancQ')(p.n),p:t('cancP'),b:t('canc'),danger:1,done:t('cancK'),run:()=>ops().delAdmin(p)});
 const closeS=()=>document.getElementById('dlgS').close();
 function status(i,to){
  const x=X.sesi[i],go=(q,p,b,done,reason)=>ask({q,p,b,done,reason,run:async w=>{await ops().status(x,to,w||null);closeS()}});
@@ -158,12 +185,14 @@ const groups=x=>{const g=[];CXpages.rank(x.n).filter(r=>r.shared).forEach(r=>{co
 const topTie=x=>x.s!=='final'&&groups(x).find(g=>g.pos===1)||null;
 function acts(i,tie){
  const x=X.sesi[i],box=document.getElementById('sAct'),tb=document.getElementById('sTie'),can=ops().can,B=(k,l,c='ghost')=>`<button type="button" class="btn ${c}" data-k="${k}">${l}</button>`;
- const l=x.s==='final'?[B('dup',t('dup')),B('re',t('reopenS'))]:[!hasSub(x)&&can('v2')?B('del',t('del'),'ghost dng'):'',x.s==='on'||x.s==='pause'?B('close',t('close')):x.s==='closed'?B('open',t('open')):'',B('dup',t('dup')),B('edit',t('editS'))];
+ const l=x.s==='final'?[can('v3')?B('arc',t('arc')):'',B('dup',t('dup')),B('re',t('reopenS'))]:[!hasSub(x)&&can('v2')?B('del',t('del'),'ghost dng'):'',x.s==='on'||x.s==='pause'?B('close',t('close')):x.s==='closed'?B('open',t('open')):'',x.s==='draft'&&can('v3')?B('sch',t(x.at?'schE':'sch')):'',B('dup',t('dup')),B('edit',t('editS'))];
  box.hidden=false;box.innerHTML=l.join('');
  const st=tie&&ready(x);tb.hidden=!st;tb.innerHTML=st?`<p class="warn">${t('tie')}${can('v2')?'':`, ${t('tieN').toLowerCase()}`}</p>${can('v2')?`<button type="button" class="btn" data-k="tie">${t('tieB')}</button>`:''}`:'';
  const run=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,j=X.sesi.findIndex(s=>s===x||x._id&&s._id===x._id);
   if(k==='dup'){closeS();dupSession(j)}
   else if(k==='edit'){closeS();editSession(j)}
+  else if(k==='sch'){closeS();schedule(j)}
+  else if(k==='arc')ask({q:t('arcQ')(x.n),p:t('arcP'),b:t('arc'),done:t('arcK'),run:async()=>{await ops().archive(X.sesi[j]);closeS()}});
   else if(k==='close')status(j,'closed');else if(k==='open')status(j,'on');else if(k==='re')status(j,'closed');
   else if(k==='tie'){closeS();tieDlg(j)}
   else if(k==='del')ask({q:t('delS')(x.n),p:t('delSP'),b:t('del'),danger:1,done:t('delSk'),run:async()=>{await ops().delSession(X.sesi[j]);closeS()}})};
@@ -193,10 +222,10 @@ async function evals(box,c,again){
  box.innerHTML=`<h4>${t('evT')}</h4><p class="hint">${t('load')}</p>`;let l;
  try{l=await ops().detail(c)}catch(e){box.innerHTML=`<h4>${t('evT')}</h4><p class="err">${esc(errT(e))}</p>`;return}
  if(!box.isConnected)return;
- box.innerHTML=`<h4>${t('evT')}</h4>${l.length?l.map((r,i)=>{const open=r.v||r.why||r.st==='excluded',B=(k,n)=>`<button type="button" class="mini" data-r="${i}" data-k="${k}">${n}</button>`;
+ box.innerHTML=`<h4>${t('evT')}</h4>${l.length?l.map((r,i)=>{const open=r.v||r.why||r.note||r.st==='excluded',B=(k,n)=>`<button type="button" class="mini" data-r="${i}" data-k="${k}">${n}</button>`;
   const b=lock?'':r.st==='submitted'||r.st==='locked'?B('reopen',t('reE'))+B('exclude',t('exE')):r.st==='excluded'&&ops().can('v2')?B('restore',t('inE')):'';
   const h=`<b>${esc(r.n)}</b><span class="pill e-${r.cut?'cut':r.st}">${t('st')[r.cut||r.st]}</span><strong>${r.sc!=null?X.fN(r.sc):''}</strong>`;
-  return open?`<details class="evr"><summary>${h}</summary><div>${r.why?`<p>${t('why')}: ${esc(r.why)}</p>`:''}${r.v?`<dl>${r.v.map((v,k)=>`<dt>${esc(K.N[k])}</dt><dd>${v==null?'':String(v).replace('.',',')}</dd>`).join('')}</dl>`:''}${b?`<div class="btnrow">${b}</div>`:''}</div></details>`:`<div class="evr">${h}</div>`}).join(''):`<p class="hint">${t('evN')}</p>`}`;
+  return open?`<details class="evr"><summary>${h}</summary><div>${r.why?`<p>${t('why')}: ${esc(r.why)}</p>`:''}${r.v?`<dl>${r.v.map((v,k)=>`<dt>${esc(K.N[k])}</dt><dd>${v==null?'':String(v).replace('.',',')}</dd>`).join('')}</dl>`:''}${r.note?`<p class="evn"><b>${t('note')}</b>${esc(r.note)}</p>`:''}${b?`<div class="btnrow">${b}</div>`:''}</div></details>`:`<div class="evr">${h}</div>`}).join(''):`<p class="hint">${t('evN')}</p>`}`;
  box.onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=l[+b.dataset.r],k=b.dataset.k;
   if(k==='restore'){b.disabled=true;ops().restore(c,r).then(()=>{fresh();X.toast({type:'success',title:t('inEk')});again()},x=>{b.disabled=false;X.toast({type:'error',title:errT(x)})});return}
   const re=k==='reopen';ask({q:t(re?'reEQ':'exEQ')(r.n),p:t(re?'reEP':'exEP'),b:t(re?'reE':'exE'),reason:true,done:t(re?'reEk':'exEk'),run:async w=>{await ops()[k](c,r,w);setTimeout(again)}})}}
@@ -233,5 +262,7 @@ function notif(){
  dn.showModal()}
 dn.addEventListener('click',e=>{if(e.target===dn)dn.close()});
 
-window.CXkelola={ask,status,editSession,acts,ready,topTie,tieDlg,editCand,delCand,evals,tasks,kick,revoke,unstaff,notif,count,L:t,can:k=>ops().can(k)};
+/* Mode demo membuka sesi terjadwal sendiri selama halaman ini terbuka */
+if(!X.live){const due=()=>{let n=0;X.sesi.forEach(x=>{if(x.s==='draft'&&x.at&&new Date(x.at)<=new Date()){x.s='on';x.at='';n++;X.log('session',x.n,{id:'membuka sesi sesuai jadwal',en:'opened the session on schedule'})}});if(n)fresh()};setInterval(due,15000);addEventListener('load',due)}
+window.CXkelola={when,restoreS,delAdmin,ask,status,editSession,acts,ready,topTie,tieDlg,editCand,delCand,evals,tasks,kick,revoke,unstaff,notif,count,L:t,can:k=>ops().can(k)};
 }

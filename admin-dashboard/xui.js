@@ -46,7 +46,7 @@ const ROUTES=['beranda','sesi','kandidat','tim','hasil','laporan','audit','penga
 const index=()=>[
   ...[['aInv',()=>CXpages.invite()],['aNew',()=>X.newSession()],['aCand',()=>X.addCand()]].map(([k,go])=>({g:'gA',t:'tA',n:L(k),m:'',go})),
   ...X.L('menu').map((n,i)=>({g:'gP',t:'tP',n,m:'',go:()=>{location.hash='#'+ROUTES[i]}})),
-  ...X.sesi.map((s,i)=>({g:'gS',t:'tS',n:s.n,m:`${X.L('c_'+s.k)}, ${X.L(s.s)}`,go:()=>X.openS(i)})),
+  ...X.sesi.map((s,i)=>({g:'gS',t:'tS',n:s.n,m:`${X.L('c_'+s.k)}, ${X.stL(s)}`,go:()=>X.openS(i)})),
   ...X.cands.map(c=>({g:'gC',t:'tC',n:c.n,m:c.s,go:()=>CXrinci.cand(c.id)})),
   ...X.evs.map(e=>({g:'gE',t:'tE',n:e.n,m:e.e,go:()=>CXrinci.ev(e.e)}))];
 const paint=()=>{

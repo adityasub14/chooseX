@@ -13,7 +13,7 @@
       no: 'No sessions for this account yet', noP: 'Ask the organiser to invite your email', lock: 'Results are not open yet', lockP: 'The organiser opens them once the session is done', none: 'No candidates in this session yet', fail: 'Results could not be loaded', again: 'Try again', toEv: 'Open the evaluator app' }
   };
   var lang = 'id'; try { if (localStorage.getItem('choosex-lang') === 'en') lang = 'en'; } catch (e) {}
-  var S = { st: 'load', list: [], cur: null, r: null, open: {}, ev: false }, sb = null, photos = {};
+  var S = { st: 'load', list: [], cur: null, r: null, open: {}, ev: false }, sb = null, photos = {}, phAt = Date.now();
   var t = function (k) { return T[lang][k]; };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var num = function (v, d) { return Number(v).toFixed(d).replace('.', ','); };
@@ -35,6 +35,7 @@
       var r;
       try { r = await CXDB.rpc('cx_results', { p_session: s.id }); } catch (e) { if (e.message === 'FORBIDDEN') return { lock: true }; throw e; }
       var x = await Promise.all([rows(sb.from('criteria').select('id,name,weight').eq('session_id', s.id).order('sort_order')), rows(sb.from('evaluation_objects').select('id,photo_path').eq('session_id', s.id))]);
+      if (Date.now() - phAt > 45 * 6e4) { photos = {}; phAt = Date.now(); }
       var ph = {}; x[1].forEach(function (o) { ph[o.id] = o.photo_path; });
       var need = x[1].map(function (o) { return o.photo_path; }).filter(function (p) { return p && !photos[p]; });
       if (need.length) { var u = await sb.storage.from('object-photos').createSignedUrls(need, 3600).catch(function () { return {}; }); (u.data || []).forEach(function (z) { if (z.signedUrl) photos[z.path] = z.signedUrl; }); }
@@ -54,9 +55,10 @@
     },
     async result(s) {
       var d = read(), x = d && d.sessions.find(function (o) { return o.title === s.id; }); if (!x) return { lock: true };
+      var im = {}; try { JSON.parse(JSON.parse(localStorage.getItem(CXDB.ns + 'data')).d).cands.forEach(function (c) { if (c.s === s.id) im[c.n] = c.img; }); } catch (e) {}
       var fin = x.status === 'final'; if (x.vis === 'priv' || x.vis === 'final' && !fin) return { lock: true };
       return { fin: fin, at: d.at, crit: x.crit.map(function (c) { return { id: c.id, n: c.name[lang] || c.name.id, w: c.w }; }),
-        items: x.items.map(function (i) { return { id: i.name, n: i.name, score: i.score, rank: i.rank, done: i.done, tot: i.assigned, cr: i.cr || [], img: '' }; }) };
+        items: x.items.map(function (i) { return { id: i.name, n: i.name, score: i.score, rank: i.rank, done: i.done, tot: i.assigned, cr: i.cr || [], img: im[i.name] || '' }; }) };
     }
   };
   var src = LIVE ? live : demo;

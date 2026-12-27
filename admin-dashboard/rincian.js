@@ -10,7 +10,7 @@ const t=k=>D[X.lang==='en'?'en':'id'][k];
 const dlg=document.createElement('dialog');dlg.className='rinci rlebar';dlg.setAttribute('aria-labelledby','rnT');document.body.appendChild(dlg);
 const K=()=>window.CXkelola;
 const top=(pic,name,sub)=>`<div class="mh"><div class="rnh">${pic}<div><h3 id="rnT">${esc(name)}</h3><small>${sub}</small></div></div><button type="button" class="xbtn" data-x aria-label="${X.L('close')}">×</button></div>`;
-const sesRow=i=>{const s=X.sesi[i];return s?`<button type="button" class="rns" data-s="${i}"><b>${esc(s.n)}</b><span class="pill p-${s.s}">${X.L(s.s)}</span></button>`:''};
+const sesRow=i=>{const s=X.sesi[i];return s?`<button type="button" class="rns" data-s="${i}"><b>${esc(s.n)}</b><span class="pill p-${s.s}">${X.stL(s)}</span></button>`:''};
 const show=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal();
   dlg.querySelector('[data-x]').onclick=()=>dlg.close();
   dlg.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{dlg.close();X.openS(+b.dataset.s)})};

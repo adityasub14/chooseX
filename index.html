@@ -252,7 +252,7 @@ h2{font-size:clamp(24px,2.99vw,38px);line-height:1.05;text-transform:uppercase}
 .final p{color:#b9c3d6;font-size:15px;max-width:600px;margin:20px auto 0}
 .final .cta{justify-content:center}
 footer{border-top:1px solid rgba(255,255,255,.06);padding:56px 0 36px;color:var(--mute);font-size:13px}
-.fgrid{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:32px}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr));gap:32px}
 .fgrid h4{font-family:var(--display);font-weight:500;color:#fff;font-size:14px;letter-spacing:.04em;margin:0 0 12px}
 .fgrid a{display:block;padding:4px 0}
 .fgrid a:hover{color:#fff}
@@ -1329,6 +1329,7 @@ p{text-wrap:pretty}
       <div><h4 data-i="fProd"></h4><a href="#fitur" data-i="nFeat"></a><a href="#cara-kerja" data-i="nHow"></a><a href="panduan/index.html" data-i="pGuide"></a><a href="#live">chooseX Live</a><a href="#harga" data-i="nPrice"></a></div>
       <div><h4 data-i="fUse"></h4><a href="#penggunaan" data-i="u1s"></a><a href="#penggunaan" data-i="u4s"></a><a href="#penggunaan" data-i="u5s"></a></div>
       <div><h4 data-i="fAcc"></h4><a href="auth/index.html" data-i="login"></a><a href="admin-dashboard/index.html?demo" data-i="toDash"></a><a href="penilai/index.html" data-i="toEval"></a></div>
+      <div><h4 data-i="fHelp"></h4><a href="mailto:team@gunungkebun.com" style="overflow-wrap:anywhere">team@gunungkebun.com</a><a href="privasi/index.html" data-i="fPriv"></a></div>
     </div>
     <div class="fbot"><span>© 2026 chooseX</span><span data-i="fBy">Developed by Aditya Subarna</span><span data-i="fRights"></span></div>
   </div>
@@ -1399,7 +1400,7 @@ hLive:'Biarkan layar besar yang mengumumkan',pLive:'Mode presentasi menampilkan 
 devs:['Proyektor','Laptop','Ponsel'],
 lNote:'Nama penilai dan nilai per penilai tidak pernah naik ke layar presentasi',presMeta:(a,b)=>`${a} dari ${b} lembar nilai`,presUpd:'Diperbarui 3 detik lalu',
 hCta:'Sesi pertamamu tinggal beberapa menit lagi',pCta:'Susun rubrik, undang panelis, lihat hasilnya',seeHow:'Lihat cara kerja',
-fProd:'Produk',fUse:'Penggunaan',fAcc:'Akun',fRights:'Seluruh hak dilindungi',fBy:'Developed by Aditya Subarna',typed:'Seleksi Beasiswa Prestasi 2027',title:'chooseX - Score Together, Decide with Confidence'},
+fProd:'Produk',fHelp:'Bantuan',fPriv:'Kebijakan privasi',fUse:'Penggunaan',fAcc:'Akun',fRights:'Seluruh hak dilindungi',fBy:'Developed by Aditya Subarna',typed:'Seleksi Beasiswa Prestasi 2027',title:'chooseX - Score Together, Decide with Confidence'},
 en:{nPrice:'Pricing',acct:'Sign in / Sign up',toMain:'Skip to content',orbHintT:'Tap a circle to see an example',pHome:'Home',pDash:'Dashboard',pEval:'Evaluator',pGuide:'Guide',guideB:'Read the guide',simG:'Student ambassador example',simGd:'Three rounds up to the winner, with the how-to guide',pSesi:'Sessions',pKand:'Candidates',pTim:'Team',pHasil:'Results',pLap:'Reports',pAud:'Audit',pSet:'Settings',simB:'Start Simulation',simS:'Simulation',simT:'Try it without an account',simP:'Everything inside is sample data',simA:'As the organiser',simAd:'Set up sessions, candidates and weights, then see the ranking',simE:'As an evaluator',simEd:'Score and submit, just like on a judge\u2019s phone',nFeat:'Features',nHow:'How It Works',login:'Sign in',signup:'Sign up',menu:'Menu',toDash:'Open demo dashboard',toEval:'Open evaluator app',
 tag1:'Score Together',tag2:'Decide with Confidence',
 inLabel:'Meet chooseX',inHint:'Scroll slowly',inH1a:'Score together',inH1b:'See together',
@@ -1463,7 +1464,7 @@ hLive:'Let the big screen make the announcement',pLive:'Presentation mode puts t
 devs:['Projector','Laptop','Phone'],
 lNote:'Evaluator names and per-evaluator scores never reach the presentation screen',presMeta:(a,b)=>`${a} of ${b} score sheets`,presUpd:'Updated 3 seconds ago',
 hCta:'Your first session is minutes away',pCta:'Set the rubric, invite panelists, see the results',seeHow:'See how it works',
-fProd:'Product',fUse:'Use Cases',fAcc:'Account',fRights:'All rights reserved',fBy:'Developed by Aditya Subarna',typed:'Merit Scholarship Selection 2027',title:'chooseX - Score Together, Decide with Confidence'}
+fProd:'Product',fHelp:'Help',fPriv:'Privacy policy',fUse:'Use Cases',fAcc:'Account',fRights:'All rights reserved',fBy:'Developed by Aditya Subarna',typed:'Merit Scholarship Selection 2027',title:'chooseX - Score Together, Decide with Confidence'}
 };
 let lang='id';try{lang=localStorage.getItem('choosex-lang')==='en'?'en':'id'}catch(e){}
 /* Yang sudah masuk melihat Akun, bukan Masuk / Daftar. Halaman auth/ lalu mengantarnya ke ruang kerjanya */

@@ -31,6 +31,7 @@ id: {
   roSent: 'Penilaian ini sudah terkirim', roLock: 'Penilaian ini terkunci dan tidak bisa diubah', roConf: 'Kamu dikecualikan dari objek ini karena konflik kepentingan',
   revising: 'Kamu sedang mengubah penilaian yang sudah terkirim', undo: 'Batalkan perubahan',
   off: 'Kamu sedang luring, nilai tetap disimpan di ponsel', on: 'Kembali daring', loadT: 'Data belum bisa dimuat', loadP: 'Periksa koneksi lalu coba lagi', loading: 'Memuat',
+  noteL: 'Catatan untuk penyelenggara (opsional)', starts: (d, c) => `Sesi dibuka otomatis ${d} pukul ${c}`, nameL: 'Nama', nameS: 'Simpan nama', nameE: 'Nama minimal 2 karakter', nameK: 'Nama disimpan',
   accT: 'Akun', swap: 'Ganti akun contoh', reset: 'Ulangi data contoh', out: 'Keluar', resetOk: 'Data contoh dikembalikan', joined: n => `Kamu bergabung di ${n}`,
   err: { NETWORK: 'Tidak ada koneksi, coba lagi', CODE_INVALID: 'Kode tidak ditemukan atau sudah kedaluwarsa', NOT_MEMBER: 'Kamu belum terdaftar di sesi ini, hubungi admin', SESSION_NOT_ACTIVE: 'Sesi sudah tidak menerima nilai', EVALUATION_LOCKED: 'Penilaian ini sudah dikunci admin', EVALUATION_ALREADY_SUBMITTED: 'Penilaian ini sudah terkirim dari perangkat lain', REVISION_NOT_ALLOWED: 'Sesi ini tidak mengizinkan perubahan nilai', SCORE_OUT_OF_RANGE: 'Ada nilai di luar rentang', SCORES_INCOMPLETE: 'Lengkapi semua kriteria lebih dulu', CONFLICT_OF_INTEREST: 'Kamu dikecualikan dari objek ini', FORBIDDEN: 'Kamu tidak punya akses ke penilaian ini', other: 'Terjadi kendala, coba lagi' }
 },
@@ -56,6 +57,7 @@ en: {
   roSent: 'This evaluation has been submitted', roLock: 'This evaluation is locked and cannot be changed', roConf: 'You are excluded from this object because of a conflict of interest',
   revising: 'You are editing a submitted evaluation', undo: 'Discard changes',
   off: 'You are offline, scores are still saved on this phone', on: 'Back online', loadT: 'Data could not be loaded', loadP: 'Check your connection and try again', loading: 'Loading',
+  noteL: 'Note for the organiser (optional)', starts: (d, c) => `This session opens automatically on ${d} at ${c}`, nameL: 'Name', nameS: 'Save name', nameE: 'Name must be at least 2 characters', nameK: 'Name saved',
   accT: 'Account', swap: 'Switch sample account', reset: 'Reset sample data', out: 'Log out', resetOk: 'Sample data restored', joined: n => `You joined ${n}`,
   err: { NETWORK: 'No connection, try again', CODE_INVALID: 'Code not found or expired', NOT_MEMBER: 'You are not assigned to this session, contact the admin', SESSION_NOT_ACTIVE: 'This session no longer accepts scores', EVALUATION_LOCKED: 'The admin locked this evaluation', EVALUATION_ALREADY_SUBMITTED: 'This evaluation was already submitted from another device', REVISION_NOT_ALLOWED: 'This session does not allow score changes', SCORE_OUT_OF_RANGE: 'A score is out of range', SCORES_INCOMPLETE: 'Score every criterion first', CONFLICT_OF_INTEREST: 'You are excluded from this object', FORBIDDEN: 'You do not have access to this evaluation', other: 'Something went wrong, try again' }
 }};
@@ -72,7 +74,8 @@ const TITLES = { Evaluator: 'Evaluator', Asesor: 'Assessor', Panelis: 'Panelist'
    S[akun] = { joined:[id sesi], cache:[tugas terakhir], local:{ id tugas:{scores,dirty,revise,submit:{key},err,savedAt} } } */
 let S = {}, me = D.me();
 const read = () => { try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; } };
-const write = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+/* Foto tidak ikut disimpan, tautannya cepat kedaluwarsa dan ukurannya besar */
+const write = () => { try { localStorage.setItem(KEY, JSON.stringify(S, (k, v) => k === 'img' ? undefined : v)); } catch (e) {} };
 const U = () => S[me.id] || (S[me.id] = { joined: me.joined.slice(), cache: null, local: {} });
 read();
 let list = null, loadErr = null;
@@ -83,6 +86,7 @@ const byId = id => (list || []).find(a => a.assignment_id === id);
 const inSes = sid => (list || []).filter(a => a.session_id === sid);
 const loc = a => U().local[a.assignment_id];
 const scoresOf = a => { const l = loc(a); return l ? l.scores : a.evaluation ? a.evaluation.scores : {}; };
+const noteOf = a => { const l = loc(a); return l && l.note != null ? l.note : a.evaluation && a.evaluation.note || ''; };
 const count = a => { const s = scoresOf(a); return a.criteria.filter(c => c.id in s).length; };
 const stat = a => {
   const l = loc(a), e = a.evaluation;
@@ -119,7 +123,7 @@ const setPhase = (id, p) => { phase[id] = p; paintSave(id); };
 function touch(a, cid, v) {
   const id = a.assignment_id, all = U().local;
   const l = all[id] || (all[id] = { scores: Object.assign({}, scoresOf(a)) });
-  if (v == null) delete l.scores[cid]; else l.scores[cid] = v;
+  if (cid === 'note') l.note = v; else if (v == null) delete l.scores[cid]; else l.scores[cid] = v;
   l.err = null;
   if (!l.revise) { l.dirty = true; l.rev = (l.rev || 0) + 1; }
   write();
@@ -134,12 +138,13 @@ function pushDraft(id) {
     const u = S[uid], l = u && u.local[id];
     if (uid !== me.id || !l || !l.dirty || l.submit || l.revise) return;
     if (!online()) return setPhase(id, 'offline');
-    const rev = l.rev, sent = Object.assign({}, l.scores);
+    const rev = l.rev, sent = Object.assign({}, l.scores), said = l.note;
     setPhase(id, 'saving');
     try {
       const r = await D.saveDraft(id, sent), a = byId(id);
+      if (said != null) await D.saveNote(id, said);
       if (uid !== me.id) return;
-      if (a) a.evaluation = { status: 'draft', version: 1, scores: sent };
+      if (a) a.evaluation = { status: 'draft', version: 1, scores: sent, note: said != null ? said : a.evaluation && a.evaluation.note || '' };
       const now = u.local[id];
       if (now) { now.savedAt = Date.parse(r.saved_at) || Date.now(); if (now.rev === rev) now.dirty = false; }
       remember(); setPhase(id, now && now.dirty ? 'wait' : 'saved');
@@ -157,8 +162,9 @@ function pushSubmit(id, asked) {
     if (uid !== me.id || !l || !l.submit || !online()) return;
     phase[id] = 'sending'; draw(true);
     try {
+      if (l.note != null) await D.saveNote(id, l.note);
       const r = await D.submit(id, l.scores, l.submit.key), a = byId(id);
-      if (a) a.evaluation = { status: r.status, version: r.version, scores: l.scores };
+      if (a) a.evaluation = { status: r.status, version: r.version, scores: l.scores, note: noteOf(a) };
       delete u.local[id]; phase[id] = null; remember();
     } catch (e) {
       phase[id] = null;
@@ -172,6 +178,7 @@ function submit(a) {
   const id = a.assignment_id, all = U().local;
   const l = all[id] || (all[id] = { scores: Object.assign({}, scoresOf(a)) });
   if (l.submit || !a.criteria.every(c => c.id in l.scores && !problem(c, l.scores[c.id]))) return;
+  if (a.can_note && l.note == null) l.note = noteOf(a);
   l.submit = { key: uuid() }; l.err = null; write();
   location.replace('#terkirim/' + id);
   pushSubmit(id, true);
@@ -211,7 +218,10 @@ function load() {
 const HUE = ['#2f6bff', '#7b5cff', '#c77dff', '#ff8a3d', '#1fb8a6', '#e0527a'];
 const initials = n => n.replace(/^(PT|CV)\s+/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 const hue = n => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; return HUE[h % HUE.length]; };
-const face = (n, cls = '') => `<span class="face ${cls}" style="background:linear-gradient(135deg,${hue(n)},#101828)" aria-hidden="true">${esc(initials(n))}</span>`;
+const face = (n, cls = '', img = '') => `<span class="face ${cls}" style="background:linear-gradient(135deg,${hue(n)},#101828)" aria-hidden="true">${esc(initials(n))}${img ? `<img src="${esc(img)}" alt="">` : ''}</span>`;
+const said = a => noteOf(a) ? `<div class="said"><b>${L('noteL')}</b><p>${esc(noteOf(a))}</p></div>` : '';
+const starts = a => a.session_status === 'scheduled' && a.session_starts ? L('starts')(day(new Date(a.session_starts).toLocaleDateString('en-CA')), clock(a.session_starts)) : '';
+const sesNote = a => starts(a) || L('sesN')[a.session_status];
 const bars = (n, on) => Array.from({ length: n }, (_, i) => `<i${i < on ? ' class="f"' : ''}></i>`).join('');
 const meter = (d, t) => `<div class="meter" role="meter" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${d}" aria-label="${L('meter')(d, t)}">${bars(40, t ? Math.round(d / t * 40) : 0)}</div>`;
 const pill = k => `<span class="pill s-${k}">${L('st')[k]}</span>`;
@@ -257,22 +267,22 @@ function vList(sid) {
   return `${backBtn('#sesi')}<h1 tabindex="-1">${esc(a.session_title)}</h1>
   <div class="prog">${meter(d, g.length)}<div class="row sub"><span>${L('of')(d, g.length)}</span>${a.session_due && a.session_status === 'active' ? `<span>${L('due')(day(a.session_due))}</span>` : ''}</div></div>
   ${a.session_status === 'finalized' ? `<a class="btn" href="../hasil/${CXDB.demo ? '?' + CXDB.q : ''}#${encodeURIComponent(CXDB.demo ? a.session_title : a.session_id)}">${L('seeR')}</a>` : ''}
-  ${a.session_status !== 'active' ? note(L('sesN')[a.session_status]) : done ? note(`<b>${L('allT')}</b>${L('allP')}`, 'ok') : ''}
+  ${a.session_status !== 'active' ? note(sesNote(a)) : done ? note(`<b>${L('allT')}</b>${L('allP')}`, 'ok') : ''}
   <div class="stackv tight">${g.map(x => { const k = stat(x), sc = ['sent', 'locked'].includes(k) ? weighted(x, scoresOf(x)) : null;
-    return `<a class="card obj" href="#nilai/${x.assignment_id}">${face(x.object.name)}<div class="grow"><b>${esc(x.object.name)}</b><small>${k === 'draft' || k === 'revising' ? L('filled')(count(x), x.criteria.length) : L('kind')[x.object.kind]}</small></div><div class="end">${sc != null ? `<b class="score">${pct(sc)}</b>` : ''}${pill(k)}</div></a>`; }).join('')}</div>
+    return `<a class="card obj" href="#nilai/${x.assignment_id}">${face(x.object.name, '', x.object.img)}<div class="grow"><b>${esc(x.object.name)}</b><small>${k === 'draft' || k === 'revising' ? L('filled')(count(x), x.criteria.length) : L('kind')[x.object.kind]}</small></div><div class="end">${sc != null ? `<b class="score">${pct(sc)}</b>` : ''}${pill(k)}</div></a>`; }).join('')}</div>
   ${open ? `<div class="dock"><a class="btn" href="#nilai/${open.assignment_id}">${L('cont')(esc(open.object.name))}</a></div>` : ''}`;
 }
-const objHead = a => `<div class="objhead">${face(a.object.name, 'lg')}<div class="grow"><h1 tabindex="-1">${esc(a.object.name)}</h1><small>${L('kind')[a.object.kind]}</small></div></div>${a.object.description ? `<p class="lead">${esc(a.object.description)}</p>` : ''}`;
+const objHead = a => `<div class="objhead">${face(a.object.name, 'lg', a.object.img)}<div class="grow"><h1 tabindex="-1">${esc(a.object.name)}</h1><small>${L('kind')[a.object.kind]}</small></div></div>${a.object.description ? `<p class="lead">${esc(a.object.description)}</p>` : ''}`;
 const goLine = (c, v) => `<li><button type="button" data-crit="${esc(c.id)}" aria-label="${esc(c.name)}, ${v == null ? L('noneYet') : num(v)}, ${L('edit')}"><div><b>${esc(c.name)}</b><small>${L('weight')(num(c.weight))}</small></div><strong${v == null ? ' class="none"' : ''}>${v == null ? L('fill') : num(v)}</strong></button></li>`;
 const line = (c, v) => `<li><div><b>${esc(c.name)}</b><small>${L('weight')(num(c.weight))}</small></div><strong${v == null ? ' class="none"' : ''}>${v == null ? L('noneYet') : num(v)}</strong></li>`;
 
 function vScore(a) {
   const s = scoresOf(a), k = stat(a), list = '#sesi/' + a.session_id;
   if (!canEdit(a)) {
-    const w = weighted(a, s), msg = k === 'locked' && !a.evaluation ? L('sesN')[a.session_status] || L('roLock') : k === 'locked' ? L('roLock') : k === 'conflict' ? L('roConf') : k === 'queued' ? L('qP') : k === 'sent' ? L('roSent') : L('sesN')[a.session_status];
+    const w = weighted(a, s), msg = k === 'locked' && !a.evaluation ? L('sesN')[a.session_status] || L('roLock') : k === 'locked' ? L('roLock') : k === 'conflict' ? L('roConf') : k === 'queued' ? L('qP') : k === 'sent' ? L('roSent') : sesNote(a);
     return `${backBtn(list)}${objHead(a)}${note(msg, k === 'sent' ? 'ok' : '')}
     ${w != null ? `<div class="total"><span>${L('yours')}</span><b>${pct(w)}</b></div>` : ''}
-    <ul class="lines">${a.criteria.map(c => line(c, s[c.id])).join('')}</ul>
+    <ul class="lines">${a.criteria.map(c => line(c, s[c.id])).join('')}</ul>${said(a)}
     ${k === 'sent' && a.session_status === 'active' ? `<div class="dock"><button class="btn ghost" data-act="revise">${L('edit')}</button></div>` : k === 'queued' ? `<div class="dock"><button class="btn" data-act="now">${L('qNow')}</button></div>` : ''}`;
   }
   return `${backBtn(list)}${objHead(a)}${k === 'revising' ? note(`${L('revising')}<button type="button" class="link" data-act="undo">${L('undo')}</button>`) : ''}
@@ -281,15 +291,16 @@ function vScore(a) {
     <div class="stepper"><button type="button" data-d="-1" aria-label="${L('dec')} ${esc(c.name)}">−</button><input inputmode="${c.step % 1 || c.min % 1 ? 'decimal' : 'numeric'}" autocomplete="off" enterkeyhint="next" maxlength="8" placeholder="${L('val')}" aria-labelledby="n${i}" aria-describedby="e${i}" value="${v == null ? '' : num(v)}"><button type="button" data-d="1" aria-label="${L('inc')} ${esc(c.name)}">+</button></div></div>
     <div class="ruler" role="slider" tabindex="0" aria-labelledby="n${i}" aria-valuemin="${c.min}" aria-valuemax="${c.max}"><div class="tk">${bars(51, 0)}</div></div>
     <div class="row ends" aria-hidden="true"><span>${num(c.min)}</span><span>${num(c.max)}</span></div><p class="err" id="e${i}" role="alert"></p></section>`; }).join('')}</div>
+  ${a.can_note ? `<div class="noteb"><label for="note">${L('noteL')}</label><textarea id="note" maxlength="1000">${esc(noteOf(a))}</textarea></div>` : ''}
   <div class="dock"><div class="save"><span id="save" role="status"></span><span id="cnt"></span></div><div class="two">${k === 'revising' ? '' : `<button class="btn ghost" data-act="draft">${L('draftB')}</button>`}<a class="btn" href="#tinjau/${a.assignment_id}">${L('review')}</a></div></div>`;
 }
 function vReview(a) {
   const s = scoresOf(a), miss = a.criteria.length - count(a), w = weighted(a, s), l = loc(a), rev = stat(a) === 'revising';
   return `${backBtn('#nilai/' + a.assignment_id)}<h1 tabindex="-1">${L('revT')}</h1><p class="lead">${L('revP')}</p>
-  <div class="card who">${face(a.object.name)}<div class="grow"><b>${esc(a.object.name)}</b><small>${esc(a.session_title)}</small></div></div>
+  <div class="card who">${face(a.object.name, '', a.object.img)}<div class="grow"><b>${esc(a.object.name)}</b><small>${esc(a.session_title)}</small></div></div>
   ${l && l.err ? note(L('err')[l.err] || L('err').other, 'bad') : ''}
   ${w != null ? `<div class="total"><span>${L('est')}<small>${L('estN')}</small></span><b>${pct(w)}</b></div>` : note(L('miss')(miss), 'warn')}
-  <ul class="lines tap">${a.criteria.map(c => goLine(c, s[c.id])).join('')}</ul>
+  <ul class="lines tap">${a.criteria.map(c => goLine(c, s[c.id])).join('')}</ul>${said(a)}
   <div class="dock"><p class="hint">${online() ? L('sendN') : L('off')}</p><div class="two"><a class="btn ghost" href="#nilai/${a.assignment_id}">${L('edit')}</a><button class="btn" data-act="send"${w == null ? ' disabled' : ''}>${rev ? L('resend') : L('send')}</button></div></div>`;
 }
 function vSent(a) {
@@ -409,6 +420,9 @@ async function join(code) {
   } catch (e) { err.textContent = eMsg(e); }
   b.disabled = false; b.classList.remove('busy');
 }
+view.addEventListener('input', e => { if (e.target.id === 'note') touch(current(), 'note', e.target.value); });
+/* Foto yang gagal dimuat dilepas supaya inisialnya terlihat lagi */
+document.addEventListener('error', e => { if (e.target.matches && e.target.matches('.face img')) e.target.remove(); }, true);
 view.addEventListener('submit', e => { e.preventDefault(); join(cleanCode($('code').value)); });
 
 /* ---------- Pindai QR ---------- */
@@ -449,10 +463,19 @@ function openAcc() {
   dAcc.innerHTML = `<div class="row"><h2>${L('accT')}</h2><button type="button" class="xbtn" data-act="closeAcc" aria-label="${L('close')}">×</button></div>
   <div class="who">${face(me.name)}<div class="grow"><b>${esc(me.name)}</b><small>${esc(me.email)}</small></div></div>
   ${demo ? `<p class="cap left">${L('swap')}</p><div class="stackv tight">${demo.accounts.filter(a => a.id !== me.id).map(a => `<button type="button" class="card obj" data-acc="${a.id}">${face(a.name)}<div class="grow"><b>${esc(a.name)}</b><small>${esc(a.email)}</small></div></button>`).join('')}</div><button type="button" class="btn ghost" data-act="reset">${L('reset')}</button>` : ''}
+  ${D.setName ? `<form id="fName" novalidate><label class="lbl" for="nm">${L('nameL')}</label><input id="nm" maxlength="120" autocomplete="name" value="${esc(me.name)}"><p class="err" id="nmE" role="alert"></p><button class="btn ghost">${L('nameS')}</button></form>` : ''}
   <a class="btn text" href="../index.html">${L('out')}</a>`;
   dAcc.showModal();
 }
 function restart() { Object.keys(timers).forEach(k => clearTimeout(timers[k])); Object.keys(phase).forEach(k => delete phase[k]); me = D.me(); list = null; last = null; shell(); if (location.hash === '#sesi') draw(); else location.hash = '#sesi'; load(); }
+dAcc.addEventListener('submit', async e => {
+  e.preventDefault();
+  const n = $('nm').value.trim(), b = e.target.querySelector('button');
+  if (n.length < 2) { $('nmE').textContent = L('nameE'); $('nm').focus(); return; }
+  b.disabled = true; $('nmE').textContent = '';
+  try { await D.setName(n); me = D.me(); shell(); draw(true); dAcc.close(); toast(L('nameK')); }
+  catch (x) { $('nmE').textContent = eMsg(x); b.disabled = false; }
+});
 dAcc.addEventListener('click', e => {
   if (e.target === dAcc) return dAcc.close();
   const c = e.target.closest('[data-acc]'), b = e.target.closest('[data-act]');
