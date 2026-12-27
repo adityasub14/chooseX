@@ -5,7 +5,7 @@
 const X=window.CX,esc=X.esc,NS=window.CXDB?CXDB.ns:'choosex-';
 const D={
 id:{ok:'Lanjutkan',why:'Alasan',whyE:'Tulis alasan minimal 5 karakter',load:'Memuat',saved:'Perubahan disimpan',
- edit:'Ubah',editS:'Ubah sesi',del:'Hapus',close:'Tutup sesi',open:'Buka lagi',reopenS:'Buka ulang',
+ edit:'Ubah',editS:'Ubah sesi',dup:'Duplikat',dupT:'Duplikat Sesi',dupP:n=>`${n} peserta, kriteria, dan bobot ikut disalin, nilainya tidak`,dupV:'Sertakan penilai yang sama',dupK:'Sesi diduplikat',dupD:'Statusnya masih draf',del:'Hapus',close:'Tutup sesi',open:'Buka lagi',reopenS:'Buka ulang',
  sT:'Ubah Sesi',rev:'Perubahan nilai setelah dikirim',revO:{until_closed:'Boleh sampai sesi ditutup',admin_approval:'Hanya jika dibuka admin'},quo:'Kuorum penilaian (%)',quoH:'Bagian penilai yang wajib selesai sebelum hasil bisa difinalkan',quoE:'Kuorum harus antara 1 dan 100',save:'Simpan',
  delS:n=>`Hapus sesi ${n}?`,delSP:'Kandidat, kriteria, dan undangan di sesi ini ikut terhapus dan tidak bisa dikembalikan',delSk:'Sesi dihapus',
  closeQ:n=>`Tutup sesi ${n}?`,closeP:'Penilai tidak bisa mengirim atau mengubah nilai lagi',closed:'Sesi ditutup',
@@ -26,7 +26,7 @@ id:{ok:'Lanjutkan',why:'Alasan',whyE:'Tulis alasan minimal 5 karakter',load:'Mem
  nT:'Notifikasi',nC:n=>`${n} perlu dicek`,nCs:n=>`${n} notif`,nNo:'Tidak ada yang perlu ditindaklanjuti',nNew:'Terbaru',nAll:'Buka audit',
  nLate:'Tenggat sudah lewat',nDue:n=>n===0?'Tenggat hari ini':n===1?'Tenggat besok':`Tenggat ${n} hari lagi`,nProg:(a,b)=>`${a} dari ${b} penilaian masuk`,nRdy:'Siap difinalkan',nTie:'Nilai teratas seri, perlu keputusan',nNoC:'Sesi aktif belum punya kandidat',nNoE:'Sesi aktif belum punya penilai',nExp:'Undangan kedaluwarsa',nA:n=>`Notifikasi, ${n} perlu ditindaklanjuti`},
 en:{ok:'Continue',why:'Reason',whyE:'Write a reason of at least 5 characters',load:'Loading',saved:'Changes saved',
- edit:'Edit',editS:'Edit session',del:'Delete',close:'Close session',open:'Open again',reopenS:'Reopen',
+ edit:'Edit',editS:'Edit session',dup:'Duplicate',dupT:'Duplicate Session',dupP:n=>`${n} ${n===1?'participant':'participants'}, criteria, and weights are copied, scores are not`,dupV:'Include the same evaluators',dupK:'Session duplicated',dupD:'It is still a draft',del:'Delete',close:'Close session',open:'Open again',reopenS:'Reopen',
  sT:'Edit Session',rev:'Score changes after submission',revO:{until_closed:'Allowed until the session closes',admin_approval:'Only when an admin reopens'},quo:'Evaluation quorum (%)',quoH:'Share of evaluators who must finish before results can be finalized',quoE:'Quorum must be between 1 and 100',save:'Save',
  delS:n=>`Delete the session ${n}?`,delSP:'Its candidates, criteria, and invitations are deleted too and cannot be restored',delSk:'Session deleted',
  closeQ:n=>`Close the session ${n}?`,closeP:'Evaluators can no longer submit or change scores',closed:'Session closed',
@@ -67,7 +67,7 @@ const DEMO={
  async delCand(c){X.cands.splice(X.cands.indexOf(c),1);X.log('session',c.s,{id:'menghapus kandidat '+c.n,en:'deleted candidate '+c.n})},
  async detail(c){const i=X.sesi.findIndex(s=>s.n===c.s),fin=X.sesi[i]&&X.sesi[i].s==='final';
   return X.evs.filter(e=>e.ss.includes(i)&&X.offOf(c,e.e)!=='off').map(e=>{const v=X.evOf(c,e.e),cf=X.offOf(c,e.e)==='conflict';
-   return{id:e.e,n:e.n,st:cf?'conf':!v?'none':fin&&v.st==='submitted'?'locked':v.st,v:v&&v.st!=='draft'?v.v:null,sc:v&&v.st!=='draft'?Math.round(v.v.reduce((a,n,k)=>a+n*X.W[k],0))/100:null,why:v&&v.why||''}})},
+   return{id:e.e,n:e.n,st:cf?'conf':!v?'none':fin&&v.st==='submitted'?'locked':v.st,v:v&&v.st!=='draft'?v.v:null,sc:v&&v.st!=='draft'?Math.round(v.v.reduce((a,n,k)=>a+n*X.critOf(X.sesi[i]).W[k],0))/100:null,why:v&&v.why||''}})},
  async reopen(c,r,why){const v=X.evOf(c,r.id);v.st='draft';X.log('final',c.s,{id:`membuka ulang penilaian ${c.n} oleh ${r.n}`,en:`reopened the evaluation of ${c.n} by ${r.n}`},{id:'Alasan: '+why,en:'Reason: '+why})},
  async exclude(c,r,why){const v=X.evOf(c,r.id);v.st='excluded';v.why=why;X.log('final',c.s,{id:`mengecualikan penilaian ${c.n} oleh ${r.n}`,en:`excluded the evaluation of ${c.n} by ${r.n}`},{id:'Alasan: '+why,en:'Reason: '+why})},
  async restore(c,r){const v=X.evOf(c,r.id);v.st='submitted';v.why='';X.log('final',c.s,{id:`memulihkan penilaian ${c.n} oleh ${r.n}`,en:`restored the evaluation of ${c.n} by ${r.n}`})},
@@ -80,7 +80,7 @@ const DEMO={
  async tie(x,gs,why){x.ties=gs.map(g=>({pos:g.pos,ids:g.l.map(o=>o.c.id),w:g.w}));if(x.s!=='closed')x.s='closed';X.log('final',x.n,{id:'menentukan urutan nilai seri',en:'decided the order of tied scores'},{id:'Alasan: '+why,en:'Reason: '+why})}
 };
 const drop=(l,p,i)=>{p.ss=p.ss.filter(s=>s!==i);if(!p.ss.length)l.splice(l.indexOf(p),1)};
-if(!X.live)X.staff.push({n:'Sari Handayani',e:'sarih@contoh.id',role:'viewer',ss:[0,4],st:'acc'},{n:'Layar Aula Utama',e:'aula@contoh.id',role:'presenter',ss:[0,1],st:'acc'},{n:'Doni Kurniawan',e:'donik@contoh.id',role:'viewer',ss:[4],st:'sent'});
+if(!X.live&&X.demoStaff)X.staff.push({n:'Sari Handayani',e:'sarih@contoh.id',role:'viewer',ss:[0,4],st:'acc'},{n:'Layar Aula Utama',e:'aula@contoh.id',role:'presenter',ss:[0,1],st:'acc'},{n:'Doni Kurniawan',e:'donik@contoh.id',role:'viewer',ss:[4],st:'sent'});
 const ops=()=>X.live?window.CXlive?CXlive.ops:{can:()=>false}:DEMO;
 const errT=e=>e&&e.message==='HAS_EVAL'?t('kickE'):X.live?CXlive.msg(e):String(e&&e.message||e);
 const fresh=()=>{if(!X.live){X.redraw();window.CXpages.render()}};
@@ -127,6 +127,16 @@ function editSession(i){
    if(n.length<3)return X.L('e1');if(X.sesi.some(s=>s!==x&&s.n.toLowerCase()===n.toLowerCase()))return X.L('eDup');
    if(j.length<2)return X.L('e3');if(!(q>=1&&q<=100)||q%1)return t('quoE');
    await ops().session(x,{n,k:f.k.value,due:f.due.value,j,rev:f.rev.value,quo:q})}})}
+/* Sesi berikutnya dalam acara yang sama: peserta, kriteria, dan bobot disalin tanpa nilai. Di mode live penilai tetap diundang lewat server */
+function dupSession(i){
+ const x=X.sesi[i],K=X.critOf(x),cs=X.cands.filter(c=>c.s===x.n);
+ form({h:t('dupT'),b:t('dup'),done:t('dupK'),body:`<label><span>${X.L('fName')}</span><input name="n" maxlength="80" autocomplete="off"></label><p class="askp">${t('dupP')(cs.length)}</p>${X.live||!x.ev?'':`<label class="dupv"><input type="checkbox" name="v" checked><span>${t('dupV')}</span></label>`}`,
+  init:f=>f.n.focus(),run:async f=>{const n=f.n.value.trim();if(n.length<3)return X.L('e1');if(X.sesi.some(s=>s.n.toLowerCase()===n.toLowerCase()))return X.L('eDup');
+   const o={n,k:x.k,s:'draft',due:'',t0:x.t0||cs.length||1,j:x.j};
+   if(X.live)o._tpl=K.N.map((m,k)=>({name:m,weight:K.W[k]}));else o._crit=X.mkCrit([...K.nm.id],[...K.nm.en],[...K.W]);
+   X.sesi.push(X.mkS(o));if(f.v&&f.v.checked){const j=X.sesi.length-1;X.evs.forEach(e=>e.ss.includes(i)&&e.ss.push(j))}
+   X.log('session',n,{id:'menduplikat sesi '+x.n,en:'duplicated the session '+x.n});
+   if(cs.length)X.addCands(cs.map(c=>({n:c.n,t:c.t,desc:c.desc||'',s:n,...(X.live?{}:{img:c.img})})));else X.redraw()}})}
 const closeS=()=>document.getElementById('dlgS').close();
 function status(i,to){
  const x=X.sesi[i],go=(q,p,b,done,reason)=>ask({q,p,b,done,reason,run:async w=>{await ops().status(x,to,w||null);closeS()}});
@@ -140,11 +150,12 @@ const groups=x=>{const g=[];CXpages.rank(x.n).filter(r=>r.shared).forEach(r=>{co
 const topTie=x=>x.s!=='final'&&groups(x).find(g=>g.pos===1)||null;
 function acts(i,tie){
  const x=X.sesi[i],box=document.getElementById('sAct'),tb=document.getElementById('sTie'),can=ops().can,B=(k,l,c='ghost')=>`<button type="button" class="btn ${c}" data-k="${k}">${l}</button>`;
- const l=x.s==='final'?[B('re',t('reopenS'))]:[!hasSub(x)&&can('v2')?B('del',t('del'),'ghost dng'):'',x.s==='on'||x.s==='pause'?B('close',t('close')):x.s==='closed'?B('open',t('open')):'',B('edit',t('editS'))];
+ const l=x.s==='final'?[B('dup',t('dup')),B('re',t('reopenS'))]:[!hasSub(x)&&can('v2')?B('del',t('del'),'ghost dng'):'',x.s==='on'||x.s==='pause'?B('close',t('close')):x.s==='closed'?B('open',t('open')):'',B('dup',t('dup')),B('edit',t('editS'))];
  box.hidden=false;box.innerHTML=l.join('');
  const st=tie&&ready(x);tb.hidden=!st;tb.innerHTML=st?`<p class="warn">${t('tie')}${can('v2')?'':`, ${t('tieN').toLowerCase()}`}</p>${can('v2')?`<button type="button" class="btn" data-k="tie">${t('tieB')}</button>`:''}`:'';
  const run=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,j=X.sesi.findIndex(s=>s===x||x._id&&s._id===x._id);
-  if(k==='edit'){closeS();editSession(j)}
+  if(k==='dup'){closeS();dupSession(j)}
+  else if(k==='edit'){closeS();editSession(j)}
   else if(k==='close')status(j,'closed');else if(k==='open')status(j,'on');else if(k==='re')status(j,'closed');
   else if(k==='tie'){closeS();tieDlg(j)}
   else if(k==='del')ask({q:t('delS')(x.n),p:t('delSP'),b:t('del'),danger:1,done:t('delSk'),run:async()=>{await ops().delSession(X.sesi[j]);closeS()}})};

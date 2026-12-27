@@ -434,10 +434,11 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
 <script src="../lib/cx-config.js"></script>
 <script src="../lib/cx-db.js"></script>
 <script src="../lib/cx-demo.js"></script>
+<script src="../lib/cx-duta.js"></script>
 <script>
 {
 const LIVE=!!(window.CXDB&&CXDB.live),NS=window.CXDB?CXDB.ns:'choosex-';
-const hook=()=>{window.CXlive&&window.CXlive.sync()};
+const hook=()=>{LIVE?window.CXlive&&window.CXlive.sync():saveSt()},DUTA=!LIVE&&CXDB.scn==='duta'?window.CXDUTA:null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const C={blue:'#2f6bff',violet:'#c77dff',orange:'#ff8a3d',amber:'#ffc53d',red:'#ff4d5e',green:'#2fd27a'};
@@ -521,6 +522,12 @@ const offOf=(c,mail)=>c.off&&c.off[mail]||'',evOf=(c,mail)=>(c.evals||[]).find(v
 const mkE=o=>defG(o,LIVE?{get tot(){return this.ss.reduce((a,i)=>a+(sesi[i]?sesi[i].nc:0),0)}}:{
   get tot(){return this.ss.reduce((a,i)=>a+(sesi[i]?cands.filter(c=>c.s===sesi[i].n&&!offOf(c,this.e)&&(evOf(c,this.e)||{}).st!=='excluded').length:0),0)},
   get d(){return cands.reduce((a,c)=>a+((evOf(c,this.e)||{}).st==='submitted'?1:0),0)},set d(v){}});
+/* Kriteria per sesi. Mode live mengisi _crit dari server, mode demo dari data contoh atau dialog kriteria */
+const mkCrit=(id,en,w)=>({nm:{id,en},W:w,get N(){return this.nm[lang]},get C(){return this.W.map((_,i)=>[C.blue,C.violet,C.orange,C.amber,C.green,'#1fb8a6','#e0527a','#8fb4ff'][i%8])}});
+const baseCrit=()=>mkCrit(['Kualitas','Manfaat','Kesesuaian','Kelayakan','Penyajian'],['Quality','Benefit','Relevance','Feasibility','Presentation'],[30,25,20,15,10]);
+const critOf=s=>s&&s._crit||{N:L('w'),W,C:WC};
+const kOf=c=>critOf(sesi.find(x=>x.n===c.s));
+const W=[35,25,20,12,8],WC=[C.blue,C.violet,C.orange,C.amber,C.green];
 const evs=[
  ['Raka Pratama','rakapratama@contoh.id',[0,4],'acc',5],['Dewi Lestari','dewilestari@contoh.id',[1],'acc',2],
  ['Arif Santoso','arifsantoso@contoh.id',[2,3],'acc',2],['Maya Putri','mayaputri@contoh.id',[0],'acc',2],
@@ -542,10 +549,15 @@ const sesi=[
   {n:'Audit Layanan Cabang',k:'ops',s:'on',due:dueIn(8)},
   {n:'Kompetisi Inovasi Produk',k:'comp',s:'final',due:dueIn(-4)}
 ].map(mkS);
+if(!LIVE)[null,
+ [['Kemampuan analisis','Penguasaan SQL','Komunikasi','Ketelitian','Kerja sama'],['Analytical skill','SQL proficiency','Communication','Accuracy','Teamwork']],
+ [['Kepemimpinan','Pencapaian target','Pengambilan keputusan','Komunikasi','Kedisiplinan'],['Leadership','Target achievement','Decision making','Communication','Discipline']],
+ [['Kualitas layanan','Kecepatan respons','Kebersihan','Kelengkapan dokumen','Penanganan keluhan'],['Service quality','Response speed','Cleanliness','Document completeness','Complaint handling']],
+ [['Kebaruan ide','Manfaat','Kelayakan','Desain','Presentasi'],['Originality','Benefit','Feasibility','Design','Presentation']]
+].forEach((k,i)=>{sesi[i]._crit=mkCrit(k?k[0]:T.id.w,k?k[1]:T.en.w,[35,25,20,12,8])});
 const acts=[['RP','Raka Pratama','done','Seleksi Vendor Logistik','09:40'],['NP','Nara Putri','act','Audit Layanan Cabang','09:15'],['NP','Nara Putri','add','Rekrutmen Analis Data','08:57'],['AS','Arif Santoso','reopen','Promosi Supervisor Area','08:30']];
 const SERK=[['final',C.blue],['draf',C.violet],['revisi',C.orange],['tertunda',C.amber],['ditolak',C.red]];
 const on={final:1,draf:1,revisi:1,tertunda:1,ditolak:1};
-const W=[35,25,20,12,8],WC=[C.blue,C.violet,C.orange,C.amber,C.green];
 
 const drawStatic=()=>{
   document.documentElement.lang=lang;
@@ -576,12 +588,13 @@ const build=m=>{const day=k=>{const d=new Date(today);d.setDate(today.getDate()-
   if(m==='hari')return Array.from({length:20},(_,k)=>day(k));
   return Array.from({length:12},(_,w)=>{const end=new Date(today);end.setDate(today.getDate()-(11-w)*7);const r={d:end};for(const key in DAYS)r[key]=0;
     for(let k=0;k<20;k++){const back=19-k,wk=11-Math.floor(back/7);if(wk===w)for(const key in DAYS)r[key]+=DAYS[key][k]||0}return r})};
-const drawW=()=>{const sum=W.reduce((a,b)=>a+b,0),n=L('w').map(esc);
-  if(LIVE){const f=window.CXlive&&sesi.find(x=>x._id===CXlive.focus());$('wFor').textContent=f?f.n:''}
+const focusS=()=>LIVE?window.CXlive&&sesi.find(x=>x._id===CXlive.focus()):sesi.find(x=>x.s==='on'&&x.nc)||sesi[0];
+const drawW=()=>{const f=focusS(),K=LIVE?{W,WC,N:L('w')}:critOf(f),W0=K.W,C0=LIVE?WC:K.C,sum=W0.reduce((a,b)=>a+b,0),n=K.N.map(esc);
+  $('wFor').textContent=f?f.n:'';
   $('wSum').textContent=sum+'%';$('wOk').textContent=sum===100?L('valid'):L('must');
-  $('split').innerHTML=W.map((v,i)=>`<i style="background:${WC[i]};flex-grow:${v}" title="${n[i]} ${v}%"></i>`).join('');
-  $('split').setAttribute('aria-label',L('comp')+': '+W.map((v,i)=>`${L('w')[i]} ${v}%`).join(', '));
-  $('wLegend').innerHTML=W.map((v,i)=>`<span class="chip"><i style="background:${WC[i]}"></i>${n[i]} ${v}%</span>`).join('');
+  $('split').innerHTML=W0.map((v,i)=>`<i style="background:${C0[i]};flex-grow:${v}" title="${n[i]} ${v}%"></i>`).join('');
+  $('split').setAttribute('aria-label',L('comp')+': '+W0.map((v,i)=>`${K.N[i]} ${v}%`).join(', '));
+  $('wLegend').innerHTML=W0.map((v,i)=>`<span class="chip"><i style="background:${C0[i]}"></i>${n[i]} ${v}%</span>`).join('');
 };
 const drawActs=()=>{$('acts').innerHTML=acts.slice(0,4).map(([i,w,v,o,t])=>`<li${sesi.some(x=>x.n===o)?` role="button" tabindex="0" data-open="ses" data-n="${esc(o)}"`:''}><span class="avatar">${esc(i)}</span><div><p><b>${esc(w)}</b> ${esc(typeof v==='object'?v[lang]:L('acts')[v])}</p><small>${esc(o)}</small></div><time>${L('ago')(t)}</time></li>`).join('')};
 /* Candidates & profile pictures */
@@ -596,8 +609,8 @@ const okEv=c=>c.evals.filter(v=>v.st==='submitted'&&offOf(c,v.e)!=='conflict');
 const mkC=o=>LIVE?defG(o,{get sc(){return this.cr?Math.round(this.cr.reduce((a,v,i)=>a+v*W[i],0))/100:null}}):defG(Object.assign({evals:[],off:{}},o),{
   get a(){return okEv(this).length},set a(v){},
   get tot(){const i=sesi.findIndex(x=>x.n===this.s);return i<0?0:evs.filter(e=>e.ss.includes(i)&&!offOf(this,e.e)&&(evOf(this,e.e)||{}).st!=='excluded').length},
-  get cr(){const l=okEv(this);return l.length?W.map((_,k)=>Math.round(l.reduce((a,v)=>a+v.v[k],0)/l.length)):null},set cr(v){},
-  get sc(){const l=okEv(this);return l.length?Math.round(l.reduce((a,v)=>a+v.v.reduce((b,n,k)=>b+n*W[k],0),0)/l.length+1e-7)/100:null}});
+  get cr(){const l=okEv(this);return l.length?kOf(this).W.map((_,k)=>Math.round(l.reduce((a,v)=>a+v.v[k],0)/l.length)):null},set cr(v){},
+  get sc(){const l=okEv(this),w=kOf(this).W;return l.length?Math.round(l.reduce((a,v)=>a+v.v.reduce((b,n,k)=>b+n*w[k],0),0)/l.length+1e-7)/100:null}});
 /* Nilai contoh tiap penilai disusun supaya rata-ratanya sama dengan angka di daftar kandidat. Nilai Laras sama dengan data contoh aplikasi penilai */
 const SEED_E=[['rakapratama','mayaputri'],['dewilestari','intanpermata'],['intanpermata','arifsantoso'],['larasa','arifsantoso'],['larasa','rakapratama','bimasaputra']].map(l=>l.map(n=>n+'@contoh.id'));
 const LARAS={'Cabang Bandung Timur':[70,78,76,78,80],'Tas Daur Ulang Nusa':[92,90,84,85,82],'Aplikasi Antre Puskesmas':[86,84,88,82,84],'Panel Surya Lipat':[85,83,86,87,90]};
@@ -610,25 +623,48 @@ const cands=[
   ['Bagas Prasetyo','person',2,[80,72,81,80,75],1],['Cabang Bandung Timur','project',3,[68,80,74,78,78],2],['Salsa Ramadhani','person',2,[70,76,67,75,70],2],['Cabang Surabaya Barat','project',3,null,0],['Tas Daur Ulang Nusa','product',4,[92,92,83,84,84],3],['Aplikasi Antre Puskesmas','project',4,[87,83,87,83,83],3],['Panel Surya Lipat','product',4,[84,84,86,86,91],3]
 ].map(([n,t,si,cr,a])=>mkC({id:++cid,n,t,s:sesi[si].n,evals:LIVE?[]:seedEv(n,si,cr,a),img:''}));
 if(!LIVE)cands[4].evals.push({e:'arifsantoso@contoh.id',v:[78,70,80,80,75],st:'draft'});
-/* Nilai yang dikirim di simulasi aplikasi penilai (browser yang sama) ikut masuk ke dasbor simulasi */
-const PEN=['PT Sinar Logistik','Lintas Kargo Nusantara','Raka Wijaya','Maya Anindita','Bagas Prasetyo','Salsa Ramadhani','Cabang Bandung Timur','Cabang Surabaya Barat','Tas Daur Ulang Nusa','Aplikasi Antre Puskesmas','Panel Surya Lipat'],PEN_E={citra:'citraw@contoh.id',laras:'larasa@contoh.id'};
-const pullPen=()=>{if(LIVE)return[];let ev={};try{ev=(JSON.parse(localStorage.getItem('choosex-penilai-demo'))||{}).ev||{}}catch(e){}
-  const news=[];for(const k in ev){const [who,i]=k.split('-'),mail=PEN_E[who],c=cands.find(x=>x.n===PEN[+i]),r=ev[k];if(!mail||!c||!r||!['submitted','draft'].includes(r.status))continue;
-    const v=W.map((_,j)=>r.scores['c'+j]),full=v.every(n=>typeof n==='number'),old=evOf(c,mail),st=r.status==='submitted'&&full?'submitted':'draft',key=r.status+JSON.stringify(r.scores);
-    if(old&&old.key===key)continue;if(old&&old.st==='submitted'&&JSON.stringify(old.v)===JSON.stringify(v)){old.key=key;continue}
-    if(old)Object.assign(old,{v,st,key});else c.evals.push({e:mail,v,st,key});
-    const p=evs.find(e=>e.e===mail);if(p)p.st='acc';if(st==='submitted')news.push([p?p.n:mail,c])}
+/* Mode demo: isi simulasi Duta Mahasiswa menggantikan contoh umum */
+if(DUTA){evs.length=0;sesi.length=0;cands.length=0;acts.length=0;cid=0;
+  T.id.team=DUTA.org.id;T.en.team=DUTA.org.en;
+  DUTA.panel.forEach(([n,e])=>evs.push(mkE({n,e,ss:[0,1,2],st:'acc',d:0})));
+  DUTA.sessions.forEach(x=>sesi.push(mkS({n:x.n,k:'comp',s:x.s,due:x.due,j:DUTA.title,_crit:mkCrit(x.id,x.en,x.W)})));
+  DUTA.sessions.forEach((x,s)=>DUTA.people.forEach((n,p)=>cands.push(mkC({id:++cid,n,t:'person',s:x.n,img:'',evals:DUTA.sent(s,p).map(e=>({e:DUTA.panel[e][1],v:DUTA.score(s,p,e),st:'submitted'}))}))));
+  acts.push(['SU','Sari Utami','done','Unjuk Bakat','19:42'],['HP','Hadi Prasetyo','done','Unjuk Bakat','19:41'],['NP','Nara Putri','act','Unjuk Bakat','19:00'],['NP','Nara Putri','fin','Wawancara','16:30']);
+  for(const k in DAYS)DAYS[k]={};DAYS.final={17:40,19:24};try{localStorage.getItem(NS+'title')||localStorage.setItem(NS+'title',JSON.stringify(DUTA.title))}catch(e){}}
+/* Mode demo: semua isi simulasi disimpan di browser ini, jadi acara yang dibuat pengunjung tidak hilang saat halaman dimuat ulang
+   dan bisa langsung dinilai di aplikasi penilai. Salinan yang lebih tua dari 7 hari dibuang karena tenggatnya sudah basi */
+const ST=NS+'data',ME=DUTA?DUTA.me:'citraw@contoh.id';let stJ='',stAud=null;
+const packSt=()=>JSON.stringify({v:1,me:ME,cid,
+  sesi:sesi.map(x=>({n:x.n,k:x.k,s:x.s,due:x.due||'',t0:x.t0,j:x.j,rev:x.rev,quo:x.quo,ties:x.ties,nm:critOf(x).nm,W:critOf(x).W,...(window.CXpages?CXpages.meta(x):x.m0)})),
+  cands:cands.map(({id,n,t,s,desc,img,evals,off})=>({id,n,t,s,desc,img,evals,off})),
+  evs:evs.map(({n,e,ss,st})=>({n,e,ss,st})),staff:window.CX&&CX.staff.length?CX.staff:null,acts:acts.slice(0,30),aud:window.CXpages?CXpages.aud():stAud});
+const saveSt=()=>{if(LIVE||window.CXRESET)return;const j=packSt();if(j===stJ)return;stJ=j;try{localStorage.setItem(ST,JSON.stringify({at:Date.now(),d:j}))}catch(e){}};
+const loadSt=()=>{let o,d;try{o=JSON.parse(localStorage.getItem(ST));if(!o||Date.now()-o.at>7*864e5)return false;d=JSON.parse(o.d);if(d.v!==1||!Array.isArray(d.cands))return false}catch(e){return false}
+  stJ=o.d;cid=d.cid;stAud=d.aud;const put=(l,n)=>l.splice(0,l.length,...n);
+  put(sesi,d.sesi.map(({nm,W:w,code,exp,vis,...x})=>mkS({...x,_crit:mkCrit(nm.id,nm.en,w),m0:{code,exp,vis}})));put(evs,d.evs.map(mkE));put(cands,d.cands.map(mkC));put(acts,d.acts);
+  if(window.CX)d.staff&&put(CX.staff,d.staff);else stStaff=d.staff;return true};
+let stStaff=null;if(!LIVE)loadSt();
+/* Nilai yang dikirim di simulasi aplikasi penilai (browser yang sama) ikut masuk ke dasbor simulasi.
+   Kuncinya email penilai yang dirapikan ditambah nomor kandidat, bentuknya sama dengan penilai/data.js */
+const slug=m=>m.replace(/[^a-z0-9]/gi,'_');
+const pullPen=()=>{if(LIVE)return[];let ev={};try{ev=(JSON.parse(localStorage.getItem(NS+'nilai'))||{}).ev||{}}catch(e){}
+  const news=[];for(const k in ev){const p=k.lastIndexOf('-'),who=evs.find(e=>slug(e.e)===k.slice(0,p)),c=cands.find(x=>x.id===+k.slice(p+1)),r=ev[k];if(!who||!c||!r||!['submitted','draft'].includes(r.status))continue;
+    const v=kOf(c).W.map((_,j)=>r.scores['c'+j]),full=v.every(n=>typeof n==='number'),old=evOf(c,who.e),st=r.status==='submitted'&&full?'submitted':'draft',key=r.status+r.version+JSON.stringify(r.scores);
+    if(old&&old.key===key)continue;
+    if(old)Object.assign(old,{v,st,key});else c.evals.push({e:who.e,v,st,key});
+    who.st='acc';if(st==='submitted')news.push([who.n,c])}
   return news};
 pullPen();
 /* Mode live: data contoh dikosongkan, lalu diisi dari Supabase oleh cx-live.js */
 if(LIVE){evs.length=0;sesi.length=0;cands.length=0;acts.length=0;for(const k in DAYS)DAYS[k]={}}
 const ppHTML=(c,edit)=>`<span class="pp" style="background:${c.img?'#0a0d14':`linear-gradient(135deg,${hueOf(c.n)},#101828)`}" role="img" aria-label="${esc(L('ppA')(c.n))}">${c.img?`<img src="${c.img}" alt="">`:esc(initials(c.n))}${edit?`<span class="chg" aria-hidden="true">${L('chg')}</span><input type="file" accept="image/jpeg,image/png,image/webp" data-c="${c.id}" aria-label="${esc(L('chgA')(c.n))}">`:''}</span>`;
+/* Peringkat hanya bermakna di dalam satu sesi: sesi aktif yang paling banyak nilainya, atau sesi terakhir yang punya nilai */
 const drawCands=()=>{
-  const top=W.indexOf(Math.max(...W)),list=[...cands].sort((a,b)=>(b.sc??-1)-(a.sc??-1)||(b.cr?b.cr[top]:0)-(a.cr?a.cr[top]:0));
+  const topC=c=>{const w=kOf(c).W;return c.cr?c.cr[w.indexOf(Math.max(...w))]||0:0},best=(()=>{const n=sesi.map(x=>(x.s==='on'?1e6:0)+cands.filter(c=>c.s===x.n&&c.cr).length).map(v=>v%1e6?v:0);return sesi[n.indexOf(Math.max(...n))]})(),list=cands.filter(c=>best&&c.s===best.n).map(c=>[c,c.sc??-1]).sort((a,b)=>b[1]-a[1]||(b[1]>=0?topC(b[0])-topC(a[0]):0)).map(x=>x[0]);
   let r=0,prev=null,shown=0;
   let tm='tie2';try{tm=(JSON.parse(localStorage.getItem(NS+'settings'))||{}).tie||'tie2'}catch(e){}
   $('cands').innerHTML=list.slice(0,4).map(c=>{shown++;if(c.sc!==prev||tm==='tie2'){r=shown;prev=c.sc}
-    return `<div class="ctile" role="button" tabindex="0" data-open="cand" data-id="${c.id}">${ppHTML(c,0)}<div class="cinfo"><b>${esc(c.n)}</b><small>${L('t_'+c.t)}</small><small>${esc(c.s)}</small></div><div class="sc">${c.sc!=null?`<b>${fN(c.sc)}</b><small>${L(sesi.some(x=>x.n===c.s&&x.s==='final')?'finS':'prov')}</small><span class="rank">${L('rank')(r)}</span>`:`<small>${L('noScore')}</small>`}</div></div>`}).join('');
+    return `<div class="ctile" role="button" tabindex="0" data-open="cand" data-id="${c.id}">${ppHTML(c,0)}<div class="cinfo"><b>${esc(c.n)}</b><small>${esc(c.s)}</small></div><div class="sc">${c.sc!=null?`<b>${fN(c.sc)}</b><small>${L(sesi.some(x=>x.n===c.s&&x.s==='final')?'finS':'prov')}</small><span class="rank">${L('rank')(r)}</span>`:`<small>${L('noScore')}</small>`}</div></div>`}).join('');
 };
 /* Read, validate and crop a photo to a 256px square */
 const readPhoto=file=>new Promise((ok,no)=>{
@@ -661,23 +697,21 @@ formC.addEventListener('submit',e=>{e.preventDefault();const n=$('cNama').value.
 
 /* Tindakan di mode demo ikut tercatat di Aktivitas Terbaru dan halaman Audit. Mode live dicatat server */
 function logD(kind,ses,txt,det){if(LIVE)return;acts.unshift(['NP','Nara Putri',txt,ses,'now']);acts.splice(30);window.CXpages&&CXpages.log(kind,ses,txt,det)}
-/* Kriteria per sesi. Mode demo memakai satu susunan kriteria untuk semua sesi contoh */
-const critOf=s=>s&&s._crit||{N:L('w'),W,C:WC};
 /* Criteria editor: name, weight with steppers. Live mode edits one session at a time */
 const dlgW=$('dlgW'),W_MAX=12;let draft=[],wIdx=-1;
-const wPal=[C.blue,C.violet,C.orange,C.amber,C.green,'#1fb8a6','#e0527a','#8fb4ff'],wCol=i=>wPal[i%wPal.length],wSum=()=>draft.reduce((a,x)=>a+x.w,0),wLocked=()=>!!(LIVE&&sesi[wIdx]&&sesi[wIdx]._lock);
+const wPal=[C.blue,C.violet,C.orange,C.amber,C.green,'#1fb8a6','#e0527a','#8fb4ff'],wCol=i=>wPal[i%wPal.length],wSum=()=>draft.reduce((a,x)=>a+x.w,0),wLocked=()=>!!(LIVE&&sesi[wIdx]&&sesi[wIdx]._lock),wAny=()=>!LIVE&&!!sesi[wIdx]&&cands.some(c=>c.s===sesi[wIdx].n&&c.evals.length);
 const wHead=()=>{const sum=wSum(),ok=sum===100;
   $('wTot').textContent=sum+'%';$('wTotOk').textContent=ok?L('valid'):L('must');$('wTotOk').classList.toggle('bad',!ok);
   $('wPrev').innerHTML=draft.map((x,i)=>x.w?`<i style="background:${wCol(i)};flex-grow:${x.w}"></i>`:'').join('')};
 const wPaint=()=>{wHead();const lock=wLocked();
   draft.forEach((x,i)=>{const r=$('wRows').children[i];r.querySelector('[data-w]').value=x.w;r.querySelector('[data-d="-1"]').disabled=lock||x.w<=0;r.querySelector('[data-d="1"]').disabled=lock||x.w>=100})};
-const wDraw=()=>{const lock=wLocked(),dis=lock?' disabled':'',rm=LIVE&&!lock&&draft.length>1;
+const wDraw=()=>{const lock=wLocked(),dis=lock?' disabled':'',rm=!wAny()&&!lock&&draft.length>1;
   $('wRows').innerHTML=draft.map((x,i)=>{const n=esc(x.n||L('wName')(i+1));return `<div class="wrow${rm?' rm':''}"><span class="nm"><i style="background:${wCol(i)}"></i><input data-n maxlength="80" autocomplete="off" aria-label="${L('wName')(i+1)}" value="${esc(x.n)}"${dis}></span><span class="stepper"><button type="button" data-d="-1" aria-label="${L('dec')} ${n}">−</button><input type="number" min="0" max="100" inputmode="numeric" data-w aria-label="${n} (%)" value="${x.w}"${dis}><button type="button" data-d="1" aria-label="${L('inc')} ${n}">+</button></span>${rm?`<button type="button" class="del" data-del aria-label="${L('wDel')} ${n}">${L('wDel')}</button>`:''}</div>`}).join('');
-  $('wLock').hidden=!lock;$('saveW').disabled=lock;$('wAddWrap').hidden=!LIVE||lock||draft.length>=W_MAX;$('errW').textContent='';wPaint()};
+  $('wLock').hidden=!lock;$('saveW').disabled=lock;$('wAddWrap').hidden=wAny()||lock||draft.length>=W_MAX;$('errW').textContent='';wPaint()};
 const wLoad=i=>{wIdx=i;const c=critOf(sesi[i]);draft=c.W.map((w,k)=>({id:c.ids?c.ids[k]:null,n:c.N[k],w}));wDraw()};
 const editW=i=>{if(LIVE&&!sesi.length){toast({type:'error',title:L('noSes'),desc:L('noSesP')});return}
-  if(!(i>=0))i=Math.max(0,LIVE&&window.CXlive?sesi.findIndex(x=>x._id===CXlive.focus()):0);
-  $('wSesWrap').hidden=!LIVE;if(LIVE)$('wSes').innerHTML=sesi.map((x,k)=>`<option value="${k}"${k===i?' selected':''}>${esc(x.n)}</option>`).join('');
+  if(!sesi.length)return;if(!(i>=0))i=Math.max(0,sesi.indexOf(focusS()));
+  $('wSesWrap').hidden=false;$('wSes').innerHTML=sesi.map((x,k)=>`<option value="${k}"${k===i?' selected':''}>${esc(x.n)}</option>`).join('');
   wLoad(i);dlgW.showModal()};
 $('editW').addEventListener('click',()=>editW());
 $('wSes').addEventListener('change',e=>wLoad(+e.target.value));
@@ -695,8 +729,8 @@ $('formW').addEventListener('submit',async e=>{e.preventDefault();if(wLocked())r
   if(bad>=0)return fail(L('eWN'),bad);if(dup>=0)return fail(L('eWD'),dup);if(sum!==100)return fail(L('eW')(sum),-1);
   const desc=rows.map(x=>`${x.n} ${x.w}%`).join(', ');
   if(LIVE){const b=$('saveW');b.disabled=true;try{await CXlive.saveCrit(sesi[wIdx]._id,rows);dlgW.close();toast({type:'success',title:L('wSaved'),desc})}catch(x){fail(CXlive.msg(x),-1)}finally{b.disabled=false}return}
-  rows.forEach((x,i)=>{if(x.n!==L('w')[i])T.id.w[i]=T.en.w[i]=x.n});
-  W.splice(0,W.length,...rows.map(x=>x.w));logD('session',sesi[wIdx]?sesi[wIdx].n:'',{id:'mengubah kriteria',en:'changed the criteria'},{id:desc,en:desc});window.CX.redraw();dlgW.close();toast({type:'success',title:L('wSaved'),desc})});
+  {const o=critOf(sesi[wIdx]);sesi[wIdx]._crit=mkCrit(...['id','en'].map(l=>rows.map(x=>{const k=o.N.indexOf(x.n);return k>=0&&o.nm?o.nm[l][k]:x.n})),rows.map(x=>x.w))}
+  logD('session',sesi[wIdx]?sesi[wIdx].n:'',{id:'mengubah kriteria',en:'changed the criteria'},{id:desc,en:desc});window.CX.redraw();dlgW.close();toast({type:'success',title:L('wSaved'),desc})});
 
 /* Session detail + slide to finalize */
 const dlgS=$('dlgS'),sl=$('slide'),knob=$('knob');let cur=null;
@@ -715,7 +749,7 @@ const maxX=()=>sl.clientWidth-50;
 function setPos(f){f=Math.max(0,Math.min(1,f));knob.style.transform=`translateX(${f*maxX()}px)`;sl.querySelector('.fill').style.width=`calc(${f*100}% - ${f*50}px + 45px)`;if(!f)sl.querySelector('.fill').style.width='0';knob.setAttribute('aria-valuenow',Math.round(f*100))}
 const finish=()=>{const x=cur;x.s='final';sl.classList.add('done');setPos(1);$('slideLbl').textContent=L('finalized');knob.disabled=true;
   $('sPill').className='pill p-final';$('sPill').textContent=L('final');
-  logD('final',x.n,{id:'memfinalkan hasil sesi',en:'finalized the session results'});drawSesi();drawActs();hook();
+  logD('final',x.n,{id:'memfinalkan hasil sesi',en:'finalized the session results'});window.CX.redraw();
   toast({type:'success',title:L('finToast'),desc:x.n});setTimeout(()=>dlgS.close(),900)};
 let sx=0,fr=0;
 knob.addEventListener('pointerdown',e=>{if(knob.disabled)return;knob.setPointerCapture(e.pointerId);sl.classList.add('drag');sx=e.clientX});
@@ -770,16 +804,19 @@ form.addEventListener('submit',e=>{
   if(!(target>=1&&target<=999)){$('fMore').open=true;$('err').textContent=L('e2');$('fTarget').focus();return}
   if(!judul){$('fMore').open=true;$('err').textContent=L('e3');$('fCustom').focus();return}
   if(sesi.some(x=>x.n.toLowerCase()===nama.toLowerCase())){$('err').textContent=L('eDup');$('fNama').focus();return}
-  sesi.push(mkS({n:nama,k:$('fKat').value,s:'draft',t0:target,due:$('fTgl').value,j:judul}));
+  sesi.push(mkS({n:nama,k:$('fKat').value,s:'draft',t0:target,due:$('fTgl').value,j:judul,...(LIVE?{}:{_crit:baseCrit()})}));
   logD('session',nama,{id:'membuat sesi baru',en:'created a new session'});
   window.CX.redraw();
   dlg.close();window.CXmulai&&CXmulai.show();form.reset();$('customWrap').hidden=true;
   setupOn()||toast({type:'success',title:L('saved'),desc:nama});
 });
 
-addEventListener('storage',e=>{if(LIVE||e.key!=='choosex-penilai-demo')return;const l=pullPen();window.CX.redraw();window.CXpages&&CXpages.render();
+addEventListener('storage',e=>{if(LIVE)return;
+  /* Tab dasbor lain mengubah isi simulasi: pakai versi terbaru supaya tidak saling menimpa */
+  if(e.key===ST&&e.newValue&&!document.querySelector('dialog[open]')&&loadSt()){window.CXpages&&CXpages.stale();drawAll();return}
+  if(e.key!==NS+'nilai')return;const l=pullPen();if(!l.length&&!e.newValue)return;window.CX.redraw();window.CXpages&&CXpages.render();
   l.forEach(([w,c])=>{acts.unshift([initials(w),w,'done',c.s,'now']);window.CXpages&&CXpages.log('submit',c.s,{id:'mengajukan penilaian '+c.n,en:'submitted the evaluation for '+c.n},null,w);toast({type:'success',title:w+' '+L('acts').done,desc:c.n})});if(l.length)drawActs()});
-window.CX={staff:[],log:logD,evOf,offOf,addCands:list=>{cands.forEach(c=>delete c.fresh);list.forEach(o=>cands.push(mkC({id:++cid,cr:null,a:0,img:'',fresh:true,...o})));window.CX.redraw()},live:LIVE,mkS,mkC,drawAll:()=>drawAll(),setDays:o=>{for(const k in DAYS)DAYS[k]=o[k]||{}},L,get lang(){return lang},T,sesi,cands,acts,evs,mkE,W,WC,C,toast,esc,ppHTML,ticks,fD,fS,fN,decN,initials,hueOf,readPhoto,openS,parseD,
+window.CX={mkCrit,staff:stStaff||[],demoStaff:!stStaff&&!DUTA,duta:!!DUTA,savedAud:()=>stAud,focusS,log:logD,evOf,offOf,addCands:list=>{cands.forEach(c=>delete c.fresh);list.forEach(o=>cands.push(mkC({id:++cid,cr:null,a:0,img:'',fresh:true,...o})));window.CX.redraw()},live:LIVE,mkS,mkC,drawAll:()=>drawAll(),setDays:o=>{for(const k in DAYS)DAYS[k]=o[k]||{}},L,get lang(){return lang},T,sesi,cands,acts,evs,mkE,W,WC,C,toast,esc,ppHTML,ticks,fD,fS,fN,decN,initials,hueOf,readPhoto,openS,parseD,
   newSession:()=>$('newBtn').click(),addCand:i=>{$('addC').click();if(i>=0&&dlgC.open)$('cSesi').value=String(i)},editW,critOf,
   redraw:()=>{drawStats();drawSesi();drawCands();drawActs();drawW();window.CXui&&window.CXui.render();window.CXkelola&&CXkelola.count();window.CXpages&&CXpages.snap();hook()},drawStatic,build,SERK};
 drawAll();

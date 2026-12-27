@@ -1,6 +1,6 @@
 /* chooseX: halaman hasil untuk penonton dan presenter
    Live: sesi dan izin ditentukan server lewat cx_results, halaman ini hanya menampilkan. Diperbarui lewat realtime tabel sessions
-   Demo: membaca salinan yang ditulis dasbor simulasi (choosex-demo-hasil) */
+   Demo: membaca salinan yang ditulis dasbor simulasi (kunci hasil) */
 (function () {
   'use strict';
   var LIVE = CXDB.live, view = document.getElementById('view'), out = document.getElementById('out');
@@ -42,12 +42,12 @@
         items: (r.items || []).map(function (i) { return { id: i.object_id, n: i.name, score: i.score, rank: i.rank, done: i.done, tot: i.assigned, img: photos[ph[i.object_id]] || '', cr: x[0].map(function (c) { return i.criteria[c.id]; }) }; }) };
     }
   };
-  var read = function () { try { return JSON.parse(localStorage.getItem('choosex-demo-hasil')); } catch (e) { return null; } };
+  var read = function () { try { return JSON.parse(localStorage.getItem(CXDB.ns + 'hasil')); } catch (e) { return null; } };
   var demo = {
     /* Dasbor simulasi yang belum pernah dibuka dimuat sekali di belakang layar supaya datanya selalu satu sumber */
     async list() {
       var d = read();
-      if (!d) { var f = document.createElement('iframe'); f.hidden = true; f.src = '../admin-dashboard/index.html?demo'; document.body.appendChild(f);
+      if (!d) { var f = document.createElement('iframe'); f.hidden = true; f.src = '../admin-dashboard/index.html?' + CXDB.q; document.body.appendChild(f);
         for (var i = 0; i < 60 && !(d = read()); i++) await new Promise(function (r) { setTimeout(r, 200); });
         f.remove(); if (!d) throw new Error('NETWORK'); }
       return d.sessions.filter(function (s) { return s.status !== 'draft'; }).map(function (s) { return { id: s.title, title: s.title, org: d.org, dec: d.dec }; });
@@ -119,7 +119,7 @@
     S.cur = S.list.find(function (x) { return x.id === e.target.value; }); S.r = null; S.open = {}; history.replaceState(null, '', location.search + '#' + encodeURIComponent(S.cur.id)); draw(); show();
   });
   view.addEventListener('toggle', function (e) { if (e.target.dataset && e.target.dataset.id) S.open[e.target.dataset.id] = e.target.open; }, true);
-  addEventListener('storage', function (e) { if (!LIVE && e.key === 'choosex-demo-hasil' && S.st === 'ok') start(); });
+  addEventListener('storage', function (e) { if (!LIVE && e.key === CXDB.ns + 'hasil' && S.st === 'ok') start(); });
   draw();
   start().then(function () {
     if (!LIVE || !sb) return;

@@ -51,3 +51,4 @@ dialog.ntf{position:fixed;margin:0;inset:66px 24px auto auto;width:min(360px,cal
 .kt{flex-wrap:wrap}.person small.tie{display:block}
 #notif .count span+span{display:none}
 @media(max-width:900px){#notif:has(.count:not([hidden]))::before{content:none}#notif .count span{display:none}#notif .count span+span{display:inline}}
+.dupv{display:flex!important;flex-direction:row!important;align-items:center;gap:9px}.dupv input{width:16px;height:16px;min-height:0;flex:none;accent-color:#2f6bff}

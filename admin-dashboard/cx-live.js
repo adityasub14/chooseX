@@ -333,8 +333,9 @@
     X.sesi.forEach(function (x) {
       if (!x._id) {
         ops.push(async function () {
-          var tpl = focusCrit.map(function (c) { return { name: c.name, weight: Number(c.weight) }; });
-          await CXDB.rpc('cx_create_session', { p_org: S.org, p_title: x.n, p_category: x.k, p_evaluator_title: x.j || null,
+          var tpl = x._tpl || focusCrit.map(function (c) { return { name: c.name, weight: Number(c.weight) }; });
+          /* Id dari server langsung dipakai, supaya kandidat hasil duplikat bisa disimpan dalam kiriman yang sama */
+          x._id = await CXDB.rpc('cx_create_session', { p_org: S.org, p_title: x.n, p_category: x.k, p_evaluator_title: x.j || null,
             p_target: x.t0 || null, p_due: x.due || null, p_criteria: tpl.length ? tpl : baseCrit() });
         });
         return;
@@ -356,7 +357,7 @@
       if (!c._id) {
         if (bulk.indexOf(c) < 0) ops.push(async function () {
           var s = sessionByName(c.s); if (!s) throw new Error('SESSION_NOT_FOUND');
-          var r = await S.sb.from('evaluation_objects').insert({ session_id: s._id, org_id: S.org, name: c.n, kind: c.t, description: c.desc || '' }).select('id').single();
+          var r = await S.sb.from('evaluation_objects').insert({ session_id: s._id, org_id: S.org, name: c.n, kind: c.t, description: c.desc || '', sort_order: X.cands.filter(function (o) { return o.s === c.s; }).indexOf(c) }).select('id').single();
           if (r.error) CXDB.fail(r.error);
           if (c.img && c.img.indexOf('data:') === 0) await uploadPhoto(r.data.id, s._id, c.img);
         });

@@ -43,7 +43,7 @@ id:{
  invMsg:(n,o,r,ss,l,e)=>`Halo ${n},\n\n${o} mengundang kamu menjadi ${r} di sesi ${ss.join(', ')}\n\nBuka tautan ini untuk mulai menilai:\n${l}\n\nMasuk atau daftar dengan email ${e}, tautan berlaku 7 hari`,
  session:'Sesi',prov:'Sementara',fin:'Final',visibility:'Visibilitas hasil',vPriv:'Privat',vLive:'Langsung',vFinal:'Final saja',
  vPrivD:'Hanya admin dan pengguna berwenang',vLiveD:'Hasil sementara terlihat oleh penonton yang diizinkan, penilai baru melihatnya setelah final',visOk:'Visibilitas hasil disimpan',vFinalD:'Hasil dipublikasikan setelah finalisasi',
- present:'Mode presentasi',thRank:'Peringkat',thCand:'Kandidat',thScore:'Skor berbobot',thCrit:'Per kriteria',thSub:'Pengajuan',
+ present:'Mode presentasi',vRank:'Peringkat',vStage:'Panggung',stNow:'Sedang tampil',stOrd:(a,b)=>`Peserta ke ${a} dari ${b}`,stNext:n=>`Berikutnya ${n}`,stLast:'Peserta terakhir',stWait:'Menunggu nilai panelis',stIn:(a,b)=>`${a} dari ${b} penilai sudah mengirim`,stProv:'Skor sementara',stFull:'Skor',stPrev:'Peserta sebelumnya',stNextB:'Peserta berikutnya',stNone:'Belum ada peserta di sesi ini',gab:'Gabungan beberapa sesi',gabT:'Hasil Gabungan',gabS:'Sesi yang digabung',gabP:'Peserta dicocokkan dari namanya, jadi tulis nama yang sama di setiap sesi',gabW:n=>`Bobot ${n}`,gabE:n=>`Total bobot sekarang ${n}%, harus tepat 100%`,gabMin:'Pilih minimal dua sesi',gabNo:'Belum ada peserta yang dinilai di semua sesi terpilih',gabTot:'Skor gabungan',gabPart:'Belum lengkap',gabPartN:(a,b)=>`${a} dari ${b} sesi`,gabX:'Unduh Excel',thRank:'Peringkat',thCand:'Kandidat',thScore:'Skor berbobot',thCrit:'Per kriteria',thSub:'Pengajuan',
  tieNote:m=>m==='tie1'?'Seri, peringkat bersama':m==='tie3'?'Seri, menunggu keputusan admin':'Seri, dipisah kriteria berbobot tertinggi',sharedRank:'Peringkat bersama',
  rulesT:'Aturan perhitungan',
  rule1:'Skor tiap penilai dihitung berbobot, jumlah (skor kriteria x bobot) dibagi 100, dan total bobot wajib 100%',
@@ -105,7 +105,7 @@ en:{
  invMsg:(n,o,r,ss,l,e)=>`Hello ${n},\n\n${o} invited you as ${r} for ${ss.join(', ')}\n\nOpen this link to start evaluating:\n${l}\n\nLog in or sign up with ${e}, the link is valid for 7 days`,
  session:'Session',prov:'Provisional',fin:'Final',visibility:'Result visibility',vPriv:'Private',vLive:'Live',vFinal:'Final only',
  vPrivD:'Only admins and authorized users',vLiveD:'Provisional results visible to permitted viewers, evaluators see them once final',visOk:'Result visibility saved',vFinalD:'Results published after finalization',
- present:'Presentation mode',thRank:'Rank',thCand:'Candidate',thScore:'Weighted score',thCrit:'Per criterion',thSub:'Submissions',
+ present:'Presentation mode',vRank:'Ranking',vStage:'Stage',stNow:'On stage now',stOrd:(a,b)=>`Participant ${a} of ${b}`,stNext:n=>`Up next ${n}`,stLast:'Last participant',stWait:'Waiting for the scores',stIn:(a,b)=>`${a} of ${b} evaluators submitted`,stProv:'Provisional score',stFull:'Score',stPrev:'Previous participant',stNextB:'Next participant',stNone:'No participants in this session yet',gab:'Several sessions combined',gabT:'Combined Results',gabS:'Sessions to combine',gabP:'Participants are matched by name, so use the same name in every session',gabW:n=>`Weight of ${n}`,gabE:n=>`Total weight is ${n}%, it must be exactly 100%`,gabMin:'Choose at least two sessions',gabNo:'No participant has scores in every chosen session yet',gabTot:'Combined score',gabPart:'Incomplete',gabPartN:(a,b)=>`${a} of ${b} sessions`,gabX:'Download Excel',thRank:'Rank',thCand:'Candidate',thScore:'Weighted score',thCrit:'Per criterion',thSub:'Submissions',
  tieNote:m=>m==='tie1'?'Tied, shared rank':m==='tie3'?'Tied, awaiting an admin decision':'Tied, separated by the highest-weight criterion',sharedRank:'Shared rank',
  rulesT:'Calculation rules',
  rule1:'Each evaluator score is weighted, the sum of (criterion score x weight) divided by 100, and weights must total 100%',
@@ -151,12 +151,11 @@ const S={sesi:{q:'',f:'all',sort:{k:'due',d:1},v:'tabel'},kand:{q:'',s:'all',ty:
 
 /* ---------- Data tambahan / extra sample data ---------- */
 const meta=new Map();
-const sMeta=x=>{if(!meta.has(x.n)){const r=seed(x.n);meta.set(x.n,{code:mkCode(r),exp:new Date(Date.now()+(6+Math.floor(r()*18))*36e5),vis:'live'})}return meta.get(x.n)};
+const sMeta=x=>{if(!meta.has(x.n)){const r=seed(x.n);const m0=x.m0||{};meta.set(x.n,{code:m0.code||mkCode(r),exp:m0.exp?new Date(m0.exp):new Date(Date.now()+(6+Math.floor(r()*18))*36e5),vis:m0.vis||'live'})}return meta.get(x.n)};
 /* Mode live: kode asli dibuat server saat dialog Kode & QR dibuka, jadi tabel tidak menampilkan kode karangan */
 const codeOf=x=>X.live?(window.CXlive&&CXlive.known(x))||t('codeNew'):sMeta(x).code;
 /* Daftar penilai dipakai bersama dengan Beranda (X.evs). Jumlah tugas dihitung dari kandidat di setiap sesi */
-const EV=X.evs;if(!X.live){const sv=store.get('evaluators2',null);if(Array.isArray(sv)&&sv.length)EV.splice(0,EV.length,...sv.map(o=>X.mkE({n:o.n,e:o.e,ss:o.ss||[],st:o.st,d:o.d||0})))}
-const saveEV=()=>{if(!X.live)store.set('evaluators2',EV.map(({n,e,ss,st,d})=>({n,e,ss,st,d})));X.redraw()};
+const EV=X.evs,saveEV=()=>X.redraw();
 const AUD=[
  [0,'09:42','RP','Raka Pratama','score','Seleksi Vendor Logistik',{id:'mengubah skor PT Sinar Logistik',en:'changed the score for PT Sinar Logistik'},{id:'Kualitas layanan 82 \u2192 86',en:'Service quality 82 \u2192 86'}],
  [0,'09:40','RP','Raka Pratama','submit','Seleksi Vendor Logistik',{id:'mengajukan penilaian Lintas Kargo Nusantara',en:'submitted the evaluation for Lintas Kargo Nusantara'},{id:'Skor berbobot 82,15',en:'Weighted score 82,15'}],
@@ -170,6 +169,12 @@ const AUD=[
  [3,'10:02','BS','Bima Saputra','score','Kompetisi Inovasi Produk',{id:'menyimpan draf penilaian',en:'saved an evaluation draft'},{id:'Disimpan otomatis',en:'Saved automatically'}],
  [3,'09:12','NP','Nara Putri','session','Kompetisi Inovasi Produk',{id:'membuat sesi baru',en:'created a new session'},{id:'Sebutan penilai: Juri',en:'Evaluator title: Judge'}]
 ];
+if(X.duta)AUD.splice(0,AUD.length,
+ [0,'19:42','SU','Sari Utami','submit','Unjuk Bakat',{id:'mengajukan penilaian Elvira Natasya',en:'submitted the evaluation for Elvira Natasya'},{id:'',en:''}],
+ [0,'19:41','HP','Hadi Prasetyo','submit','Unjuk Bakat',{id:'mengajukan penilaian Elvira Natasya',en:'submitted the evaluation for Elvira Natasya'},{id:'',en:''}],
+ [0,'19:00','NP','Nara Putri','session','Unjuk Bakat',{id:'mengaktifkan sesi',en:'activated the session'},{id:'Status Draf \u2192 Aktif',en:'Status Draft \u2192 Active'}],
+ [2,'16:30','NP','Nara Putri','final','Wawancara',{id:'memfinalkan hasil sesi',en:'finalized the session results'},{id:'40 dari 40 penilaian lengkap, hasil dikunci',en:'40 of 40 evaluations complete, results locked'}]);
+if(!X.live&&X.savedAud())AUD.splice(0,AUD.length,...X.savedAud());
 const REP=store.get('reports',[]);
 
 /* ---------- Halaman: Sesi Penilaian ---------- */
@@ -232,7 +237,7 @@ async function openCode(i){
   dlgCode.querySelector('[data-x]').onclick=()=>dlgCode.close();
   dlgCode.querySelector('[data-cp]').onclick=()=>copy(m.code,t('copied'));
   const rv=dlgCode.querySelector('[data-rv]');if(rv)rv.onclick=async()=>{if(X.live&&window.CXlive){try{m=await CXlive.code(x,true)}catch(e){toast({type:'error',title:CXlive.msg(e),desc:x.n});return}}else{m.code=rndCode();m.exp=new Date(Date.now()+store.get('settings',DEF).exp*36e5)}paint();toast({type:'success',title:t('revokedT'),desc:t('revokedD')(m.code,SET.exp)});if(route()==='sesi')pSesi()};
-  loadQR().then(()=>{const b=$('qr');if(!b)return;b.innerHTML='';new QRCode(b,{text:new URL((window.CXDB&&CXDB.demo?'../penilai/?demo&kode=':'../auth/?kode=')+m.code,location.href).href,width:192,height:192,colorDark:'#0a0d14',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}).catch(()=>{const b=$('qr');if(b){b.textContent=t('qrFail');b.style.cssText='color:#0a0d14;font-size:13px;text-align:center;padding:16px'}});
+  loadQR().then(()=>{const b=$('qr');if(!b)return;b.innerHTML='';new QRCode(b,{text:new URL((window.CXDB&&CXDB.demo?'../penilai/?'+CXDB.q+'&kode=':'../auth/?kode=')+m.code,location.href).href,width:192,height:192,colorDark:'#0a0d14',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}).catch(()=>{const b=$('qr');if(b){b.textContent=t('qrFail');b.style.cssText='color:#0a0d14;font-size:13px;text-align:center;padding:16px'}});
  };
  paint();dlgCode.showModal();
 }
@@ -325,8 +330,8 @@ function openInv(row,pre,role='evaluator'){
   let link,mail=null;
   try{
    if(X.live){const r=await window.CXlive.invite({email:e,name:nm,role,sessions:await liveIds(ss.map(i=>list[i]))});link=r.link;if(m==='email')mail=await window.CXlive.inviteEmail(r.tokens)}
-   else if(see){const ex=X.staff.find(x=>x.e===e&&x.role===role);if(ex)ex.ss=[...new Set([...ex.ss,...ss])];else X.staff.unshift({n:nm,e,ss,role,st:'sent'});X.log('perm',list[ss[0]].n,{id:'mengundang '+nm,en:'invited '+nm},{id:P.id[role==='viewer'?'rView':'rPres'],en:P.en[role==='viewer'?'rView':'rPres']});link=new URL('../hasil/?demo',location.href).href}
-   else{X.log('perm',list[ss[0]].n,{id:'mengundang '+nm,en:'invited '+nm});const ex=EV.find(x=>x.e===e);if(ex){ex.ss=[...new Set([...ex.ss,...ss])];if(again)ex.st='sent'}else EV.unshift(X.mkE({n:nm,e,ss,st:'sent',d:0}));saveEV();link=new URL('../penilai/?demo',location.href).href}
+   else if(see){const ex=X.staff.find(x=>x.e===e&&x.role===role);if(ex)ex.ss=[...new Set([...ex.ss,...ss])];else X.staff.unshift({n:nm,e,ss,role,st:'sent'});X.log('perm',list[ss[0]].n,{id:'mengundang '+nm,en:'invited '+nm},{id:P.id[role==='viewer'?'rView':'rPres'],en:P.en[role==='viewer'?'rView':'rPres']});link=new URL('../hasil/?'+CXDB.q,location.href).href}
+   else{X.log('perm',list[ss[0]].n,{id:'mengundang '+nm,en:'invited '+nm});const ex=EV.find(x=>x.e===e);if(ex){ex.ss=[...new Set([...ex.ss,...ss])];if(again)ex.st='sent'}else EV.unshift(X.mkE({n:nm,e,ss,st:'sent',d:0}));saveEV();link=new URL('../penilai/?'+CXDB.q,location.href).href}
   }catch(x){busy=false;sb.disabled=false;sb.textContent=lbl;return err(window.CXlive?window.CXlive.msg(x):String(x.message||x))}
   if(location.hash==='#tim')pTim();
   if(form.isConnected)invDone({m,e,num,link,mail,msg:see?t('invMsgV')(nm,X.L('team'),ss.map(i=>list[i].n),link,e):t('invMsg')(nm,X.L('team'),T0,ss.map(i=>list[i].n),link,e),see,later:!see&&ss.some(i=>(X.sesi.find(x=>x.n===list[i].n)||list[i]).s!=='on')});
@@ -371,11 +376,53 @@ function rankList(sn){
  list.sort((a,b)=>a.r-b.r);
  return list;
 }
+/* ---------- Hasil gabungan ----------
+   Satu acara sering terdiri dari beberapa sesi dengan peserta yang sama. Skor akhir tiap sesi dikalikan bobot sesinya.
+   Peserta yang belum punya skor di semua sesi terpilih tidak ikut diperingkat. Pilihan sesi dan bobot disimpan di browser ini */
+const gKey=x=>x._id||x.n;
+const evenW=n=>Array.from({length:n},(_,i)=>Math.floor(100/n)+(i<100%n?1:0));
+function gabCfg(){
+ const sv=store.get('gabung',null),all=X.sesi;let k=sv&&Array.isArray(sv.k)?sv.k.filter(q=>all.some(x=>gKey(x)===q)):null;
+ if(!k){const by=new Map();X.cands.forEach(c=>{const q=c.n.trim().toLowerCase();by.set(q,(by.get(q)||new Set()).add(c.s))});
+  const sh=new Set();by.forEach(s=>s.size>1&&s.forEach(n=>sh.add(n)));const l=all.filter(x=>sh.has(x.n)),got=l.filter(x=>x.d>0);k=(got.length>1?got:l).map(gKey)}
+ const w=sv&&sv.w&&k.every(q=>Number.isFinite(sv.w[q]))&&k.length===Object.keys(sv.w).length?k.map(q=>sv.w[q]):evenW(k.length);
+ return{ss:k.map(q=>all.find(x=>gKey(x)===q)),w}}
+const saveGab=(ss,w)=>store.set('gabung',{k:ss.map(gKey),w:Object.fromEntries(ss.map((x,i)=>[gKey(x),w[i]]))});
+function gabList(g){
+ const m=new Map();g.ss.forEach((x,i)=>X.cands.forEach(c=>{if(c.s!==x.n)return;const q=c.n.trim().toLowerCase();if(!m.has(q))m.set(q,{c,per:g.ss.map(()=>null)});const o=m.get(q);o.per[i]=c.sc;if(c.img&&!o.c.img)o.c=c}));
+ const rows=[...m.values()],ok=rows.filter(o=>o.per.every(v=>v!=null)),part=rows.filter(o=>o.per.some(v=>v==null));
+ ok.forEach(o=>{o.w=Math.round(o.per.reduce((a,v,i)=>a+v*g.w[i],0)+1e-7)/100});ok.sort((a,b)=>b.w-a.w||a.c.n.localeCompare(b.c.n));
+ ok.forEach((o,i)=>{const p=ok[i-1];o.r=p&&p.w===o.w?p.r:i+1;o.shared=ok.some(y=>y!==o&&y.w===o.w)});
+ const sum=g.w.reduce((a,b)=>a+b,0);
+ return{ok:g.ss.length>1&&sum===100?ok:[],part,sum,fin:g.ss.length>1&&g.ss.every(x=>x.s==='final')}}
+const sesPick=()=>`<select id="hs" aria-label="${t('session')}">${X.sesi.map((x,i)=>`<option value="${i}"${!S.hasil.g&&i===S.hasil.s?' selected':''}>${esc(x.n)}</option>`).join('')}${X.sesi.length>1?`<option value="g"${S.hasil.g?' selected':''}>${t('gab')}</option>`:''}</select>`;
+const bindPick=()=>$('hs').addEventListener('change',e=>{S.hasil.g=e.target.value==='g';if(!S.hasil.g)S.hasil.s=+e.target.value;pHasil();$('hs').focus()});
+function pGab(){
+ const g=gabCfg(),r=gabList(g),bad=g.ss.length<2?t('gabMin'):r.sum!==100?t('gabE')(r.sum):'';
+ host.innerHTML=head(t('gabT'),r.ok.length?`<button class="btn ghost" data-act="gabx">${t('gabX')}</button><button class="btn" data-act="present">${t('present')}</button>`:'')+
+ `<section class="card"><div class="toolbar">${sesPick()}<span class="${r.fin?'badge-final':'badge-prov'}">${r.fin?t('fin'):t('prov')}</span></div>
+  <div class="gab"><h2>${t('gabS')}</h2><p>${t('gabP')}</p><div class="gabl">${X.sesi.map((x,i)=>{const k=g.ss.indexOf(x);return `<div class="gabi${k<0?'':' on'}"><label><input type="checkbox" data-gs="${i}"${k<0?'':' checked'}><span>${esc(x.n)}</span></label>${k<0?'':`<span class="gabw"><input type="number" min="1" max="100" inputmode="numeric" data-gw="${i}" value="${g.w[k]}" aria-label="${esc(t('gabW')(x.n))}">%</span>`}</div>`}).join('')}</div>
+  <p class="err" role="alert">${bad}</p></div>
+  ${bad?'':r.ok.length?`<div class="tscroll"><table class="tbl ranks"><thead><tr><th>${t('thRank')}</th><th>${t('thCand')}</th><th>${t('gabTot')}</th>${g.ss.map((x,i)=>`<th class="hide-sm">${esc(x.n)} ${g.w[i]}%</th>`).join('')}</tr></thead><tbody>${r.ok.map(o=>`<tr><td><div class="rk${o.r===1?' top':''}">${o.shared?'='+o.r:o.r}</div></td><td><div class="person">${X.ppHTML(o.c,0)}<div><b>${esc(o.c.n)}</b>${o.shared?`<small class="tie">${t('sharedRank')}</small>`:''}</div></div></td><td><span class="wscore">${nfx(o.w)}</span></td>${o.per.map(v=>`<td class="hide-sm">${nfx(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<div class="empty"><b>${t('gabNo')}</b></div>`}
+  ${!bad&&r.part.length?`<div class="gabp"><h2>${t('gabPart')}</h2><div class="chips">${r.part.map(o=>`<span class="chip">${esc(o.c.n)}, ${t('gabPartN')(o.per.filter(v=>v!=null).length,g.ss.length)}</span>`).join('')}</div></div>`:''}
+ </section>`;
+ bindPick();
+}
+/* Mengubah pilihan membagi rata bobot lagi, mengubah satu bobot membiarkan yang lain */
+host.addEventListener('change',e=>{const d=e.target.dataset;if(!d||d.gs==null&&d.gw==null)return;const g=gabCfg(),x=X.sesi[+(d.gs??d.gw)];
+ if(d.gs!=null){const ss=X.sesi.filter(s=>s===x?e.target.checked:g.ss.includes(s));saveGab(ss,evenW(ss.length))}
+ else saveGab(g.ss,g.w.map((w,i)=>g.ss[i]===x?Math.max(0,Math.min(100,Math.round(+e.target.value)||0)):w));
+ pGab();const n=host.querySelector(d.gs!=null?`[data-gs="${d.gs}"]`:`[data-gw="${d.gw}"]`);n&&n.focus()});
+function gabXls(){
+ const g=gabCfg(),r=gabList(g),H=s=>({v:s,s:1}),num=v=>v==null?'':{v,s:2};
+ saveAs(CXreport.xlsx([{name:t('gabT').slice(0,31),w:[12,36,18,...g.ss.map(()=>20)],freeze:1,rows:[[t('thRank'),t('thCand'),t('gabTot'),...g.ss.map((x,i)=>`${x.n} ${g.w[i]}%`)].map(H),
+  ...r.ok.map(o=>[o.shared?`${o.r} (${t('sharedRank')})`:o.r,o.c.n,num(o.w),...o.per.map(num)]),...r.part.map(o=>['',o.c.n,t('gabPart'),...o.per.map(num)])]}]),`${t('gabT')} ${new Date().toLocaleDateString('en-CA')}.xlsx`)}
 function pHasil(){
+ if(S.hasil.g&&X.sesi.length>1)return pGab();S.hasil.g=false;
  const ses=X.sesi[S.hasil.s]||X.sesi[0];if(!ses){host.innerHTML=head(t('hasilT'))+`<section class="card">${blank('noSes','noSesP')}</section>`;return}
  const vis=visOf(ses),fin=ses.s==='final',list=rankList(ses.n),K=X.critOf(ses),N=K.N;
  host.innerHTML=head(t('hasilT'),`${CXkelola.topTie(ses)&&CXkelola.ready(ses)&&CXkelola.can('v2')?`<button class="btn ghost" data-act="tie">${t('tieB')}</button>`:''}<button class="btn ghost" data-act="editw">${X.L('setW')}</button><button class="btn" data-act="present">${t('present')}</button>`)+
- `<section class="card"><div class="toolbar"><select id="hs" aria-label="${t('session')}">${X.sesi.map((x,i)=>`<option value="${i}"${i===S.hasil.s?' selected':''}>${esc(x.n)}</option>`).join('')}</select>
+ `<section class="card"><div class="toolbar">${sesPick()}
   <span class="${fin?'badge-final':'badge-prov'}">${fin?t('fin'):t('prov')}</span>
   <span class="tmeta">${t('progressL')}: ${ses.d} ${X.L("of")} ${ses.t}</span></div>
   <div class="ph" style="padding-bottom:6px"><h2>${t('visibility')}</h2>
@@ -389,36 +436,62 @@ function pHasil(){
   <div class="chips rleg">${N.map((n,i)=>`<span class="chip"><i style="background:${K.C[i]}"></i>${esc(n)} ${K.W[i]}%</span>`).join('')}</div>`:`<div class="empty"><b>${t('noCand')}</b></div>`}
  </section>
  <details class="card fold"><summary>${t('rulesT')}</summary><div class="rules">${['rule1','rule2','rule3','rule4'].map(k=>`<p>${ruleT(k)}</p>`).join('')}</div></details>`;
- $('hs').addEventListener('change',e=>{S.hasil.s=+e.target.value;pHasil()});
+ bindPick();
 }
 const pres=document.createElement('div');pres.className='present';pres.hidden=true;pres.setAttribute('role','dialog');pres.setAttribute('aria-modal','true');document.body.appendChild(pres);
 function openPresent(){
- presPg=0;presFs=false;drawPresent();pres.hidden=false;wake();clearInterval(presT);presT=setInterval(()=>turn(1),12000);pres.querySelector('[data-x]').focus();document.getElementById('app').inert=true;
+ presPg=0;presFs=false;if(S.hasil.g)presM='rank';presM==='stage'?stGo(0):drawPresent();pres.hidden=false;wake();clearInterval(presT);presT=setInterval(()=>presM==='rank'&&turn(1),12000);bot();pres.querySelector('[data-x]').focus();document.getElementById('app').inert=true;
  try{pres.requestFullscreen&&pres.requestFullscreen().then(()=>{if(pres.hidden&&document.fullscreenElement)document.exitFullscreen()}).catch(()=>{})}catch(e){}
 }
-const PER=6;let presFs=false,presPg=0,presT=0,presIdle=0;
+const PER=6;let presM='rank',presJ='';let presFs=false,presPg=0,presT=0,presIdle=0;
+/* Panggung: peserta maju bergiliran. Urutannya mengikuti urutan kandidat di sesi, peserta yang sedang tampil diingat per sesi */
+const stCands=ses=>X.cands.filter(c=>c.s===ses.n),cKey=c=>c._id||c.id;
+const stAt=(ses,l)=>{const k=(store.get('panggung',{})||{})[gKey(ses)],i=l.findIndex(c=>cKey(c)===k);if(i>=0)return i;const j=l.findIndex(c=>!(c.tot>0&&c.a>=c.tot));return j<0?0:j};
+const stGo=d=>{const ses=X.sesi[S.hasil.s]||X.sesi[0],l=stCands(ses);if(!l.length)return;const i=Math.max(0,Math.min(l.length-1,stAt(ses,l)+d));store.set('panggung',{...store.get('panggung',{}),[gKey(ses)]:cKey(l[i])});drawPresent();bot()};
+function stageHTML(ses){
+ const l=stCands(ses);if(!l.length)return `<div class="none"><b>${t('stNone')}</b></div>`;
+ const i=stAt(ses,l),c=l[i],K=X.critOf(ses),tot=c.tot||0,n=c.a||0,full=tot>0&&n>=tot,j=cKey(c)+'|'+n+'|'+c.sc,hot=presJ&&presJ!==j&&presJ.split('|')[0]===String(cKey(c));presJ=j;
+ return `<div class="stage"><div class="stp">${X.ppHTML(c,0)}<div><small>${t('stNow')}</small><h3>${esc(c.n)}</h3><p>${t('stOrd')(i+1,l.length)}</p></div></div>
+  <div class="sts${hot?' hot':''}" aria-live="polite">${c.sc!=null?`<small>${t(full?'stFull':'stProv')}</small><b>${nfx(c.sc)}</b>`:`<em>${t('stWait')}</em>`}<div class="stk" aria-hidden="true">${tot<=20?Array.from({length:tot},(_,k)=>`<i${k<n?' class="f"':''}></i>`).join(''):''}</div><span>${t('stIn')(n,tot)}</span></div>
+  <div class="stc">${K.N.map((m,k)=>{const v=c.cr?c.cr[k]:null;return `<div><span>${esc(m)}</span><div class="barp"><i style="width:${v==null?0:Math.max(0,Math.min(100,v))}%"></i></div><b>${v==null?'':String(v).replace('.',',')}</b></div>`}).join('')}</div></div>`}
+/* Simulasi saja: panelis contoh mengirim nilai satu per satu untuk peserta yang sedang di panggung, jadi layar terlihat hidup.
+   Akun yang dipakai pengunjung di aplikasi penilai dilewati, nilainya menunggu pengunjung sendiri */
+let botT=0;
+function bot(){
+ clearTimeout(botT);if(X.live||pres.hidden||presM!=='stage'||S.hasil.g)return;const ses=X.sesi[S.hasil.s]||X.sesi[0];if(ses.s!=='on')return;
+ botT=setTimeout(()=>{if(pres.hidden||presM!=='stage')return;const l=stCands(ses),c=l[stAt(ses,l)],si=X.sesi.indexOf(ses);if(!c||si<0)return;
+  const nil=store.get('nilai',null),mine=nil&&nil.acc,e=X.evs.find(v=>v.ss.includes(si)&&v.e!==mine&&!X.offOf(c,v.e)&&!X.evOf(c,v.e));if(!e)return;
+  const r=seed(c.n+e.e+ses.n),b=74+seed(c.n)()*16;e.st='acc';c.evals.push({e:e.e,v:X.critOf(ses).W.map(()=>Math.round(Math.max(55,Math.min(99,b+r()*10-5)))),st:'submitted'});
+  X.acts.unshift([X.initials(e.n),e.n,'done',ses.n,'now']);X.acts.splice(30);logA('submit',ses.n,{id:'mengajukan penilaian '+c.n,en:'submitted the evaluation for '+c.n},null,e.n);X.redraw();drawPresent();bot()},1500)}
 function drawPresent(){
- const ses=X.sesi[S.hasil.s]||X.sesi[0],fin=ses.s==='final',list=rankList(ses.n),org=orgN();
+ const fa=pres.contains(document.activeElement)&&document.activeElement.dataset,fk=fa&&Object.keys(fa)[0],fv=fk&&fa[fk];drawPres();
+ if(fk){const n=pres.querySelector(`[data-${fk}="${CSS.escape(fv)}"]`)||pres.querySelector('[data-x]');n&&!n.disabled?n.focus():pres.querySelector('[data-x]').focus()}}
+function drawPres(){
+ const gb=S.hasil.g,G=gb?gabCfg():null,R=gb?gabList(G):null,ses=gb?{n:t('gabT'),s:R.fin?'final':'on',d:G.ss.reduce((a,x)=>a+x.d,0),t:G.ss.reduce((a,x)=>a+x.t,0)}:X.sesi[S.hasil.s]||X.sesi[0],stg=!gb&&presM==='stage';
+ const fin=ses.s==='final',list=gb?R.ok:rankList(ses.n),org=orgN();
  const pgs=Math.max(1,Math.ceil(list.length/PER));presPg=Math.min(presPg,pgs-1);
  const view=list.slice(presPg*PER,presPg*PER+PER),now=hm(new Date()),pc=ses.t?Math.round(ses.d/ses.t*100):0;
  pres.innerHTML=`<div class="top"><img src="${document.querySelector('.brand img').src}" alt=""><div class="tt"><small>${esc(org)}</small><h2>${esc(ses.n)}</h2></div>
-  <div class="meta"><span class="${fin?'badge-final':'badge-prov'}">${fin?t('fin'):t('prov')}</span>${fin?'':`<span class="pill p-${ses.s}" aria-label="${t('liveSt')}: ${X.L(ses.s)}">${X.L(ses.s)}</span>`}<button type="button" class="pillbtn px" data-x aria-label="${t('exit')}">×</button></div></div>
-  ${view.length?`<ol class="rows">${view.map(x=>`<li class="row${x.r===1?' lead':''}"><span class="n">${x.shared?'='+x.r:x.r}</span>${X.ppHTML(x.c,0)}<div class="who"><b>${esc(x.c.n)}</b>${x.shared?`<small>${t('sharedRank')}</small>`:''}<div class="barp" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,x.w)).toFixed(1)}%"></i></div></div><span class="s">${nfx(x.w)}</span></li>`).join('')}</ol>`:`<div class="none"><b>${t('noCand')}</b></div>`}
+  <div class="meta"><span class="${fin?'badge-final':'badge-prov'}">${fin?t('fin'):t('prov')}</span>${fin?'':`<span class="pill p-${ses.s}" aria-label="${t('liveSt')}: ${X.L(ses.s)}">${X.L(ses.s)}</span>`}${gb?'':`<div class="seg" role="group" aria-label="${t('present')}">${['rank','stage'].map(k=>`<button type="button" data-pm="${k}" aria-pressed="${presM===k}">${t(k==='rank'?'vRank':'vStage')}</button>`).join('')}</div>`}<button type="button" class="pillbtn px" data-x aria-label="${t('exit')}">×</button></div></div>
+  ${stg?stageHTML(ses):view.length?`<ol class="rows">${view.map(x=>`<li class="row${x.r===1?' lead':''}"><span class="n">${x.shared?'='+x.r:x.r}</span>${X.ppHTML(x.c,0)}<div class="who"><b>${esc(x.c.n)}</b>${x.shared?`<small>${t('sharedRank')}</small>`:''}<div class="barp" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,x.w)).toFixed(1)}%"></i></div></div><span class="s">${nfx(x.w)}</span></li>`).join('')}</ol>`:`<div class="none"><b>${t('noCand')}</b></div>`}
   <div class="foot"><div class="prog"><span>${t('progressL')}</span><div class="pbar" role="progressbar" aria-label="${t('progressL')}" aria-valuemin="0" aria-valuemax="${ses.t}" aria-valuenow="${ses.d}"><i style="width:${pc}%"></i></div><b>${ses.d} ${X.L("of")} ${ses.t}</b></div>
-  ${pgs>1?`<div class="pgr"><button type="button" class="pillbtn" data-pg="-1" aria-label="${t('prev')}">‹</button><span>${t('pageOf')(presPg+1,pgs)}</span><button type="button" class="pillbtn" data-pg="1" aria-label="${t('next')}">›</button></div>`:''}
+  ${stg?stFoot(ses):pgs>1?`<div class="pgr"><button type="button" class="pillbtn" data-pg="-1" aria-label="${t('prev')}">‹</button><span>${t('pageOf')(presPg+1,pgs)}</span><button type="button" class="pillbtn" data-pg="1" aria-label="${t('next')}">›</button></div>`:''}
   <div class="inf"><span>${t('lastUpd')} ${now}</span></div></div>`;
  pres.setAttribute('aria-label',`${t('present')}, ${ses.n}`);pres.querySelector('[data-x]').onclick=closePresent;
  pres.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>turn(+b.dataset.pg,true));
- pres.dataset.pgs=pgs;
+ pres.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{presM=b.dataset.pm;presJ='';presM==='stage'?stGo(0):drawPresent()});
+ pres.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>stGo(+b.dataset.sg));
+ pres.dataset.pgs=stg?1:pgs;
 }
+const stFoot=ses=>{const l=stCands(ses),i=stAt(ses,l);return l.length?`<div class="pgr"><button type="button" class="pillbtn" data-sg="-1" aria-label="${t('stPrev')}"${i?'':' disabled'}>‹</button><span>${l[i+1]?esc(t('stNext')(l[i+1].n)):t('stLast')}</span><button type="button" class="pillbtn" data-sg="1" aria-label="${t('stNextB')}"${l[i+1]?'':' disabled'}>›</button></div>`:''};
 /* Lebih dari enam kandidat dibagi per halaman dan berganti tiap 12 detik, berhenti begitu dipindah manual */
 const turn=(d,hand)=>{const n=+pres.dataset.pgs||1;if(n<2)return;if(hand)clearInterval(presT);const f=document.activeElement&&document.activeElement.dataset.pg;
- presPg=(presPg+d+n)%n;drawPresent();(pres.querySelector(f?`[data-pg="${f}"]`:'[data-x]')).focus()};
+ presPg=(presPg+d+n)%n;drawPresent();const b=pres.querySelector(f?`[data-pg="${f}"]`:'[data-x]');b&&b.focus()},step=d=>presM==='stage'&&!S.hasil.g?stGo(d):turn(d,true);
 /* Tombol dan kursor menghilang saat tidak dipakai supaya layar proyektor bersih */
 const wake=()=>{pres.classList.remove('idle');clearTimeout(presIdle);if(!pres.hidden)presIdle=setTimeout(()=>pres.classList.add('idle'),4000)};
 ['pointermove','pointerdown','keydown'].forEach(e=>pres.addEventListener(e,wake));
-function closePresent(){if(pres.hidden)return;pres.hidden=true;clearInterval(presT);clearTimeout(presIdle);document.getElementById('app').inert=false;setTimeout(presFocus,60);try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
-addEventListener('keydown',e=>{if(pres.hidden)return;if(e.key==='Escape')closePresent();else if(e.key==='ArrowRight'||e.key==='PageDown')turn(1,true);else if(e.key==='ArrowLeft'||e.key==='PageUp')turn(-1,true)});
+function closePresent(){if(pres.hidden)return;pres.hidden=true;clearInterval(presT);clearTimeout(presIdle);clearTimeout(botT);if(route()==='hasil')pHasil();document.getElementById('app').inert=false;setTimeout(presFocus,60);try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
+addEventListener('keydown',e=>{if(pres.hidden)return;if(e.key==='Escape')closePresent();else if(e.key==='ArrowRight'||e.key==='PageDown')step(1);else if(e.key==='ArrowLeft'||e.key==='PageUp')step(-1)});
 const presFocus=()=>{const b=host.querySelector('[data-act=present]');if(b&&pres.hidden)b.focus({preventScroll:true})};
 /* Hanya keluar layar penuh dari sesi presentasi yang sedang terbuka yang boleh menutupnya */
 document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement){presFs=true;return}if(presFs||pres.hidden){presFs=false;closePresent();presFocus()}});
@@ -507,7 +580,7 @@ const audCsv=()=>{const d0=X.live?CXlive.wall(new Date()):new Date(),l=[[t('rTim
   return[`${d.toLocaleDateString('en-CA')} ${a[1]}`,a[3],a[5],a[6][X.lang],t({score:'tScore',submit:'tSubmit',perm:'tPerm',session:'tSession',final:'tFinal'}[a[4]]),a[7][X.lang]]})];
  saveAs(new Blob(['\uFEFF'+l.map(r=>r.map(v=>`"${safe(String(v)).replace(/"/g,'""')}"`).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`${t('audT')} ${new Date().toLocaleDateString('en-CA')}.csv`)};
 /* Halaman hasil simulasi membaca salinan ini, bentuknya sama dengan jawaban server */
-function snap(){if(X.live)return;try{localStorage.setItem(NS+'hasil',JSON.stringify({org:orgN(),dec:X.decN(),at:Date.now(),sessions:X.sesi.map(x=>{const l=rankList(x.n);return{title:x.n,status:x.s,vis:visOf(x),done:x.d,total:x.t,crit:X.W.map((w,k)=>({id:'c'+k,w,name:{id:X.T.id.w[k],en:X.T.en.w[k]}})),
+function snap(){if(X.live)return;try{localStorage.setItem(NS+'hasil',JSON.stringify({org:orgN(),dec:X.decN(),at:Date.now(),sessions:X.sesi.map(x=>{const l=rankList(x.n);return{title:x.n,status:x.s,vis:visOf(x),done:x.d,total:x.t,crit:X.critOf(x).W.map((w,k)=>({id:'c'+k,w,name:{id:X.critOf(x).nm.id[k],en:X.critOf(x).nm.en[k]}})),
   items:[...l.map(o=>({name:o.c.n,kind:o.c.t,score:o.w,rank:o.r,done:o.c.a,assigned:o.c.tot,cr:o.cs})),...X.cands.filter(c=>c.s===x.n&&c.sc==null).map(c=>({name:c.n,kind:c.t,score:null,rank:null,done:0,assigned:c.tot,cr:null}))]}})}))}catch(e){}}
 function pAud(){
  const LV=X.live,LOG=LV?AL.rows||[]:AUD;if(LV&&!AL.rows&&!AL.busy&&!AL.bad)audLoad();
@@ -524,7 +597,7 @@ function pAud(){
 }
 
 /* ---------- Halaman: Pengaturan ---------- */
-const DEF={org:X.live?'':'Tim Operasional',tz:'Asia/Jakarta',scale:100,dec:2,tie:'tie2',vis:'live',exp:24,nSubmit:true,nDue:true,nInv:true};
+const DEF={org:X.live||X.duta?'':'Tim Operasional',tz:'Asia/Jakarta',scale:100,dec:2,tie:'tie2',vis:'live',exp:24,nSubmit:true,nDue:true,nInv:true};
 let SET={...DEF,...store.get('settings',{})};
 /* Mode live: nama organisasi mengikuti ruang kerja di server selama belum diganti di Pengaturan */
 function orgN(){return SET.org||X.L('team')}
@@ -601,6 +674,7 @@ host.addEventListener('click',e=>{
  else if(d.act==='inv')openInv();
  else if(d.invs)openInv(null,+d.invs);
  else if(d.act==='present')openPresent();
+ else if(d.act==='gabx')gabXls();
  else if(d.act==='tie')CXkelola.tieDlg(X.sesi[S.hasil.s]?S.hasil.s:0);
  else if(d.act==='addv')openInv(null,undefined,'viewer');
  else if(d.act==='audx')audCsv();
@@ -645,7 +719,7 @@ const drawBnav=()=>{bnav.setAttribute('aria-label',X.lang==='en'?'Quick navigati
  bnav.innerHTML=BN.map(([h],i)=>`<a href="#${h}"${r===h?' class="on" aria-current="page"':''}>${short[i]}</a>`).join('')+`<button type="button" class="${['beranda','sesi','hasil','tim'].includes(r)?'':'on'}" data-more>${X.lang==='en'?'More':'Lainnya'}</button>`;
  bnav.querySelector('[data-more]').onclick=()=>document.getElementById('app').classList.add('open')};
 const render0=render;
-window.CXpages={rank:rankList,titleKey,titleLbl,saveEV,log:logA,renameMeta:(a,b)=>{if(meta.has(a)){meta.set(b,meta.get(a));meta.delete(a)}AUD.forEach(r=>{if(r[5]===a)r[5]=b})},audReset:()=>{AL.stale=true;if(route()==='audit')audLoad()},snap,preset:(p,v)=>{if(p==='sesi'){S.sesi.f=v;S.sesi.v='tabel';S.sesi.q=''}else if(p==='tim'){S.tim.f=v;S.tim.q=''}},resend:mail=>openInv(EV.find(e=>e.e===mail)),invite:i=>openInv(null,i),setOrg,presetTitle,VIS,resetKand:()=>{S.kand={q:'',s:'all',ty:'all',n:60}},render:()=>{render0();drawBnav();if(!pres.hidden){drawPresent();pres.querySelector('[data-x]').focus()}}};
+window.CXpages={meta:x=>{const m=sMeta(x);return{code:m.code,exp:+m.exp,vis:m.vis}},aud:()=>AUD.slice(0,60),stale:()=>{meta.clear();const a=X.savedAud();a&&AUD.splice(0,AUD.length,...a)},rank:rankList,titleKey,titleLbl,saveEV,log:logA,renameMeta:(a,b)=>{if(meta.has(a)){meta.set(b,meta.get(a));meta.delete(a)}AUD.forEach(r=>{if(r[5]===a)r[5]=b})},audReset:()=>{AL.stale=true;if(route()==='audit')audLoad()},snap,preset:(p,v)=>{if(p==='sesi'){S.sesi.f=v;S.sesi.v='tabel';S.sesi.q=''}else if(p==='tim'){S.tim.f=v;S.tim.q=''}},resend:mail=>openInv(EV.find(e=>e.e===mail)),invite:i=>openInv(null,i),setOrg,presetTitle,VIS,resetKand:()=>{S.kand={q:'',s:'all',ty:'all',n:60}},render:()=>{render0();drawBnav();if(!pres.hidden){drawPresent()}}};
 addEventListener('hashchange',drawBnav);
 drawBnav();
 X.redraw();

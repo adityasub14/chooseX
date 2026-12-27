@@ -193,7 +193,7 @@ function load() {
       if (uid !== me.id) return;
       list = r;
       /* Mode live: keanggotaan sesi datang dari server (undangan yang sudah diterima) */
-      if (D.live) { r.forEach(a => { if (!U().joined.includes(a.session_id)) U().joined.push(a.session_id); }); write(); }
+      if (D.live || D.auto && D.auto()) { r.forEach(a => { if (!U().joined.includes(a.session_id)) U().joined.push(a.session_id); }); write(); }
       /* Salinan di ponsel hanya dipakai selama masih ada yang belum sampai ke server */
       const all = U().local;
       Object.keys(all).forEach(id => { const l = all[id]; if (!byId(id) || !(l.dirty || l.submit || l.revise || l.err)) delete all[id]; });
@@ -256,7 +256,7 @@ function vList(sid) {
   const d = g.filter(x => x.evaluation && x.evaluation.status !== 'draft').length;
   return `${backBtn('#sesi')}<h1 tabindex="-1">${esc(a.session_title)}</h1>
   <div class="prog">${meter(d, g.length)}<div class="row sub"><span>${L('of')(d, g.length)}</span>${a.session_due && a.session_status === 'active' ? `<span>${L('due')(day(a.session_due))}</span>` : ''}</div></div>
-  ${a.session_status === 'finalized' ? `<a class="btn" href="../hasil/${CXDB.demo ? '?demo' : ''}#${encodeURIComponent(CXDB.demo ? a.session_title : a.session_id)}">${L('seeR')}</a>` : ''}
+  ${a.session_status === 'finalized' ? `<a class="btn" href="../hasil/${CXDB.demo ? '?' + CXDB.q : ''}#${encodeURIComponent(CXDB.demo ? a.session_title : a.session_id)}">${L('seeR')}</a>` : ''}
   ${a.session_status !== 'active' ? note(L('sesN')[a.session_status]) : done ? note(`<b>${L('allT')}</b>${L('allP')}`, 'ok') : ''}
   <div class="stackv tight">${g.map(x => { const k = stat(x), sc = ['sent', 'locked'].includes(k) ? weighted(x, scoresOf(x)) : null;
     return `<a class="card obj" href="#nilai/${x.assignment_id}">${face(x.object.name)}<div class="grow"><b>${esc(x.object.name)}</b><small>${k === 'draft' || k === 'revising' ? L('filled')(count(x), x.criteria.length) : L('kind')[x.object.kind]}</small></div><div class="end">${sc != null ? `<b class="score">${pct(sc)}</b>` : ''}${pill(k)}</div></a>`; }).join('')}</div>
@@ -500,13 +500,14 @@ addEventListener('online', () => { shell(); toast(L('on')); if (list) flushAll()
 addEventListener('offline', () => { shell(); Object.keys(U().local).forEach(id => { if (U().local[id].dirty) setPhase(id, 'offline'); }); draw(true); });
 addEventListener('storage', e => {
   /* Tab lain mengubah nilai: pakai isi terbaru supaya tidak saling menimpa */
+  if (D.demo && e.key === CXDB.ns + 'data') { load(); return; }
   if (e.key === KEY) { read(); if (!(document.activeElement && document.activeElement.closest('.crit'))) { last = null; draw(true); } return; } if (e.key === 'choosex-lang') { lang = e.newValue === 'en' ? 'en' : 'id'; last = null; shell(); draw(true); } });
 /* Koneksi bisa putus tanpa peristiwa offline, jadi yang tertunda dicoba lagi berkala */
 setInterval(() => { if (online() && list) flushAll(); }, 20000);
 
 shell();
 const q = codeIn(location.search);
-if (q) { history.replaceState(null, '', location.pathname + (window.CXDB && CXDB.demo ? '?demo' : '') + '#gabung'); draw(); $('code').value = q; join(q); } else draw(true);
+if (q) { history.replaceState(null, '', location.pathname + (window.CXDB && CXDB.demo ? '?' + CXDB.q : '') + '#gabung'); draw(); $('code').value = q; join(q); } else draw(true);
 load();
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

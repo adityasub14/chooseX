@@ -257,3 +257,46 @@ dialog[open]{max-height:calc(100dvh - 24px);overflow:auto}
 @media(max-width:640px){.sul .btn:disabled{display:none}}
 [hidden].btn,.mb [hidden]{display:none!important}
 @media(max-width:640px){.sul li.ok{flex-direction:row;align-items:center;padding:12px 20px}.sul li.ok .btn{width:auto;min-width:0;height:40px;padding:0 14px;font-size:12.5px}}
+
+/* Mode presentasi: Panggung, satu peserta memenuhi layar */
+.present .meta .seg button{font-size:1.05em}
+.present .stage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:1.6em 2.4em;align-items:center}
+.present .stp{display:flex;align-items:center;gap:2.2em;min-width:0}
+.present .stp .pp{width:4.2em;height:4.2em;font-size:2.7em;cursor:default;flex:none}
+.present .stp small{display:inline-block;font-size:1.2em;color:#fff;background:#e23b4e;border-radius:.5em;padding:.15em .7em}
+.present .stp h3{font-family:var(--display);font-weight:500;font-size:4.6em;line-height:1.08;margin:.18em 0 .12em;overflow-wrap:anywhere}
+.present .stp p{margin:0;font-size:1.5em;color:#c3cddf}
+.present .sts{justify-self:stretch;display:grid;justify-items:center;gap:.7em;padding:2em 1.6em;border:1px solid #7ea4ff;border-radius:1.6em;background:linear-gradient(150deg,#1c49bd,#12307f 60%,#0f2558);text-align:center}
+.present .sts small{font-size:1.35em;color:#dbe6ff}
+.present .sts>b{font-family:var(--display);font-weight:500;font-size:8em;line-height:1.22;font-variant-numeric:tabular-nums}
+.present .sts em{font-style:normal;font-size:2em;padding:1em 0}
+.present .sts>span{font-size:1.3em}
+.present .sts.hot>b{animation:sthot .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes sthot{0%{transform:scale(.86);opacity:.35}60%{transform:scale(1.05)}100%{transform:none;opacity:1}}
+.present .stk{display:flex;gap:.5em}
+.present .stk i{width:2.2em;height:.6em;border-radius:.3em;background:rgba(255,255,255,.2);transition:background .3s}
+.present .stk i.f{background:#fff}
+.present .stc{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1em 2.2em}
+.present .stc>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4em .8em;align-items:end}
+.present .stc span{font-size:1.25em;color:#c3cddf}
+.present .stc b{font-family:var(--display);font-weight:500;font-size:1.7em;line-height:1;min-height:1em;grid-area:1/2}
+.present .stc .barp{grid-column:1/-1;height:.6em;border-radius:1em;background:rgba(255,255,255,.13);overflow:hidden}
+.present .stc .barp i{display:block;height:100%;border-radius:1em;background:#4d86ff;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.present .pillbtn:disabled{opacity:.35}
+.present.idle .seg{opacity:0;transition:opacity .4s}
+@media(max-width:900px){.present .stage{flex:none;grid-template-columns:minmax(0,1fr);grid-template-rows:none}.present .stc{grid-template-columns:minmax(0,1fr)}.present .stp h3{font-size:30px}.present .stp .pp{font-size:22px}.present .stp p,.present .stc span,.present .sts>span,.present .sts small,.present .stp small{font-size:13px}}
+
+/* Hasil gabungan */
+.gab{padding:4px 20px 6px}.gab h2,.gabp h2{font-size:15px;margin:0}.gab>p{margin:4px 0 12px;font-size:12px;color:var(--mute)}.gab>p.err:empty{display:none}
+.gabl{display:flex;flex-wrap:wrap;gap:10px}
+.gabi{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;border:1px solid var(--line2);border-radius:12px;font-size:13px}
+.gabi.on{border-color:#5a8cff;background:rgba(47,107,255,.12)}
+.gabi label{display:flex;align-items:center;gap:9px;cursor:pointer;min-height:42px}
+.gabi input[type=checkbox]{width:16px;height:16px;accent-color:#2f6bff}
+.gabw{display:flex;align-items:center;gap:4px;color:var(--mute)}
+.gabw input{width:58px;height:32px;padding:0 6px;text-align:right}
+.gabp{padding:14px 20px 20px}.gabp .chips{margin-top:10px}
+@media(max-width:620px){.gabl{display:grid}.gabi{justify-content:space-between}}
+@media(prefers-reduced-motion:reduce){.present .sts.hot>b{animation:none}}
+@media(max-width:620px){.present .meta{flex:1 1 100%;flex-wrap:wrap}.present .meta .px{margin-left:auto}.present .stage{gap:18px}}
+@media(max-width:620px){.present .meta .pill{display:none}}
