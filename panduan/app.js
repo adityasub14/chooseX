@@ -10,6 +10,7 @@ var T = {
 id: {
   title: 'Panduan', home: 'Beranda', up: 'Daftar', lang: 'Bahasa',
   h1: 'Tiga sesi, peserta bergiliran, juara yang bisa dijelaskan', lead: 'Ambil kursi panelis di contoh Seleksi Duta Mahasiswa ini, lalu lihat nilaimu muncul di layar yang ditonton semua orang',
+  cLap: 'Panitia mengatur acara dari laptop', cHp: 'Panelis menilai dari ponsel', jury: 'Lima panelis duduk di meja juri, masing-masing memegang ponsel', you: 'Kamu', done: 'Terkirim',
   phone: 'Ponsel kamu, panelis kelima', proj: 'Layar proyektor yang dilihat penonton', ses: ['Wawancara', 'Unjuk Bakat', 'Grand Final'], org: 'Seleksi Duta Mahasiswa',
   crit: [['Wawasan kampus', 'Komunikasi', 'Kepribadian'], ['Kreativitas', 'Penguasaan panggung', 'Teknik'], ['Gagasan program', 'Jawaban', 'Pembawaan diri']],
   w: 'Bobot', send: 'Kirim penilaian', sent: 'Nilai darimu terkirim', wait: 'Menunggu panelis lain', next: function (n) { return 'Panggil ' + n; }, see: 'Lihat peringkat sesi', skip: 'Isi otomatis sisa sesi ini',
@@ -52,6 +53,7 @@ id: {
 en: {
   title: 'Guide', home: 'Home', up: 'Sign up', lang: 'Language',
   h1: 'Three rounds, one stage, a winner you can explain', lead: 'Take a panelist seat in this Student Ambassador selection and watch your scores appear on the screen everyone sees',
+  cLap: 'The organiser runs it from a laptop', cHp: 'Panelists score on their phones', jury: 'Five panelists at the judging table, each holding a phone', you: 'You', done: 'Sent',
   phone: 'Your phone, fifth panelist', proj: 'The projector the audience sees', ses: ['Interview', 'Talent Show', 'Grand Final'], org: 'Student Ambassador Selection',
   crit: [['Campus knowledge', 'Communication', 'Personality'], ['Creativity', 'Stage presence', 'Technique'], ['Programme idea', 'Answers', 'Poise']],
   w: 'Weight', send: 'Submit evaluation', sent: 'Your score is in', wait: 'Waiting for the other panelists', next: function (n) { return 'Call ' + n; }, see: 'See the round ranking', skip: 'Fill in the rest of this round',
@@ -132,7 +134,12 @@ function proj() {
     var per = function (o) { return L('ses').map(function (s, i) { return s + ' ' + num(avg(i, o.p)); }).join(', '); };
     h = head(L('comb'), 'fin') + (w.tie ? '<div class="win"><h3>' + L('tieH') + '</h3></div>' + list(l, per) : '<div class="win">' + face(w.p) + '<p>' + L('champ') + '</p><h3>' + w.n + '</h3><b>' + num(w.w) + '</b><p>' + per(w) + '</p></div>' + list(l, per, 1));
   }
-  $('proj').innerHTML = h;
+  $('proj').innerHTML = h; jury();
+}
+/* Label di atas panelis kartun menyala saat nilainya masuk, tanpa menampilkan nilainya karena antar panelis memang tertutup */
+function jury() {
+  var st = S.view === 'stage', l = S.in[S.r][S.p], me = !!S.me[S.r][S.p];
+  $('jury').innerHTML = [0, 1, 2, 3, 4].map(function (i) { var on = st && (i < 4 ? l.indexOf(i) >= 0 : me); return '<span style="--x:' + [15.3, 32.7, 50, 67.7, 85][i] + '%" class="' + (on ? 'on' : i === 4 ? 'you' : '') + '">' + (on ? L('done') : i === 4 ? L('you') : '') + '</span>'; }).join('');
 }
 function phone() {
   var r = S.r, p = S.p, h, b = function (a, t, c) { return '<button type="button" class="' + (c || 'btn') + '" data-a="' + a + '">' + t + '</button>'; };
@@ -145,7 +152,7 @@ function phone() {
   else h = '<div class="sent"><h3>' + L('yours') + '</h3></div><div class="pact"><a class="btn" href="../admin-dashboard/index.html?demo">' + L('own') + '</a><a class="btn ghost" href="' + DEMO + '">' + L('open') + '</a></div>';
   $('phone').innerHTML = h;
 }
-function tabs() { $('tabs').innerHTML = L('ses').map(function (s, i) { var on = i === S.r && S.view !== 'win'; return '<span class="' + (on ? 'on' : i < S.r || S.view === 'win' ? 'past' : '') + '"' + (on ? ' aria-current="step"' : '') + '>' + s + '</span>'; }).join('') + '<button type="button" data-a="reset">' + L('again') + '</button>'; }
+function tabs() { $('tabs').innerHTML = L('ses').map(function (s, i) { var on = i === S.r && S.view !== 'win'; return '<span style="--x:' + [15.3, 32.7, 50, 67.7, 85][i] + '%" class="' + (on ? 'on' : i < S.r || S.view === 'win' ? 'past' : '') + '"' + (on ? ' aria-current="step"' : '') + '>' + s + '</span>'; }).join('') + '<button type="button" data-a="reset">' + L('again') + '</button>'; }
 function draw(focus) { tabs(); proj(); phone(); tick(); if (focus) { var n = $('phone').querySelector('input,button:not(:disabled),a'); if (n) n.focus({ preventScroll: true }); } }
 $('sim').addEventListener('input', function (e) { var i = e.target.dataset.i; if (i == null) return; S.mine[i] = +e.target.value; $('o' + i).textContent = e.target.value; e.target.style.setProperty('--p', e.target.value + '%'); });
 $('sim').addEventListener('click', function (e) {
@@ -165,6 +172,7 @@ new IntersectionObserver(function (l) { seen = l[0].isIntersecting; seen ? tick(
 
 /* ---------- Isi halaman ---------- */
 function page() {
+  $('juryImg').alt = L('jury');
   document.documentElement.lang = lang; document.title = 'chooseX - ' + L('title');
   document.querySelectorAll('[data-t]').forEach(function (n) { n.textContent = L(n.dataset.t); });
   document.querySelectorAll('[data-l]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.l === lang)); }); $('seg').setAttribute('aria-label', L('lang'));
