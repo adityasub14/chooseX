@@ -27,9 +27,10 @@ function cand(id){
     ${c.cr?`<div class="rnc">${c.cr.map((v,k)=>`<div><span>${esc(W.N[k])}</span><i aria-hidden="true"><u style="width:${Math.max(0,Math.min(100,v))}%"></u></i><b>${v}</b></div>`).join('')}</div>`:''}
     <div class="evs"></div>
     ${sesRow(i)}</div>
-    <div class="mf">${lock?'':`<button type="button" class="btn ghost dng" data-del>${t('del')}</button>`}<label class="btn ghost"><span>${t('photo')}</span><input type="file" accept="image/jpeg,image/png,image/webp" class="rnf"></label>${lock?'':`<button type="button" class="btn" data-ed>${t('edit')}</button>`}</div>`);
+    <div class="mf">${lock?'':`<button type="button" class="btn ghost dng" data-del>${t('del')}</button>`}<label class="btn ghost"><span>${t('photo')}</span><input type="file" accept="image/jpeg,image/png,image/webp" class="rnf"></label>${CXgaleri.can()&&s&&(!X.live||c._id)?`<button type="button" class="btn ghost" data-pl>${CXgaleri.L('lk')}</button>`:''}${lock?'':`<button type="button" class="btn" data-ed>${t('edit')}</button>`}</div>`);
   K().evals(dlg.querySelector('.evs'),c,again);
   const e=dlg.querySelector('[data-ed]'),d=dlg.querySelector('[data-del]');
+  const pl=dlg.querySelector('[data-pl]');if(pl)pl.onclick=()=>{dlg.close();CXgaleri.ask(s,c.id)};
   if(e)e.onclick=()=>{dlg.close();K().editCand(c)};if(d)d.onclick=()=>K().delCand(c,()=>dlg.close());
   dlg.querySelector('.rnf').onchange=async e=>{
     try{c.img=await X.readPhoto(e.target.files[0]);X.redraw();window.CXpages.render();cand(id);X.toast({type:'success',title:X.L('photoOk'),desc:c.n})}
@@ -38,7 +39,7 @@ function cand(id){
 
 function ev(mail){dlg.dataset.c='';
   const e=X.evs.find(x=>x.e===mail);if(!e)return;
-  show(top(`<span class="avatar" style="background:${X.hueOf(e.n)};color:#fff">${esc(X.initials(e.n))}</span>`,e.n,esc(e.e))+`<div class="mb">
+  show(top(X.avHTML(e),e.n,esc(e.e))+`<div class="mb">
     <div class="rnk"><b>${e.d} ${X.L('of')} ${e.tot}</b><span>${t('tasks')}</span><span class="r pill p-${e.st}">${t(e.st)}</span></div>
     ${e.ss.map(i=>{const s=X.sesi[i];if(!s)return'';const b=s.s==='final'?'':e.st==='acc'?`<button type="button" class="mini" data-tk="${i}">${K().L('tasks')}</button><button type="button" class="mini" data-kk="${i}">${K().L('kick')}</button>`:K().can('v2')?`<button type="button" class="mini" data-rk="${i}">${K().L('canc')}</button>`:'';return `<div class="evw">${sesRow(i)}${b?`<div class="btnrow">${b}</div>`:''}</div>`}).join('')}</div>${e.st==='acc'?'':`<div class="mf"><button type="button" class="btn" data-again>${t('again')}</button></div>`}`);
   dlg.querySelectorAll('[data-tk],[data-kk],[data-rk]').forEach(b=>b.onclick=()=>{const d=b.dataset;dlg.close();d.tk?K().tasks(e,+d.tk):d.kk?K().kick(e,+d.kk):K().revoke(e,+d.rk)});

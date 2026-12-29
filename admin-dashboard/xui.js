@@ -42,7 +42,7 @@ sbox.innerHTML=`<div class="box"><input type="search" id="xq" role="combobox" ar
 const q=$('xq'),pop=$('xpop');let opts=[],sel=0;
 const fold=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const hl=(t,k)=>{const i=fold(t).indexOf(k);if(i<0||!k)return esc(t);return esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+k.length))+'</mark>'+esc(t.slice(i+k.length))};
-const ROUTES=['beranda','sesi','kandidat','tim','hasil','laporan','audit','pengaturan'];
+const ROUTES=['beranda','sesi','kandidat','tim','galeri','hasil','laporan','audit','pengaturan'];
 const index=()=>[
   ...[['aInv',()=>CXpages.invite()],['aNew',()=>X.newSession()],['aCand',()=>X.addCand()]].map(([k,go])=>({g:'gA',t:'tA',n:L(k),m:'',go})),
   ...X.L('menu').map((n,i)=>({g:'gP',t:'tP',n,m:'',go:()=>{location.hash='#'+ROUTES[i]}})),

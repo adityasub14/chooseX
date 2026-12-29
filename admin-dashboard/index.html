@@ -388,7 +388,7 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
         <div>
           <div class="btns"><label class="btn ghost" for="cFile" style="cursor:pointer"><span data-i="pick">Pilih foto</span></label><button type="button" class="btn ghost" id="cRm" data-i="rmPhoto" hidden>Hapus foto</button></div>
           <input id="cFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-          <span class="hint" data-i="photoHint">JPG, PNG, WebP, maksimal 5 MB</span>
+          <span class="hint" data-i="photoHint">JPG, PNG, WebP, maksimal 12 MB</span>
         </div>
       </div>
       <label><span data-i="cName">Nama kandidat atau objek</span><input id="cNama" name="cnama" maxlength="60" autocomplete="off"></label>
@@ -437,6 +437,7 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
 <script src="../lib/cx-config.js"></script>
 <script src="../lib/cx-db.js"></script>
 <script src="../lib/cx-demo.js"></script>
+<script src="../lib/cx-foto.js"></script>
 <script src="../lib/cx-duta.js"></script>
 <script src="../lib/cx-tpl.js"></script>
 <script>
@@ -460,7 +461,7 @@ id:{sched:'Terjadwal',grpMenu:'Menu',grpGen:'Umum',logout:'Keluar',nav:'Navigasi
  c_proc:'Pengadaan',c_recr:'Rekrutmen',c_hr:'Pengembangan SDM',c_ops:'Operasional',c_comp:'Kompetisi',c_sport:'Olahraga',c_edu:'Pendidikan',c_gen:'Umum',
  fTitle:'Sebutan penilai',assessor:'Asesor',panelist:'Panelis',judge:'Juri',custom:'Kustom',fTarget:'Target penilaian',
  fCustom:'Sebutan kustom',cancel:'Batal',save:'Buat sesi',more:'Opsi lain',
- menu:['Beranda','Sesi Penilaian','Kandidat & Objek','Tim Penilai','Hasil Penilaian','Laporan','Audit','Pengaturan'],
+ menu:['Beranda','Sesi Penilaian','Kandidat & Objek','Tim Penilai','Galeri Foto','Hasil Penilaian','Laporan','Audit','Pengaturan'],
  of:'dari',st:[['sesi','sudah final','belum ada yang final'],['sesi aktif','tenggat minggu ini','tidak ada tenggat minggu ini'],['penilai','sudah bergabung','belum ada yang bergabung'],['','penilaian selesai']],
  on:'Aktif',draft:'Draf',final:'Final',pause:'Dijeda',closed:'Ditutup',eDup:'Sudah ada sesi dengan nama ini',evDone:'penilaian selesai',slideFin:'Geser untuk finalisasi',finalized:'Hasil sudah final dan terkunci',notReady:n=>`${n} penilaian belum selesai, belum bisa difinalkan`,finToast:'Hasil difinalkan dan dikunci',finHint:'Setelah final, semua penilaian terkunci',noDue:'Belum diatur',meter:(d,t)=>`${d} dari ${t} penilaian`,
  ser:['Final','Draf','Dibuka ulang','Menunggu sinkron','Ditolak validasi'],scores:'skor',
@@ -474,9 +475,9 @@ id:{sched:'Terjadwal',grpMenu:'Menu',grpGen:'Umum',logout:'Keluar',nav:'Navigasi
  saved:'Sesi dibuat',topC:'Kandidat Teratas',
  setWT:'Atur Kriteria dan Bobot',saveW:'Simpan kriteria',wSes:'Sesi',wName:n=>`Nama kriteria ${n}`,wAdd:'Tambah kriteria',wDel:'Hapus',wLock:'Terkunci karena sudah ada nilai masuk atau sesi ditutup',eWN:'Nama kriteria minimal 2 karakter',eWD:'Ada dua kriteria dengan nama yang sama',dec:'Kurangi',inc:'Tambah',eW:n=>`Total bobot sekarang ${n}%, harus tepat 100%`,wSaved:'Kriteria disimpan',
  cands:'Kandidat & Objek',addC:'Tambah kandidat',dlgCT:'Tambah Kandidat atau Objek',
- pick:'Pilih foto',rmPhoto:'Hapus foto',photoHint:'JPG, PNG, WebP, maksimal 5 MB',cName:'Nama kandidat atau objek',
+ pick:'Pilih foto',rmPhoto:'Hapus foto',photoHint:'JPG, PNG, WebP, maksimal 12 MB',photoIn:'Foto baru masuk',cName:'Nama kandidat atau objek',
  cType:'Jenis',cSess:'Sesi',t_person:'Orang',t_company:'Perusahaan',t_project:'Proyek',t_product:'Produk',t_other:'Tim atau lainnya',prov:'sementara',finS:'final',noScore:'belum dinilai',rank:n=>`Peringkat ${n}`,
- chg:'Ganti foto',chgA:n=>`Ganti foto profil ${n}`,ppA:n=>`Foto profil ${n}`,eType:'Gunakan foto JPG, PNG, atau WebP',eSize:'Ukuran foto maksimal 5 MB',eRead:'Foto tidak bisa dibaca, coba file lain',
+ chg:'Ganti foto',chgA:n=>`Ganti foto profil ${n}`,ppA:n=>`Foto profil ${n}`,eType:'Gunakan foto JPG, PNG, atau WebP',eSize:'Ukuran foto maksimal 12 MB',eRead:'Foto tidak bisa dibaca, coba file lain',
  eCName:'Nama minimal 2 karakter',eCDup:'Kandidat dengan nama ini sudah ada di sesi tersebut',cDesc:'Deskripsi (opsional)',noSes:'Belum ada sesi yang terbuka',noSesP:'Buat sesi lebih dulu, lalu tambahkan kandidat',cAdded:'Kandidat ditambahkan',photoOk:'Foto profil diperbarui',savedD:(n,j)=>`${n}, sebutan penilai ${j}`,langSet:'Bahasa diubah ke Bahasa Indonesia'},
 en:{sched:'Scheduled',grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navigation',team:'Operations Team',ws:'Workspace',home:'Home',openMenu:'Open navigation menu',notif:'Notifications',notifA:'Notifications, 3 unread',aMain:'Main navigation',aHome:'chooseX home',aAcct:'Account menu',aStats:'Statistics',
  title:'Admin Dashboard',newS:'Create New Session',
@@ -488,7 +489,7 @@ en:{sched:'Scheduled',grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navi
  c_proc:'Procurement',c_recr:'Recruitment',c_hr:'HR Development',c_ops:'Operations',c_comp:'Competition',c_sport:'Sports',c_edu:'Education',c_gen:'General',
  fTitle:'Evaluator title',assessor:'Assessor',panelist:'Panelist',judge:'Judge',custom:'Custom',fTarget:'Evaluation target',
  fCustom:'Custom title',cancel:'Cancel',save:'Create session',more:'More options',
- menu:['Home','Evaluation Sessions','Candidates & Objects','Evaluator Team','Results','Reports','Audit','Settings'],
+ menu:['Home','Evaluation Sessions','Candidates & Objects','Evaluator Team','Photo Gallery','Results','Reports','Audit','Settings'],
  of:'of',st:[['sessions','are final','none final yet','session','is final'],['active sessions','due this week','none due this week','active session'],['evaluators','have joined','none joined yet','evaluator','has joined'],['','evaluations done']],
  on:'Active',draft:'Draft',final:'Final',pause:'Paused',closed:'Closed',eDup:'Another session already has this name',evDone:'evaluations completed',slideFin:'Slide to finalize',finalized:'Results are final and locked',notReady:n=>`${n} evaluations incomplete, cannot finalize yet`,finToast:'Results finalized and locked',finHint:'Once final, all evaluations are locked',noDue:'Not set',meter:(d,t)=>`${d} of ${t} evaluations`,
  ser:['Final','Draft','Reopened','Awaiting sync','Failed validation'],scores:'scores',
@@ -502,14 +503,14 @@ en:{sched:'Scheduled',grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navi
  saved:'Session created',topC:'Top Candidates',
  setWT:'Edit Criteria and Weights',saveW:'Save criteria',wSes:'Session',wName:n=>`Criterion ${n} name`,wAdd:'Add criterion',wDel:'Remove',wLock:'Locked because a score is in or the session is closed',eWN:'Criterion names need at least 2 characters',eWD:'Two criteria share the same name',dec:'Decrease',inc:'Increase',eW:n=>`Total weight is ${n}%, it must be exactly 100%`,wSaved:'Criteria saved',
  cands:'Candidates & Objects',addC:'Add candidate',dlgCT:'Add Candidate or Object',
- pick:'Choose photo',rmPhoto:'Remove photo',photoHint:'JPG, PNG, WebP, up to 5 MB',cName:'Candidate or object name',
+ pick:'Choose photo',rmPhoto:'Remove photo',photoHint:'JPG, PNG, WebP, up to 12 MB',photoIn:'New photo received',cName:'Candidate or object name',
  cType:'Type',cSess:'Session',t_person:'Person',t_company:'Company',t_project:'Project',t_product:'Product',t_other:'Team or other',prov:'provisional',finS:'final',noScore:'not scored yet',rank:n=>`Rank ${n}`,
- chg:'Change photo',chgA:n=>`Change profile photo for ${n}`,ppA:n=>`Profile photo of ${n}`,eType:'Use a JPG, PNG, or WebP photo',eSize:'Photo must be 5 MB or smaller',eRead:'The photo could not be read, try another file',
+ chg:'Change photo',chgA:n=>`Change profile photo for ${n}`,ppA:n=>`Profile photo of ${n}`,eType:'Use a JPG, PNG, or WebP photo',eSize:'Photo must be 12 MB or smaller',eRead:'The photo could not be read, try another file',
  eCName:'Name must be at least 2 characters',eCDup:'This session already has a candidate with that name',cDesc:'Description (optional)',noSes:'No open session yet',noSesP:'Create a session first, then add candidates',cAdded:'Candidate added',photoOk:'Profile photo updated',savedD:(n,j)=>`${n}, evaluator title ${j}`,langSet:'Language changed to English'}
 };
 let lang='id';try{lang=localStorage.getItem('choosex-lang')==='en'?'en':'id'}catch(e){}
 const L=k=>T[lang][k];
-const ROUTES=['beranda','sesi','kandidat','tim','hasil','laporan','audit','pengaturan'];
+const ROUTES=['beranda','sesi','kandidat','tim','galeri','hasil','laporan','audit','pengaturan'];
 const loc=()=>lang==='en'?'en-GB':'id-ID';
 const fD=d=>nd(new Intl.DateTimeFormat(loc(),{day:'numeric',month:'short',year:'numeric'}).format(d));
 const fS=d=>nd(new Intl.DateTimeFormat(loc(),{day:'numeric',month:'short'}).format(d));
@@ -573,7 +574,7 @@ const drawStatic=()=>{
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===lang)));
   document.title='chooseX - '+L('title');
   {const R=(location.hash.slice(1)||'beranda'),a=i=>{const h=ROUTES[i];return `<a href="#${h}" data-r="${h}"${h===R?' class="on" aria-current="page"':''}><span>${L('menu')[i]}</span></a>`};
-   $('nav').innerHTML=`<div class="navlbl">${L('grpMenu')}</div>${[0,1,2,3,4,5].map(a).join('')}<div class="navlbl">${L('grpGen')}</div>${[6,7].map(a).join('')}<a href="../index.html" class="out"><span>${L('logout')}</span></a>`}
+   $('nav').innerHTML=`<div class="navlbl">${L('grpMenu')}</div>${[0,1,2,3,4,5,6].map(a).join('')}<div class="navlbl">${L('grpGen')}</div>${[7,8].map(a).join('')}<a href="../index.html" class="out"><span>${L('logout')}</span></a>`}
   };
 const drawStats=()=>{
   const act=sesi.filter(x=>x.s==='on'),wk=new Date(today);wk.setDate(wk.getDate()+7);
@@ -646,10 +647,10 @@ if(DUTA){evs.length=0;sesi.length=0;cands.length=0;acts.length=0;cid=0;
    dan bisa langsung dinilai di aplikasi penilai. Salinan yang lebih tua dari 7 hari dibuang karena tenggatnya sudah basi */
 const ST=NS+'data',ME=DUTA?DUTA.me:'citraw@contoh.id';let stJ='',stAud=null;
 const packS=x=>({n:x.n,k:x.k,s:x.s,at:x.at||'',due:x.due||'',t0:x.t0,j:x.j,rev:x.rev,quo:x.quo,ties:x.ties,drop:x.drop,nm:critOf(x).nm,W:critOf(x).W,...(window.CXpages?CXpages.meta(x):x.m0)});
-const packC=({id,n,t,s,desc,img,evals,off})=>({id,n,t,s,desc,img,evals,off});
+const packC=({id,n,t,s,desc,img,fa,evals,off})=>({id,n,t,s,desc,img,fa,evals,off});
 const unS=({nm,W:w,code,exp,vis,...x})=>mkS({...x,_crit:mkCrit(nm.id,nm.en,w),m0:{code,exp,vis}});
 const packSt=()=>JSON.stringify({v:1,me:ME,cid,sesi:sesi.map(packS),cands:cands.map(packC),adm:window.CX?CX.admins:stAdm,ars:window.CX?CX.arsip:stArs,
-  evs:evs.map(({n,e,ss,st})=>({n,e,ss,st})),staff:window.CX&&CX.staff.length?CX.staff:null,acts:acts.slice(0,30),aud:window.CXpages?CXpages.aud():stAud});
+  evs:evs.map(({n,e,ss,st,img,fa})=>({n,e,ss,st,img,fa})),staff:window.CX&&CX.staff.length?CX.staff:null,acts:acts.slice(0,30),aud:window.CXpages?CXpages.aud():stAud});
 const saveSt=()=>{if(LIVE||window.CXRESET)return;const j=packSt();if(j===stJ)return;stJ=j;try{localStorage.setItem(ST,JSON.stringify({at:Date.now(),d:j}))}catch(e){}};
 const loadSt=()=>{let o,d;try{o=JSON.parse(localStorage.getItem(ST));if(!o||Date.now()-o.at>7*864e5)return false;d=JSON.parse(o.d);if(d.v!==1||!Array.isArray(d.cands))return false}catch(e){return false}
   stJ=o.d;cid=d.cid;stAud=d.aud;const put=(l,n)=>l.splice(0,l.length,...n);
@@ -667,9 +668,13 @@ const pullPen=()=>{if(LIVE)return[];let ev={};try{ev=(JSON.parse(localStorage.ge
     who.st='acc';if(st==='submitted')news.push([who.n,c])}
   return news};
 pullPen();
+/* Foto yang diunggah peserta atau penilai di simulasi. fa = waktu foto terakhir yang sudah dipakai, supaya foto pilihan admin tidak tertimpa lagi */
+const pullFoto=()=>{if(LIVE)return[];const o=CXFoto.all(),news=[];[[cands,'c','id'],[evs,'e','e']].forEach(([l,k,f])=>l.forEach(x=>{const r=o[k][x[f]];if(!r||r.at<=(x.fa||0))return;x.fa=r.at;x.img=r.img;if(r.img)news.push(x.n)}));return news};
+pullFoto();
 /* Mode live: data contoh dikosongkan, lalu diisi dari Supabase oleh cx-live.js */
 if(LIVE){evs.length=0;sesi.length=0;cands.length=0;acts.length=0;for(const k in DAYS)DAYS[k]={}}
 const ppHTML=(c,edit)=>`<span class="pp" style="background:${c.img?'#0a0d14':`linear-gradient(135deg,${hueOf(c.n)},#101828)`}" role="img" aria-label="${esc(L('ppA')(c.n))}">${c.img?`<img src="${c.img}" alt="">`:esc(initials(c.n))}${edit?`<span class="chg" aria-hidden="true">${L('chg')}</span><input type="file" accept="image/jpeg,image/png,image/webp" data-c="${c.id}" aria-label="${esc(L('chgA')(c.n))}">`:''}</span>`;
+const avHTML=e=>`<span class="avatar" style="background:${hueOf(e.n)};color:#fff">${e.img?`<img src="${esc(e.img)}" alt="">`:esc(initials(e.n))}</span>`;
 /* Peringkat hanya bermakna di dalam satu sesi: sesi aktif yang paling banyak nilainya, atau sesi terakhir yang punya nilai */
 const drawCands=()=>{
   const topC=c=>{const w=kOf(c).W;return c.cr?c.cr[w.indexOf(Math.max(...w))]||0:0},best=(()=>{const n=sesi.map(x=>(x.s==='on'?1e6:0)+cands.filter(c=>c.s===x.n&&c.cr).length).map(v=>v%1e6?v:0);return sesi[n.indexOf(Math.max(...n))]})(),list=cands.filter(c=>best&&c.s===best.n).map(c=>[c,c.sc??-1]).sort((a,b)=>b[1]-a[1]||(b[1]>=0?topC(b[0])-topC(a[0]):0)).map(x=>x[0]);
@@ -678,16 +683,8 @@ const drawCands=()=>{
   $('cands').innerHTML=list.slice(0,4).map(c=>{shown++;if(c.sc!==prev||tm==='tie2'){r=shown;prev=c.sc}
     return `<div class="ctile" role="button" tabindex="0" data-open="cand" data-id="${c.id}">${ppHTML(c,0)}<div class="cinfo"><b>${esc(c.n)}</b><small>${esc(c.s)}</small></div><div class="sc">${c.sc!=null?`<b>${fN(c.sc)}</b><small>${L(sesi.some(x=>x.n===c.s&&x.s==='final')?'finS':'prov')}</small><span class="rank">${L('rank')(r)}</span>`:`<small>${L('noScore')}</small>`}</div></div>`}).join('');
 };
-/* Read, validate and crop a photo to a 256px square */
-const readPhoto=file=>new Promise((ok,no)=>{
-  if(!file)return no('');
-  if(!/^image\/(jpeg|png|webp)$/.test(file.type))return no(L('eType'));
-  if(file.size>5*1024*1024)return no(L('eSize'));
-  const url=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{const z=Math.min(im.naturalWidth,im.naturalHeight),cv=document.createElement('canvas');cv.width=cv.height=256;
-    cv.getContext('2d').drawImage(im,(im.naturalWidth-z)/2,(im.naturalHeight-z)/2,z,z,0,0,256,256);URL.revokeObjectURL(url);ok(cv.toDataURL('image/jpeg',.86))};
-  im.onerror=()=>{URL.revokeObjectURL(url);no(L('eRead'))};im.src=url;
-});
+/* Mode demo menyimpan foto di browser yang ruangnya terbatas, jadi ukurannya lebih kecil */
+const readPhoto=f=>CXFoto.read(f,LIVE?640:360).catch(e=>{throw({NONE:'',TYPE:L('eType'),SIZE:L('eSize')})[e.message]??L('eRead')});
 $('cands').addEventListener('change',async e=>{const inp=e.target.closest('input[data-c]');if(!inp)return;const c=cands.find(x=>x.id===+inp.dataset.c);
   try{c.img=await readPhoto(inp.files[0]);drawCands();hook();toast({type:'success',title:L('photoOk'),desc:c.n})}catch(m){if(m)toast({type:'error',title:m,desc:c.n})}});
 /* Panel langkah di Beranda sudah menandai langkah yang selesai, jadi pesan singkat tidak perlu menutupinya */
@@ -837,9 +834,10 @@ form.addEventListener('submit',e=>{
 addEventListener('storage',e=>{if(LIVE)return;
   /* Tab dasbor lain mengubah isi simulasi: pakai versi terbaru supaya tidak saling menimpa */
   if(e.key===ST&&e.newValue&&!document.querySelector('dialog[open]')&&loadSt()){window.CXpages&&CXpages.stale();drawAll();return}
+  if(e.key===NS+'foto'){const n=pullFoto();window.CX.redraw();window.CXpages&&CXpages.render();n.forEach(w=>toast({type:'success',title:L('photoIn'),desc:w}));return}
   if(e.key!==NS+'nilai')return;const l=pullPen();if(!l.length&&!e.newValue)return;window.CX.redraw();window.CXpages&&CXpages.render();
   l.forEach(([w,c])=>{acts.unshift([initials(w),w,'done',c.s,'now']);window.CXpages&&CXpages.log('submit',c.s,{id:'mengajukan penilaian '+c.n,en:'submitted the evaluation for '+c.n},null,w);toast({type:'success',title:w+' '+L('acts').done,desc:c.n})});if(l.length)drawActs()});
-window.CX={packS,packC,unS,stL,admins:stAdm||[],demoAdm:!stAdm,arsip:stArs||[],mkCrit,CATS,KIND,kindFor,staff:stStaff||[],demoStaff:!stStaff&&!DUTA,duta:!!DUTA,savedAud:()=>stAud,focusS,log:logD,evOf,offOf,cntEv,okEv,addCands:list=>{cands.forEach(c=>delete c.fresh);list.forEach(o=>cands.push(mkC({id:++cid,cr:null,a:0,img:'',fresh:true,...o})));window.CX.redraw()},live:LIVE,mkS,mkC,drawAll:()=>drawAll(),setDays:o=>{for(const k in DAYS)DAYS[k]=o[k]||{}},L,get lang(){return lang},T,sesi,cands,acts,evs,mkE,W,WC,C,toast,esc,ppHTML,ticks,fD,fS,fN,decN,initials,hueOf,readPhoto,openS,parseD,
+window.CX={packS,packC,unS,stL,admins:stAdm||[],demoAdm:!stAdm,arsip:stArs||[],mkCrit,CATS,KIND,kindFor,staff:stStaff||[],demoStaff:!stStaff&&!DUTA,duta:!!DUTA,savedAud:()=>stAud,focusS,log:logD,evOf,offOf,cntEv,okEv,addCands:list=>{cands.forEach(c=>delete c.fresh);list.forEach(o=>cands.push(mkC({id:++cid,cr:null,a:0,img:'',fresh:true,...o})));window.CX.redraw()},live:LIVE,mkS,mkC,drawAll:()=>drawAll(),setDays:o=>{for(const k in DAYS)DAYS[k]=o[k]||{}},L,get lang(){return lang},T,sesi,cands,acts,evs,mkE,W,WC,C,toast,esc,ppHTML,avHTML,ticks,fD,fS,fN,decN,initials,hueOf,readPhoto,openS,parseD,
   newSession:k=>{$('newBtn').click();if(k){$('fTpl').value=k;pickTpl()}},addCand:i=>{$('addC').click();if(i>=0&&dlgC.open){$('cSesi').value=String(i);$('cJenis').value=kindFor(sesi[i])}},editW,critOf,
   redraw:()=>{drawStats();drawSesi();drawCands();drawActs();drawW();window.CXui&&window.CXui.render();window.CXkelola&&CXkelola.count();window.CXpages&&CXpages.snap();hook()},drawStatic,build,SERK};
 drawAll();
@@ -850,8 +848,10 @@ drawAll();
 <link rel="stylesheet" href="hud.css">
 <link rel="stylesheet" href="xui.css">
 <link rel="stylesheet" href="kelola.css">
+<link rel="stylesheet" href="galeri.css">
 <script src="report.js"></script>
 <script src="kelola.js"></script>
+<script src="galeri.js"></script>
 <script src="pages.js"></script>
 <script src="rincian.js"></script>
 <script src="impor.js"></script>

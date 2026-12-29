@@ -284,7 +284,7 @@ function pTim(){
  (EV.length?`<section class="strip" role="group" aria-label="${t('thInv')}">${[['stTotal','all'],['stAcc','acc'],['stSent','sent'],['stExp','exp']].map(([l,s])=>`<button type="button" class="card stat" data-tf="${s}" aria-pressed="${st.f===s}"><span class="num"><b>${cnt(s)}</b> ${t(l)}</span></button>`).join('')}</section>
 <section class="card"><div class="toolbar"><input type="search" id="tq" placeholder="${t('search')}" value="${esc(st.q)}" aria-label="${t('search')}"></div>
   ${rows.length?`<div class="tscroll"><table class="tbl"><thead><tr><th>${t('thPerson')}</th><th class="hide-sm">${t('thSess')}</th><th>${t('thInv')}</th><th class="hide-sm">${t('thProg2')}</th><th style="text-align:right">${t('thAct')}</th></tr></thead><tbody>
-  ${rows.map(e=>`<tr tabindex="0" data-open="ev" data-e="${esc(e.e)}"><td><div class="person"><span class="avatar" style="background:${X.hueOf(e.n)};color:#fff">${esc(X.initials(e.n))}</span><div><b>${esc(e.n)}</b><small>${esc(e.e)}</small></div></div></td>
+  ${rows.map(e=>`<tr tabindex="0" data-open="ev" data-e="${esc(e.e)}"><td><div class="person">${X.avHTML(e)}<div><b>${esc(e.n)}</b><small>${esc(e.e)}</small></div></div></td>
    <td class="hide-sm"><div class="schips">${e.ss.map(s=>X.sesi[s]?`<span class="schip">${esc(X.sesi[s].n)}</span>`:'').join('')}</div></td>
    <td><span class="pill p-${e.st}">${t(e.st)}</span></td><td class="hide-sm">${X.ticks(e.d,e.tot,20)}</td>
    <td><div class="rowbtns">${e.st!=='acc'?`<button class="mini pri" data-resend="${e.i}">${t('resend')}</button>`:''}</div></td></tr>`).join('')}
@@ -681,7 +681,7 @@ const saveTitle=async()=>{const v=titleNow();if(!X.live||(store.get('title')==='
 const presetTitle=()=>{const s=$('fJudul'),k=store.get('title','Evaluator'),i=TITLES.indexOf(k);s.selectedIndex=i<0?TITLES.length:i;$('customWrap').hidden=i>=0;$('fCustom').value=i<0?store.get('titleCustom',''):''};
 
 /* ---------- Router + event delegation ---------- */
-const PAGES={sesi:[pSesi,'sesiT'],kandidat:[pKand,'kandT'],tim:[pTim,null],hasil:[pHasil,'hasilT'],laporan:[pLap,'lapT'],audit:[pAud,'audT'],pengaturan:[pSet,'setT']};
+const PAGES={sesi:[pSesi,'sesiT'],kandidat:[pKand,'kandT'],tim:[pTim,null],galeri:[()=>CXgaleri.draw(host),null],hasil:[pHasil,'hasilT'],laporan:[pLap,'lapT'],audit:[pAud,'audT'],pengaturan:[pSet,'setT']};
 const route=()=>{const h=location.hash.slice(1);return PAGES[h]?h:'beranda'};
 function render(){
  const r=route(),menu=X.L('menu'),idx=['beranda',...Object.keys(PAGES)].indexOf(r);
@@ -753,7 +753,7 @@ const drawBnav=()=>{bnav.setAttribute('aria-label',X.lang==='en'?'Quick navigati
  bnav.innerHTML=BN.map(([h],i)=>`<a href="#${h}"${r===h?' class="on" aria-current="page"':''}>${short[i]}</a>`).join('')+`<button type="button" class="${['beranda','sesi','hasil','tim'].includes(r)?'':'on'}" data-more>${X.lang==='en'?'More':'Lainnya'}</button>`;
  bnav.querySelector('[data-more]').onclick=()=>document.getElementById('app').classList.add('open')};
 const render0=render;
-window.CXpages={meta:x=>{const m=sMeta(x);return{code:m.code,exp:+m.exp,vis:m.vis}},aud:()=>AUD.slice(0,60),stale:()=>{meta.clear();const a=X.savedAud();a&&AUD.splice(0,AUD.length,...a)},rank:rankList,titleKey,titleLbl,saveEV,log:logA,renameMeta:(a,b)=>{if(meta.has(a)){meta.set(b,meta.get(a));meta.delete(a)}AUD.forEach(r=>{if(r[5]===a)r[5]=b})},audReset:()=>{AL.stale=true;if(route()==='audit')audLoad()},snap,preset:(p,v)=>{if(p==='sesi'){S.sesi.f=v;S.sesi.v='tabel';S.sesi.q=''}else if(p==='tim'){S.tim.f=v;S.tim.q=''}},resend:mail=>openInv(EV.find(e=>e.e===mail)),invite:i=>openInv(null,i),setOrg,presetTitle,VIS,resetKand:()=>{S.kand={q:'',s:'all',ty:'all',n:60}},render:()=>{render0();drawBnav();if(!pres.hidden){drawPresent()}}};
+window.CXpages={meta:x=>{const m=sMeta(x);return{code:m.code,exp:+m.exp,vis:m.vis}},aud:()=>AUD.slice(0,60),stale:()=>{meta.clear();const a=X.savedAud();a&&AUD.splice(0,AUD.length,...a)},rank:rankList,titleKey,titleLbl,word:evWord,saveEV,log:logA,renameMeta:(a,b)=>{if(meta.has(a)){meta.set(b,meta.get(a));meta.delete(a)}AUD.forEach(r=>{if(r[5]===a)r[5]=b})},audReset:()=>{AL.stale=true;if(route()==='audit')audLoad()},snap,preset:(p,v)=>{if(p==='sesi'){S.sesi.f=v;S.sesi.v='tabel';S.sesi.q=''}else if(p==='tim'){S.tim.f=v;S.tim.q=''}},resend:mail=>openInv(EV.find(e=>e.e===mail)),invite:i=>openInv(null,i),setOrg,presetTitle,VIS,resetKand:()=>{S.kand={q:'',s:'all',ty:'all',n:60}},render:()=>{render0();drawBnav();if(!pres.hidden){drawPresent()}}};
 addEventListener('hashchange',drawBnav);
 drawBnav();
 X.redraw();

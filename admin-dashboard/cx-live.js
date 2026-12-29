@@ -132,17 +132,33 @@
            ss.find(function (s) { return s.criteria.length; }) || null;
   }
 
-  async function signedUrls(paths) {
+  async function signedUrls(paths, bucket) {
     var need = paths.filter(function (p) { return p && !(S.photos[p] && Date.now() - S.photoAt[p] < 45 * 6e4); });
     if (!need.length) return;
-    var r = await S.sb.storage.from('object-photos').createSignedUrls(need, 3600);
+    var r = await S.sb.storage.from(bucket || 'object-photos').createSignedUrls(need, 3600);
     (r.data || []).forEach(function (x) { if (x.signedUrl) { S.photos[x.path] = x.signedUrl; S.photoAt[x.path] = Date.now(); } });
+  }
+
+  /* Foto penilai diunggah pemiliknya dari aplikasi penilai, dasbor hanya menampilkannya */
+  async function judgePhotos(ex, ids) {
+    var l = []; for (var i = 0; i < ids.length; i += 100) l = l.concat(await q(S.sb.from('profiles').select('id,photo_path').in('id', ids.slice(i, i + 100)).not('photo_path', 'is', null)));
+    ex.pic = {}; l.forEach(function (p) { ex.pic[p.id] = p.photo_path; });
+    await signedUrls(l.map(function (p) { return p.photo_path; }), 'profile-photos');
+  }
+  /* Berkas foto yang sudah diganti atau pesertanya dihapus tidak dibiarkan tertinggal di penyimpanan */
+  async function sweep() {
+    if (S.v < 4) return;
+    var l = await CXDB.rpc('cx_photo_trash', { p_org: S.org }); if (!l || !l.length) return;
+    var r = await S.sb.storage.from('object-photos').remove(l);
+    if (!r.error) await CXDB.rpc('cx_photo_trash', { p_org: S.org, p_done: l });
   }
 
   async function load() {
     var d = await CXDB.rpc('cx_dashboard', { p_org: S.org });
     var r = await Promise.all([extra().catch(function () { return null; }), signedUrls(d.objects.map(function (o) { return o.photo_path; })).catch(function () {})]);
-    apply(d, r[0] || { ses: {}, obj: {}, exc: {}, staff: [], admins: [], ars: [] });
+    var ex = r[0], ids = d.evaluators.map(function (e) { return e.user_id; }).filter(Boolean);
+    if (ex && S.v >= 4 && ids.length) await judgePhotos(ex, ids).catch(function () {});
+    apply(d, ex || { ses: {}, obj: {}, exc: {}, staff: [], admins: [], ars: [] });
   }
 
   /* Hasil kueri tabel langsung. Aturan akses di database tetap berlaku */
@@ -247,7 +263,7 @@
     var idx = {}; d.sessions.forEach(function (s, i) { idx[s.id] = i; });
     var evs = d.evaluators.map(function (e) {
       var o = X.mkE({ n: e.name, e: e.email, ss: (e.sessions || []).map(function (id) { return idx[id]; }).filter(function (i) { return i != null; }), st: e.status, d: e.done || 0 });
-      o._uid = e.user_id; o._known = true; return o;
+      o._uid = e.user_id; o._known = true; o.img = S.photos[(ex.pic || {})[e.user_id]] || ''; return o;
     });
     X.evs.splice.apply(X.evs, [0, X.evs.length].concat(evs));
 
@@ -339,7 +355,7 @@
   }
 
   async function uploadPhoto(objId, sid, dataUrl) {
-    /* Foto sudah dipotong persegi 256 px dan di-encode ulang lewat canvas, sehingga metadata EXIF ikut hilang */
+    /* Foto sudah dipotong persegi dan di-encode ulang lewat canvas, sehingga metadata EXIF ikut hilang */
     var path = S.org + '/' + sid + '/' + objId + '.jpg';
     var blob = dataUrlToBlob(dataUrl);
     var up = await S.sb.storage.from('object-photos').upload(path, blob, { upsert: true, contentType: 'image/jpeg', cacheControl: '60' });
@@ -523,6 +539,7 @@
       X.orgs = orgs; X.orgId = S.org; X.role = cur ? cur.role : b.org_role;
       await load();
       subscribe();
+      sweep().catch(function () {});
       setInterval(function () { if (!document.hidden) soon(); }, 40 * 6e4);
     } catch (e) {
       X.toast({ type: 'error', title: m('loadFail'), desc: msg(e), ms: 0, action: { label: X.L('retry'), run: boot } });
@@ -557,7 +574,7 @@
   var st = function (x, to, why) { return CXDB.rpc('cx_set_status', { p_session: x._id, p_to: to, p_reason: why || null }); };
 
   var OPS = {
-    can: function (k) { return S.v >= (k === 'v3' ? 3 : 2); },
+    can: function (k) { return S.v >= Number(k.slice(1)); },
     schedule: act(function (x, at) { return CXDB.rpc('cx_schedule', { p_session: x._id, p_at: at }); }),
     archive: act(function (x) { return CXDB.rpc('cx_archive_session', { p_session: x._id, p_archive: true }); }),
     restoreS: act(function (a) { return CXDB.rpc('cx_archive_session', { p_session: a.id, p_archive: false }); }),
@@ -728,6 +745,6 @@
     return out;
   }
 
-  window.CXlive = { ops: OPS, audit: audit, auditRows: auditRows, loaded: function () { return !!S.loaded; }, sync: function () { sync(); }, load: load, code: code, known: known, invite: invite, inviteAdmin: inviteAdmin, account: ACC, useOrg: useOrg, inviteEmail: inviteEmail, saveCrit: saveCrit, saveSettings: saveSettings, setVis: setVis, focus: function () { return S.focus; }, wall: inTz, msg: msg };
+  window.CXlive = { ops: OPS, audit: audit, auditRows: auditRows, loaded: function () { return !!S.loaded; }, sync: function () { sync(); }, load: load, code: code, known: known, invite: invite, inviteAdmin: inviteAdmin, account: ACC, useOrg: useOrg, inviteEmail: inviteEmail, photoLinks: function (id) { return CXDB.rpc('cx_photo_links', { p_session: id }); }, saveCrit: saveCrit, saveSettings: saveSettings, setVis: setVis, focus: function () { return S.focus; }, wall: inTz, msg: msg };
   boot();
 })();

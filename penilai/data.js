@@ -5,6 +5,7 @@
      assignments()                        cx_my_assignments      daftar tugas berikut kriteria dan nilai terakhir
      saveDraft(id, nilai)                 cx_save_draft          {status,saved_at}
      submit(id, nilai, kunci)             cx_submit_evaluation   {status,version,duplicate}
+     photo(), setPhoto(gambar)           foto penilai, gambar kosong berarti dihapus. photo() memberi null bila server belum mendukung
      saveNote(id, catatan)                cx_set_note            catatan untuk penyelenggara, dikirim sebelum nilainya
    Kegagalan dilempar sebagai Error dengan kode pendek, misalnya NETWORK, CODE_INVALID, SESSION_NOT_ACTIVE
    Mode demo membaca acara yang tersimpan dari dasbor simulasi di browser yang sama */
@@ -25,6 +26,9 @@
   function save(b) { try { localStorage.setItem(KEY, JSON.stringify(b)); } catch (e) {} }
   var slug = function (m) { return m.replace(/[^a-z0-9]/gi, '_'); };
   function acc() { var d = data(), b = box(); return d.evs.find(function (e) { return e.e === b.acc; }) || d.evs.find(function (e) { return e.e === d.me; }) || d.evs[0] || { n: 'Penilai', e: 'penilai@contoh.id', ss: [], st: 'acc' }; }
+  /* Foto yang baru diunggah belum tentu sudah dibaca dasbor simulasi, jadi yang terbaru dipakai */
+  var pick = function (k, id, o) { var r = CXFoto.all()[k][id]; return r && r.at > (o.fa || 0) ? r.img : o.img || ''; };
+  var mine = function (a) { return pick('e', a.e, a); };
   async function net(ms) { await wait(ms); if (navigator.onLine === false) fail('NETWORK'); }
 
   /* Penilaian yang berlaku: kiriman dari sini, kecuali admin di dasbor sudah membuka ulang atau mengecualikannya */
@@ -78,12 +82,14 @@
     /* Penilai yang sudah menerima undangan langsung melihat semua sesinya, yang belum masuk lewat kode */
     auto: function () { return acc().st === 'acc'; },
     demo: {
-      get accounts() { return data().evs.map(function (a) { return { id: a.e, name: a.n, email: a.e }; }); },
+      get accounts() { return data().evs.map(function (a) { return { id: a.e, name: a.n, email: a.e, img: mine(a) }; }); },
       codes: function () { var d = data(); return acc().ss.filter(function (i) { return d.sesi[i] && d.sesi[i].s !== 'draft'; }).slice(0, 4).map(function (i) { return { code: d.sesi[i].code, title: d.sesi[i].n }; }); },
       use: function (id) { var b = box(); b.acc = id; save(b); },
       reset: function () { var b = box(), p = slug(acc().e) + '-'; Object.keys(b.ev).forEach(function (k) { if (k.indexOf(p) === 0) delete b.ev[k]; }); save(b); }
     },
     me: function () { var a = acc(); return { id: a.e, name: a.n, email: a.e, joined: a.st === 'acc' ? a.ss.map(function (i) { return 's' + i; }) : [] }; },
+    photo: async function () { return mine(acc()); },
+    setPhoto: async function (img) { await net(500); CXFoto.put('e', acc().e, img); return img; },
     lookup: async function (code) {
       await net(600);
       var d = data(), i = d.sesi.findIndex(function (s) { return s.code === code; });
@@ -97,7 +103,7 @@
         return {
           assignment_id: t.id, session_id: 's' + t.i, session_title: t.s.n, session_status: STATUS[t.s.s], session_due: t.s.due || null, session_starts: t.s.s === 'draft' && t.s.at || null, can_note: true,
           evaluator_title: tt, conflict: t.conflict,
-          object: { id: 'o' + t.c.id, name: t.c.n, kind: t.c.t, description: t.c.desc || '', img: t.c.img || '' },
+          object: { id: 'o' + t.c.id, name: t.c.n, kind: t.c.t, description: t.c.desc || '', img: pick('c', t.c.id, t.c) },
           evaluation: t.e ? { status: t.e.status, version: t.e.version, note: t.e.note || '', scores: Object.assign({}, t.e.scores) } : null,
           criteria: t.s.W.map(function (w, k) { return { id: 'c' + k, name: t.s.nm[l][k], weight: w, min: 0, max: 100, step: 1 }; })
         };
@@ -162,10 +168,31 @@
     list.forEach(function (a) { var x = urls[a.object.photo_path]; a.object.img = x ? x.u : ''; });
   }
 
+  var path = '';
   window.CXPData = {
     live: true,
     demo: null,
     me: function () { return { id: user.id, name: meta.full_name || user.email, email: user.email || '', joined: [] }; },
+    photo: async function () {
+      var sb = await CXDB.ready(), r = await sb.from('profiles').select('photo_path').eq('id', user.id).maybeSingle();
+      if (r.error) return null;
+      path = r.data && r.data.photo_path || '';
+      if (!path) return '';
+      r = await sb.storage.from('profile-photos').createSignedUrl(path, 3600);
+      return r.data ? r.data.signedUrl : '';
+    },
+    /* Berkas baru diunggah dulu, lalu profil diarahkan ke sana, baru berkas lama dihapus. Foto lama tetap tampil bila salah satunya gagal */
+    setPhoto: async function (img) {
+      var sb = await CXDB.ready(), B = sb.storage.from('profile-photos'), old = path, now = null, r;
+      if (img) {
+        now = user.id + '/' + Array.from(crypto.getRandomValues(new Uint8Array(12)), function (b) { return b.toString(16).padStart(2, '0'); }).join('') + '.jpg';
+        r = await B.upload(now, CXFoto.blob(img), { contentType: 'image/jpeg' }); if (r.error) CXDB.fail(r.error);
+      }
+      r = await sb.from('profiles').update({ photo_path: now }).eq('id', user.id).select('id');
+      if (r.error || !r.data.length) { if (now) B.remove([now]).catch(function () {}); if (r.error) CXDB.fail(r.error); throw new Error('other'); }
+      path = now || ''; if (old) B.remove([old]).catch(function () {});
+      return img;
+    },
     lookup: function (code) { return call('cx_lookup_code', { p_code: code }); },
     /* Draf tanpa nilai dikirim server sebagai null, aplikasi mengharapkan objek kosong */
     assignments: async function () {

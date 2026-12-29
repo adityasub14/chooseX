@@ -31,7 +31,7 @@ id: {
   roSent: 'Penilaian ini sudah terkirim', roLock: 'Penilaian ini terkunci dan tidak bisa diubah', roConf: 'Kamu dikecualikan dari objek ini karena konflik kepentingan',
   revising: 'Kamu sedang mengubah penilaian yang sudah terkirim', undo: 'Batalkan perubahan',
   off: 'Kamu sedang luring, nilai tetap disimpan di ponsel', on: 'Kembali daring', loadT: 'Data belum bisa dimuat', loadP: 'Periksa koneksi lalu coba lagi', loading: 'Memuat',
-  noteL: 'Catatan untuk penyelenggara (opsional)', starts: (d, c) => `Sesi dibuka otomatis ${d} pukul ${c}`, nameL: 'Nama', nameS: 'Simpan nama', nameE: 'Nama minimal 2 karakter', nameK: 'Nama disimpan',
+  noteL: 'Catatan untuk penyelenggara (opsional)', starts: (d, c) => `Sesi dibuka otomatis ${d} pukul ${c}`, nameL: 'Nama', nameS: 'Simpan nama', nameE: 'Nama minimal 2 karakter', nameK: 'Nama disimpan', phB: 'Unggah foto', phC: 'Ganti foto', phD: 'Hapus foto', phK: 'Foto disimpan', phX: 'Foto dihapus', phT: 'Tambahkan fotomu', phP: 'Tampil untuk penyelenggara di Galeri Foto', phE: { TYPE: 'Gunakan foto JPG, PNG, atau WebP', SIZE: 'Ukuran foto maksimal 12 MB', READ: 'Foto tidak bisa dibaca, coba foto lain', FULL: 'Ruang simpan browser penuh' },
   accT: 'Akun', swap: 'Ganti akun contoh', reset: 'Ulangi data contoh', out: 'Keluar', resetOk: 'Data contoh dikembalikan', joined: n => `Kamu bergabung di ${n}`,
   err: { NETWORK: 'Tidak ada koneksi, coba lagi', CODE_INVALID: 'Kode tidak ditemukan atau sudah kedaluwarsa', NOT_MEMBER: 'Kamu belum terdaftar di sesi ini, hubungi admin', SESSION_NOT_ACTIVE: 'Sesi sudah tidak menerima nilai', EVALUATION_LOCKED: 'Penilaian ini sudah dikunci admin', EVALUATION_ALREADY_SUBMITTED: 'Penilaian ini sudah terkirim dari perangkat lain', REVISION_NOT_ALLOWED: 'Sesi ini tidak mengizinkan perubahan nilai', SCORE_OUT_OF_RANGE: 'Ada nilai di luar rentang', SCORES_INCOMPLETE: 'Lengkapi semua kriteria lebih dulu', CONFLICT_OF_INTEREST: 'Kamu dikecualikan dari objek ini', FORBIDDEN: 'Kamu tidak punya akses ke penilaian ini', other: 'Terjadi kendala, coba lagi' }
 },
@@ -57,7 +57,7 @@ en: {
   roSent: 'This evaluation has been submitted', roLock: 'This evaluation is locked and cannot be changed', roConf: 'You are excluded from this object because of a conflict of interest',
   revising: 'You are editing a submitted evaluation', undo: 'Discard changes',
   off: 'You are offline, scores are still saved on this phone', on: 'Back online', loadT: 'Data could not be loaded', loadP: 'Check your connection and try again', loading: 'Loading',
-  noteL: 'Note for the organiser (optional)', starts: (d, c) => `This session opens automatically on ${d} at ${c}`, nameL: 'Name', nameS: 'Save name', nameE: 'Name must be at least 2 characters', nameK: 'Name saved',
+  noteL: 'Note for the organiser (optional)', starts: (d, c) => `This session opens automatically on ${d} at ${c}`, nameL: 'Name', nameS: 'Save name', nameE: 'Name must be at least 2 characters', nameK: 'Name saved', phB: 'Upload photo', phC: 'Change photo', phD: 'Remove photo', phK: 'Photo saved', phX: 'Photo removed', phT: 'Add your photo', phP: 'Shown to the organiser in the Photo Gallery', phE: { TYPE: 'Use a JPG, PNG, or WebP photo', SIZE: 'The photo must be 12 MB or smaller', READ: 'This photo could not be read, try another one', FULL: 'Browser storage is full' },
   accT: 'Account', swap: 'Switch sample account', reset: 'Reset sample data', out: 'Log out', resetOk: 'Sample data restored', joined: n => `You joined ${n}`,
   err: { NETWORK: 'No connection, try again', CODE_INVALID: 'Code not found or expired', NOT_MEMBER: 'You are not assigned to this session, contact the admin', SESSION_NOT_ACTIVE: 'This session no longer accepts scores', EVALUATION_LOCKED: 'The admin locked this evaluation', EVALUATION_ALREADY_SUBMITTED: 'This evaluation was already submitted from another device', REVISION_NOT_ALLOWED: 'This session does not allow score changes', SCORE_OUT_OF_RANGE: 'A score is out of range', SCORES_INCOMPLETE: 'Score every criterion first', CONFLICT_OF_INTEREST: 'You are excluded from this object', FORBIDDEN: 'You do not have access to this evaluation', other: 'Something went wrong, try again' }
 }};
@@ -78,7 +78,7 @@ const read = () => { try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } ca
 const write = () => { try { localStorage.setItem(KEY, JSON.stringify(S, (k, v) => k === 'img' ? undefined : v)); } catch (e) {} };
 const U = () => S[me.id] || (S[me.id] = { joined: me.joined.slice(), cache: null, local: {} });
 read();
-let list = null, loadErr = null;
+let list = null, loadErr = null, myPic = null;
 const online = () => navigator.onLine !== false;
 
 /* ---------- Turunan data ---------- */
@@ -250,11 +250,13 @@ function vJoin() {
   ${codes.length ? `<div class="demo"><span>${L('demoL')}</span>${codes.map(c => `<button type="button" data-code="${c.code}"><b>${c.code}</b>${esc(c.title)}</button>`).join('')}</div>` : ''}
   ${U().joined.length ? `<a class="btn text" href="#sesi">${L('homeT')}</a>` : ''}`;
 }
+const phBtn = () => `<label class="phb"><span>${L(myPic ? 'phC' : 'phB')}</span><input type="file" accept="image/jpeg,image/png,image/webp" data-ph aria-label="${L(myPic ? 'phC' : 'phB')}"></label>`;
 function vHome() {
   const ss = U().joined.map(inSes).filter(g => g.length);
   const role = ss.length && ss[0][0].evaluator_title;
   return `<h1 tabindex="-1">${L('homeT')}</h1><p class="lead">${L('homeP')(esc(me.name.split(' ')[0]))}</p>
   ${role ? `<p class="role">${esc(lang === 'en' ? TITLES[role] || role : role)}</p>` : ''}
+  ${myPic === '' && ss.length ? `<div class="card addp"><div class="grow"><b>${L('phT')}</b><small>${L('phP')}</small></div>${phBtn()}</div>` : ''}
   <div class="stackv">${ss.map(g => { const a = g[0], d = g.filter(x => ['sent', 'locked', 'revising'].includes(stat(x)) && x.evaluation).length;
     return `<a class="card ses" href="#sesi/${a.session_id}"><div class="row"><h2>${esc(a.session_title)}</h2><span class="pill e-${a.session_status}">${L('ses')[a.session_status]}</span></div>
     ${meter(d, g.length)}<div class="row sub"><span>${L('of')(d, g.length)}</span>${a.session_due && a.session_status === 'active' ? `<span>${L('due')(day(a.session_due))}</span>` : ''}</div></a>`; }).join('')}</div>
@@ -422,7 +424,7 @@ async function join(code) {
 }
 view.addEventListener('input', e => { if (e.target.id === 'note') touch(current(), 'note', e.target.value); });
 /* Foto yang gagal dimuat dilepas supaya inisialnya terlihat lagi */
-document.addEventListener('error', e => { if (e.target.matches && e.target.matches('.face img')) e.target.remove(); }, true);
+document.addEventListener('error', e => { if (e.target.matches && e.target.matches('.face img')) e.target.remove(); else if (e.target.matches && e.target.matches('#acc img')) $('acc').textContent = initials(me.name); }, true);
 view.addEventListener('submit', e => { e.preventDefault(); join(cleanCode($('code').value)); });
 
 /* ---------- Pindai QR ---------- */
@@ -461,13 +463,14 @@ const dAcc = $('dAcc');
 function openAcc() {
   const demo = D.demo;
   dAcc.innerHTML = `<div class="row"><h2>${L('accT')}</h2><button type="button" class="xbtn" data-act="closeAcc" aria-label="${L('close')}">×</button></div>
-  <div class="who">${face(me.name)}<div class="grow"><b>${esc(me.name)}</b><small>${esc(me.email)}</small></div></div>
-  ${demo ? `<p class="cap left">${L('swap')}</p><div class="stackv tight">${demo.accounts.filter(a => a.id !== me.id).map(a => `<button type="button" class="card obj" data-acc="${a.id}">${face(a.name)}<div class="grow"><b>${esc(a.name)}</b><small>${esc(a.email)}</small></div></button>`).join('')}</div><button type="button" class="btn ghost" data-act="reset">${L('reset')}</button>` : ''}
+  <div class="who">${face(me.name, 'lg', myPic || '')}<div class="grow"><b>${esc(me.name)}</b><small>${esc(me.email)}</small></div></div>
+  ${myPic == null ? '' : `<div class="two phr">${phBtn()}${myPic ? `<button type="button" class="btn ghost" data-act="phDel">${L('phD')}</button>` : ''}</div>`}
+  ${demo ? `<p class="cap left">${L('swap')}</p><div class="stackv tight">${demo.accounts.filter(a => a.id !== me.id).map(a => `<button type="button" class="card obj" data-acc="${a.id}">${face(a.name, '', a.img)}<div class="grow"><b>${esc(a.name)}</b><small>${esc(a.email)}</small></div></button>`).join('')}</div><button type="button" class="btn ghost" data-act="reset">${L('reset')}</button>` : ''}
   ${D.setName ? `<form id="fName" novalidate><label class="lbl" for="nm">${L('nameL')}</label><input id="nm" maxlength="120" autocomplete="name" value="${esc(me.name)}"><p class="err" id="nmE" role="alert"></p><button class="btn ghost">${L('nameS')}</button></form>` : ''}
   <a class="btn text" href="../index.html">${L('out')}</a>`;
   dAcc.showModal();
 }
-function restart() { Object.keys(timers).forEach(k => clearTimeout(timers[k])); Object.keys(phase).forEach(k => delete phase[k]); me = D.me(); list = null; last = null; shell(); if (location.hash === '#sesi') draw(); else location.hash = '#sesi'; load(); }
+function restart() { Object.keys(timers).forEach(k => clearTimeout(timers[k])); Object.keys(phase).forEach(k => delete phase[k]); me = D.me(); list = null; last = null; myPic = null; shell(); loadPic(); if (location.hash === '#sesi') draw(); else location.hash = '#sesi'; load(); }
 dAcc.addEventListener('submit', async e => {
   e.preventDefault();
   const n = $('nm').value.trim(), b = e.target.querySelector('button');
@@ -476,10 +479,24 @@ dAcc.addEventListener('submit', async e => {
   try { await D.setName(n); me = D.me(); shell(); draw(true); dAcc.close(); toast(L('nameK')); }
   catch (x) { $('nmE').textContent = eMsg(x); b.disabled = false; }
 });
+/* Foto penilai. Tombolnya muncul hanya bila sumber data mendukungnya, jadi null berarti disembunyikan */
+async function loadPic() { const id = me.id; let p = null; try { p = await D.photo(); } catch (e) {} if (id !== me.id) return; myPic = p; shell(); if (list && location.hash === '#sesi') draw(true); }
+async function savePic(img, btn) {
+  const id = me.id; if (btn) btn.classList.add('busy');
+  try { const p = await D.setPhoto(img); if (id !== me.id) return; myPic = p; shell(); last = null; draw(true); if (dAcc.open) { dAcc.close(); openAcc(); } toast(L(img ? 'phK' : 'phX')); }
+  catch (e) { if (btn) btn.classList.remove('busy'); toast(L('phE')[e.message] || eMsg(e), true); }
+}
+document.addEventListener('change', async e => {
+  const i = e.target.closest && e.target.closest('[data-ph]'); if (!i) return;
+  const b = i.closest('.phb'), f = i.files[0]; if (b.classList.contains('busy')) return;
+  let img; try { img = await CXFoto.read(f, D.live ? 640 : 360); } catch (x) { if (x.message !== 'NONE') toast(L('phE')[x.message] || L('phE').READ, true); return; } finally { i.value = ''; }
+  savePic(img, b);
+});
 dAcc.addEventListener('click', e => {
   if (e.target === dAcc) return dAcc.close();
   const c = e.target.closest('[data-acc]'), b = e.target.closest('[data-act]');
   if (c) { dAcc.close(); D.demo.use(c.dataset.acc); restart(); }
+  else if (b && b.dataset.act === 'phDel') savePic('', b);
   else if (b && b.dataset.act === 'closeAcc') dAcc.close();
   else if (b && b.dataset.act === 'reset') { dAcc.close(); D.demo.reset(); delete S[me.id]; write(); restart(); toast(L('resetOk')); }
 });
@@ -510,7 +527,7 @@ let tt; function toast(m, bad) { const n = $('toast'), dk = view.querySelector('
 function shell() {
   document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === lang)));
   document.querySelector('.seg').setAttribute('aria-label', L('langA'));
-  const b = $('acc'); b.textContent = initials(me.name); b.setAttribute('aria-label', `${L('accA')} ${me.name}`);
+  const b = $('acc'); b.innerHTML = myPic ? `<img src="${esc(myPic)}" alt="">` : esc(initials(me.name)); b.setAttribute('aria-label', `${L('accA')} ${me.name}`);
   const o = $('net'); o.textContent = L('off'); o.hidden = online();
 }
 $('acc').addEventListener('click', openAcc);
@@ -531,6 +548,6 @@ setInterval(() => { if (online() && list) flushAll(); }, 20000);
 shell();
 const q = codeIn(location.search);
 if (q) { history.replaceState(null, '', location.pathname + (window.CXDB && CXDB.demo ? '?' + CXDB.q : '') + '#gabung'); draw(); $('code').value = q; join(q); } else draw(true);
-load();
+load(); loadPic();
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

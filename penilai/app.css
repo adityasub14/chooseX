@@ -203,3 +203,13 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
 @media(max-height:660px){.done{padding-top:0}.done .big{height:44px}.done .big i.f{height:44px}.done .count{font-size:34px;margin-top:8px}.done h1{margin-top:10px;font-size:20px}}
 .xbtn{width:44px;height:44px;flex:none;border-radius:12px;font-size:22px;line-height:1;color:#c9d6f5}.xbtn:hover{background:rgba(255,255,255,.08);color:#fff}
 #scanX{justify-self:end;margin:0;background:rgba(10,14,24,.75)}
+
+/* Foto penilai */
+#acc{overflow:hidden}#acc img{width:100%;height:100%;object-fit:cover;display:block}
+.addp{display:flex;align-items:center;gap:14px;padding:14px 16px;border-color:rgba(77,134,255,.4);background:linear-gradient(120deg,rgba(47,107,255,.2),rgba(47,107,255,.05))}
+.addp .grow b{font-size:13.5px}.addp .grow small{line-height:1.4}
+.phb{position:relative;display:flex;align-items:center;justify-content:center;flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #5a8cff;background:var(--blue);font:500 13.5px/1.2 var(--display);letter-spacing:.02em;cursor:pointer;overflow:hidden}
+.phb input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
+.phb:focus-within{outline:2px solid var(--blue2);outline-offset:3px}.phb.busy{animation:pulse 1s ease-in-out infinite alternate;pointer-events:none}
+.phr .phb{flex:1;min-height:46px;border-radius:14px;font-size:15px}
+.face.lg{width:68px;height:68px;border-radius:17px;font-size:18px}
