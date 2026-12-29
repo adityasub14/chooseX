@@ -1365,7 +1365,7 @@ acts:[
  {g:'edu',k:'pramuka',n:'Pramuka',c:['Tali temali','Semaphore','Kerja regu','Baris berbaris'],ppl:['Regu Elang','Regu Rajawali','Regu Kenari','Regu Merpati','Regu Melati','Regu Mawar','Regu Anggrek','Regu Kenanga']},
  {g:'edu',k:'pmr',n:'PMR',c:['Pertolongan pertama','Teknik tandu','Kecepatan','Ketepatan'],ppl:['Tim Melati','Tim Cempaka','Tim Teratai','Tim Dahlia','Tim Seroja','Tim Kamboja','Tim Bakung','Tim Lili']},
  {g:'edu',k:'seni',n:'Seni dan pentas',c:['Penguasaan materi','Ekspresi','Kreativitas','Penampilan'],ppl:['Nadia Putri','Arif Hidayat','Larasati W','Fajar Nugroho','Citra Anggi','Rizky Fauzan','Putri Ayu','Galih R']},
- {g:'edu',k:'paskibra',n:'Paskibra',c:['Sikap sempurna','Langkah tegap','Kekompakan','Ketegasan'],ppl:['Laras Ayu','Dimas Arya','Salsa Bila','Reza Fahmi','Tiara Putri','Gilang Ramadhan','Ayu Lestari','Fikri Hakim']}],
+ {g:'edu',k:'padus',n:'Paduan suara',c:['Teknik vokal','Harmoni','Kekompakan','Penampilan'],ppl:['Suara Nusantara','Gita Pelangi','Nada Ceria','Suara Fajar','Gema Kampus','Harmoni Muda','Melodi Senja','Lagu Kita']}],
 catG:{biz:'Perusahaan',startup:'Startup',gov:'Instansi pemerintah',sport:'Cabang olahraga',edu:'Pendidikan'},catL:'Kategori',modeL:'Cara tampil',
 mSolo:'Satu per satu',mFour:'Berempat',mSoloS:'peserta maju bergantian',mFourS:'peserta dinilai sekaligus',
 aUse:'Buat sesi dengan kriteria ini',juryAlt:'Lima panelis duduk di meja juri dan menilai dari ponsel masing-masing',aField:'Sedang dinilai',aTurn:'Giliran',aPanel:'Panelis',aScreen:'Layar hasil',aCrit:'Kriteria dan bobot',aWait:'menilai',aEmpty:'Menunggu nilai pertama dari panelis',aSent:'terkirim',aAvg:'Rata-rata panelis',aLive:'Semua panelis menilai sendiri, layar hanya menampilkan hasil gabungan',
@@ -1429,7 +1429,7 @@ acts:[
  {g:'edu',k:'pramuka',n:'Scouts',c:['Knot tying','Semaphore','Teamwork','Drill'],ppl:['Eagle Patrol','Hawk Patrol','Canary Patrol','Dove Patrol','Jasmine Patrol','Rose Patrol','Orchid Patrol','Ylang Patrol']},
  {g:'edu',k:'pmr',n:'Youth Red Cross',c:['First aid','Stretcher technique','Speed','Accuracy'],ppl:['Team Melati','Team Cempaka','Team Teratai','Team Dahlia','Team Seroja','Team Kamboja','Team Bakung','Team Lili']},
  {g:'edu',k:'seni',n:'Arts and performance',c:['Mastery','Expression','Creativity','Performance'],ppl:['Nadia Putri','Arif Hidayat','Larasati W','Fajar Nugroho','Citra Anggi','Rizky Fauzan','Putri Ayu','Galih R']},
- {g:'edu',k:'paskibra',n:'Flag team',c:['Posture','Marching step','Cohesion','Command clarity'],ppl:['Laras Ayu','Dimas Arya','Salsa Bila','Reza Fahmi','Tiara Putri','Gilang Ramadhan','Ayu Lestari','Fikri Hakim']}],
+ {g:'edu',k:'padus',n:'Choir',c:['Vocal technique','Harmony','Cohesion','Stage presence'],ppl:['Suara Nusantara','Gita Pelangi','Nada Ceria','Suara Fajar','Gema Kampus','Harmoni Muda','Melodi Senja','Lagu Kita']}],
 catG:{biz:'Companies',startup:'Startups',gov:'Government',sport:'Sports',edu:'Education'},catL:'Category',modeL:'How they perform',
 mSolo:'One by one',mFour:'Four at once',mSoloS:'participant at a time',mFourS:'participants scored together',
 aUse:'Create a session with these criteria',juryAlt:'Five panelists at the judging table, scoring on their own phones',aField:'Being scored',aTurn:'On stage',aPanel:'Panelists',aScreen:'Results screen',aCrit:'Criteria and weights',aWait:'scoring',aEmpty:'Waiting for the first panelist scores',aSent:'sent',aAvg:'Panelist average',aLive:'Each panelist scores alone, the screen only shows the combined result',
@@ -1711,7 +1711,7 @@ function buildTicker(){
 }
 
 /* ---------- Arena ---------- */
-const ACC={rekrut:'#2f6bff',kinerja:'#2f6bff',vendor:'#2f6bff',duta:'#22b8cf',beasiswa:'#22b8cf',pitch:'#8b5cff',hackathon:'#8b5cff',jabatan:'#14b8a6',inovasi:'#14b8a6',silat:'#22c55e',senam:'#22c55e',akademik:'#22b8cf',paskibra:'#e8444d',pramuka:'#c99a3b',pmr:'#ff5f7e',seni:'#a855f7'};
+const ACC={rekrut:'#2f6bff',kinerja:'#2f6bff',vendor:'#2f6bff',duta:'#22b8cf',beasiswa:'#22b8cf',pitch:'#8b5cff',hackathon:'#8b5cff',jabatan:'#14b8a6',inovasi:'#14b8a6',silat:'#22c55e',senam:'#22c55e',akademik:'#22b8cf',padus:'#e8444d',pramuka:'#c99a3b',pmr:'#ff5f7e',seni:'#a855f7'};
 const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
 /* Urutannya mengikuti panelis di gambar meja juri dari kiri ke kanan */
 const PNL=['Pak Joko','Bu Rina','Pak Hadi','Bu Sari','Kak Dimas'];
