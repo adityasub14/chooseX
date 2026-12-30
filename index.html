@@ -247,10 +247,10 @@ h2{font-size:clamp(24px,2.99vw,38px);line-height:1.05;text-transform:uppercase}
 /* Final CTA */
 .final{padding:120px 0;position:relative;overflow:hidden;text-align:center}
 .final::before{content:"";position:absolute;left:50%;top:50%;width:900px;height:500px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(47,107,255,.35),transparent);pointer-events:none}
-.final .box{position:relative;border-radius:28px;padding:72px 32px;max-width:960px;margin:0 auto}
-.final h2{font-size:clamp(26px,3.4vw,44px)}
-.final p{color:#b9c3d6;font-size:15px;max-width:600px;margin:20px auto 0}
-.final .cta{justify-content:center}
+
+
+
+
 footer{border-top:1px solid rgba(255,255,255,.06);padding:56px 0 36px;color:var(--mute);font-size:13px}
 .fgrid{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr));gap:32px}
 .fgrid h4{font-family:var(--display);font-weight:500;color:#fff;font-size:14px;letter-spacing:.04em;margin:0 0 12px}
@@ -375,7 +375,7 @@ footer{border-top:1px solid rgba(255,255,255,.06);padding:56px 0 36px;color:var(
   .wordmark{top:40%}
   .etile{width:78px;height:50px;margin:-25px 0 0 -39px;grid-template-columns:minmax(0,1fr);padding:0 10px}
   .etile .av{display:none}
-  .final{padding:80px 0}.final .box{padding:48px 22px}.final p{font-size:14px}
+  .final{padding:80px 0}
   .lead{font-size:14.5px}
   .dev.d2{display:none}.dev.d3{width:60%}.livewrap{gap:16px}
   .fbot{flex-direction:column;gap:6px}
@@ -588,7 +588,7 @@ footer{border-top:1px solid rgba(255,255,255,.06);padding:56px 0 36px;color:var(
 
 /* ===== Ring (CTA) ===== */
 .ringcv{position:absolute;left:50%;top:50%;width:min(1100px,140vw);height:min(1100px,140vw);transform:translate(-50%,-50%);pointer-events:none;opacity:.9}
-.final .box{background:rgba(5,8,18,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+
 @media (prefers-reduced-motion:reduce){.istreak,.iwaves path,.ttrack{animation-duration:120s!important}}
 
 
@@ -614,9 +614,9 @@ h2{font-size:clamp(19px,2.37vw,30px)}
 .step p{font-size:13px}
 .ucitem h3{font-size:14.5px}
 .final{padding:96px 0}
-.final h2{font-size:clamp(19px,2.45vw,31px)}
-.final p{font-size:14px}
-.final .box{padding:52px 28px}
+
+
+
 .caption h2{font-size:clamp(18px,1.63vw,22px)}
 .wordmark{font-size:clamp(72px,13.6vw,208px)}
 .ih1 h1{font-size:clamp(27px,4.08vw,65px)}
@@ -654,7 +654,7 @@ h2{font-size:clamp(19px,2.37vw,30px)}
   .wcard{padding:18px}
   .wcard h3{font-size:14.5px}
   .fc h3{font-size:14px}
-  .final{padding:64px 0}.final .box{padding:38px 18px}.final p{font-size:13.5px}
+  .final{padding:64px 0}
   .app .ava{width:50px;height:50px;border-radius:15px;font-size:15px}
   .app .sc{font-size:14.5px}.app .nm{font-size:11px}
   .apps{height:160px}
@@ -712,13 +712,13 @@ h2{font-size:clamp(19px,2.37vw,30px)}
 @media (min-width:761px) and (max-width:1100px){.catgroups{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* CTA card smaller */
 .final{padding:72px 0}
-.final .box{max-width:720px;padding:36px 24px;border-radius:22px}
-.final h2{font-size:clamp(18px,1.63vw,21px)}
-.final p{font-size:13px;max-width:460px;margin-top:12px}
-.final .cta{margin-top:22px}
-.final .btn{height:40px;font-size:13px;padding:0 16px}
+
+
+
+
+
 .ringcv{width:min(760px,120vw);height:min(760px,120vw)}
-@media (max-width:760px){.final{padding:52px 0}.final .box{padding:28px 18px}.final h2{font-size:17px}.final p{font-size:13px}}
+@media (max-width:760px){.final{padding:52px 0}}
 
 /* compact language pill */
 .nav .seg{display:inline-flex;align-items:center;height:26px;padding:2px;border:1px solid rgba(143,180,255,.28);border-radius:999px;background:rgba(255,255,255,.03);overflow:visible;flex:none}
@@ -1156,7 +1156,7 @@ p{text-wrap:pretty}
     <div class="rv">
       <h2 class="hh"><span data-i="h1a">Penilaian Lebih Rapi</span><span class="l2" data-i="h1b">Keputusan Lebih Percaya Diri</span></h2>
       <p class="lead" data-i="lead1"></p>
-      <div class="cta"><a class="btn" href="auth/index.html#daftar" data-i="start">Mulai Sekarang</a><a class="btn ghost" href="#mengapa" data-i="explore">Kepoin chooseX</a></div>
+      <div class="cta"><a class="btn" href="auth/index.html#daftar" data-harga="tombol">Start free trial</a><a class="btn ghost" href="#mengapa" data-i="explore">Kepoin chooseX</a></div>
       <p data-harga="baris"></p>
       <div class="trust">
         <div><b>100%</b><span data-i="tr1"></span></div>
@@ -1309,12 +1309,7 @@ p{text-wrap:pretty}
 <section class="final" id="daftar">
   <canvas class="ringcv" id="ringcv" aria-hidden="true"></canvas>
   <div class="wrap">
-    <div class="box frame rv" id="ctaBox">
-      <h2 data-i="hCta"></h2>
-      <p data-i="pCta"></p>
-      <div id="harga" data-harga="kartu"></div>
-      <div class="cta"><a class="btn white" href="auth/index.html#daftar" data-i="start"></a><a class="btn ghost" href="panduan/index.html" data-i="guideB"></a></div>
-    </div>
+    <div class="rv" id="ctaBox"><div id="harga" data-harga="kartu"></div></div>
   </div>
 </section>
 </main>
@@ -1337,7 +1332,7 @@ p{text-wrap:pretty}
 
 <script>
 const T={
-id:{nPrice:'Harga',acct:'Masuk / Daftar',toMain:'Langsung ke isi',orbHintT:'Tap lingkarannya, intip contohnya',pHome:'Beranda',pDash:'Dasbor',pEval:'Penilai',pGuide:'Panduan',guideB:'Intip panduannya',simG:'Contoh Duta Mahasiswa',simGd:'Tiga sesi sampai pengumuman juara, sekaligus panduan pakainya',pSesi:'Sesi',pKand:'Kandidat',pTim:'Tim',pHasil:'Hasil',pLap:'Laporan',pAud:'Audit',pSet:'Pengaturan',simB:'Mulai Simulasi',simS:'Simulasi',simT:'Coba tanpa akun',simP:'Semua isinya data contoh',simA:'Sebagai penyelenggara',simAd:'Atur sesi, kandidat, dan bobot, lalu lihat peringkatnya',simE:'Sebagai penilai',simEd:'Beri nilai dan kirim, seperti dari ponsel juri',nFeat:'Fitur',nHow:'Cara Kerja',login:'Masuk',signup:'Daftar',menu:'Menu',toDash:'Buka dasbor demo',toEval:'Buka aplikasi penilai',
+id:{nPrice:'Harga',acct:'Masuk / Daftar',toMain:'Langsung ke isi',orbHintT:'Tap lingkarannya, intip contohnya',pHome:'Beranda',pDash:'Dasbor',pEval:'Penilai',pGuide:'Panduan',simG:'Contoh Duta Mahasiswa',simGd:'Tiga sesi sampai pengumuman juara, sekaligus panduan pakainya',pSesi:'Sesi',pKand:'Kandidat',pTim:'Tim',pHasil:'Hasil',pLap:'Laporan',pAud:'Audit',pSet:'Pengaturan',simB:'Mulai Simulasi',simS:'Simulasi',simT:'Coba tanpa akun',simP:'Semua isinya data contoh',simA:'Sebagai penyelenggara',simAd:'Atur sesi, kandidat, dan bobot, lalu lihat peringkatnya',simE:'Sebagai penilai',simEd:'Beri nilai dan kirim, seperti dari ponsel juri',nFeat:'Fitur',nHow:'Cara Kerja',login:'Masuk',signup:'Daftar',menu:'Menu',toDash:'Buka dasbor demo',toEval:'Buka aplikasi penilai',
 tag1:'Score Together',tag2:'Decide with Confidence',
 inLabel:'Kenalan dengan chooseX',inHint:'Gulir pelan',inH1a:'Nilai bersama',inH1b:'Lihat bersama',
 inHello:'Hai, selamat datang di chooseX! Izin spill cara menilai anti ribet',
@@ -1378,7 +1373,7 @@ capA:'Dua belas juri, beda selera',capB:'Juaranya tetap satu, no debat',hint:'Sc
 h1a:'Penilaian Lebih Rapi',h1b:'Keputusan Lebih Percaya Diri',
 lead1:'Semua penilai kasih skor bareng dari ponsel masing-masing, hasilnya langsung jadi saat itu juga',
 
-start:'Mulai Sekarang',explore:'Kepoin chooseX',
+explore:'Kepoin chooseX',
 tr1:'bobot kriteria wajib pas, no kurang, no lebih',tr2b:'Nol rekap',tr2:'bye-bye salin skor ke spreadsheet',tr3b:'Satu angka',tr3:'sama persis di ponsel, dasbor, sampai proyektor',
 pvLabel:'Pratinjau dasbor chooseX',fDash:'Dasbor Hasil',pvTitle:'Seleksi Beasiswa Prestasi 2027',pvSub:'12 penilai, 5 kandidat, 3 kriteria',prov:'Sementara',rankT:'Ranking kandidat',score:'Skor',chartT:'Grafik skor',of100:'skala 100',progT:'Progres penilai',
 asg:(a,b)=>`${a} dari ${b} lembar nilai sudah beres`,upd:s=>s<2?'Diperbarui barusan':`Diperbarui ${s} detik lalu`,srvCalc:'Dihitung di server, dibulatkan 2 desimal',
@@ -1399,9 +1394,9 @@ u1s:'Perusahaan dan startup',u4s:'Instansi pemerintah',u5s:'Olahraga dan pendidi
 hLive:'Biar layar besar yang spill juaranya',pLive:'Mode presentasi menampilkan peringkat di proyektor dan auto update sendiri',
 devs:['Proyektor','Laptop','Ponsel'],
 lNote:'Tenang, nama penilai dan nilai per penilai tidak pernah tampil di layar presentasi',presMeta:(a,b)=>`${a} dari ${b} lembar nilai`,presUpd:'Diperbarui 3 detik lalu',
-hCta:'Sesi pertamamu siap dalam hitungan menit',pCta:'Susun rubrik, undang panelis, lalu pantau hasilnya real-time',seeHow:'Lihat cara kerja',
+seeHow:'Lihat cara kerja',
 fProd:'Produk',fHelp:'Bantuan',fPriv:'Kebijakan privasi',fUse:'Penggunaan',fAcc:'Akun',fRights:'Seluruh hak dilindungi',fBy:'Developed by Aditya Subarna',typed:'Seleksi Beasiswa Prestasi 2027',title:'chooseX - Score Together, Decide with Confidence'},
-en:{nPrice:'Pricing',acct:'Sign in / Sign up',toMain:'Skip to content',orbHintT:'Tap a circle, peek at the example',pHome:'Home',pDash:'Dashboard',pEval:'Evaluator',pGuide:'Guide',guideB:'Peek at the guide',simG:'Student ambassador example',simGd:'Three rounds up to the winner, with the how-to guide',pSesi:'Sessions',pKand:'Candidates',pTim:'Team',pHasil:'Results',pLap:'Reports',pAud:'Audit',pSet:'Settings',simB:'Start Simulation',simS:'Simulation',simT:'Try it without an account',simP:'Everything inside is sample data',simA:'As the organiser',simAd:'Set up sessions, candidates and weights, then see the ranking',simE:'As an evaluator',simEd:'Score and submit, just like on a judge\u2019s phone',nFeat:'Features',nHow:'How It Works',login:'Sign in',signup:'Sign up',menu:'Menu',toDash:'Open demo dashboard',toEval:'Open evaluator app',
+en:{nPrice:'Pricing',acct:'Sign in / Sign up',toMain:'Skip to content',orbHintT:'Tap a circle, peek at the example',pHome:'Home',pDash:'Dashboard',pEval:'Evaluator',pGuide:'Guide',simG:'Student ambassador example',simGd:'Three rounds up to the winner, with the how-to guide',pSesi:'Sessions',pKand:'Candidates',pTim:'Team',pHasil:'Results',pLap:'Reports',pAud:'Audit',pSet:'Settings',simB:'Start Simulation',simS:'Simulation',simT:'Try it without an account',simP:'Everything inside is sample data',simA:'As the organiser',simAd:'Set up sessions, candidates and weights, then see the ranking',simE:'As an evaluator',simEd:'Score and submit, just like on a judge\u2019s phone',nFeat:'Features',nHow:'How It Works',login:'Sign in',signup:'Sign up',menu:'Menu',toDash:'Open demo dashboard',toEval:'Open evaluator app',
 tag1:'Score Together',tag2:'Decide with Confidence',
 inLabel:'Meet chooseX',inHint:'Scroll slowly',inH1a:'Score together',inH1b:'See together',
 inHello:'Hi, welcome to chooseX! Let me show you the no-fuss way to score',
@@ -1442,7 +1437,7 @@ capA:'Twelve judges, different tastes',capB:'Still one winner, no debate',hint:'
 h1a:'Neater Scoring',h1b:'More Confident Decisions',
 lead1:'Everyone scores together from their own phones, and the results are ready right there and then',
 
-start:'Get Started',explore:'Get to know chooseX',
+explore:'Get to know chooseX',
 tr1:'criteria weights must fit exactly, no more, no less',tr2b:'Zero tallying',tr2:'bye-bye copying scores into spreadsheets',tr3b:'One number',tr3:'identical on phones, dashboard, all the way to the projector',
 pvLabel:'chooseX dashboard preview',fDash:'Results Dashboard',pvTitle:'Merit Scholarship Selection 2027',pvSub:'12 evaluators, 5 candidates, 3 criteria',prov:'Provisional',rankT:'Candidate ranking',score:'Score',chartT:'Score chart',of100:'100-point scale',progT:'Evaluator progress',
 asg:(a,b)=>`${a} of ${b} score sheets complete`,upd:s=>s<2?'Updated just now':`Updated ${s} seconds ago`,srvCalc:'Calculated on the server, rounded to 2 decimals',
@@ -1463,7 +1458,7 @@ u1s:'Companies and startups',u4s:'Government',u5s:'Sports and education',
 hLive:'Let the big screen reveal the winner',pLive:'Presentation mode puts the ranking on the projector and updates itself',
 devs:['Projector','Laptop','Phone'],
 lNote:'No worries, evaluator names and per-evaluator scores never show on the presentation screen',presMeta:(a,b)=>`${a} of ${b} score sheets`,presUpd:'Updated 3 seconds ago',
-hCta:'Your first session is ready in minutes',pCta:'Set the rubric, invite panelists, then follow the results in real time',seeHow:'See how it works',
+seeHow:'See how it works',
 fProd:'Product',fHelp:'Help',fPriv:'Privacy policy',fUse:'Use Cases',fAcc:'Account',fRights:'All rights reserved',fBy:'Developed by Aditya Subarna',typed:'Merit Scholarship Selection 2027',title:'chooseX - Score Together, Decide with Confidence'}
 };
 let lang='id';try{lang=localStorage.getItem('choosex-lang')==='en'?'en':'id'}catch(e){}
@@ -1988,6 +1983,6 @@ if(!RM)setInterval(tick,2600);setInterval(upd,1000);
   setTimeout(()=>{rail.classList.remove('wait');rail.classList.add('rise');setTimeout(()=>rail.classList.remove('rise'),1300)},500);
 })();
 </script>
-<script src="lib/cx-harga.js"></script>
+<script src="lib/cx-harga.js?v=2"></script>
 </body>
 </html>

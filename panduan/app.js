@@ -58,8 +58,7 @@ id: {
     ['Bagaimana kalau dua peserta nilainya sama', 'Untuk satu sesi, pilih peringkat bersama, kriteria berbobot tertinggi, atau keputusan admin. Di hasil gabungan keduanya mendapat peringkat bersama'],
     ['Apakah nilai bisa disembunyikan dulu dari penonton', 'Bisa, proyektor hanya menampilkan yang dibuka panitia. Akun penonton mengikuti pilihan Privat, Live, atau Hanya final di setiap sesi'],
     ['Apakah hanya untuk duta mahasiswa', 'Tidak, alur yang sama cocok untuk lomba, audisi, rekrutmen, pitching, dan pemilihan vendor'],
-    ['Ke mana kalau butuh bantuan', 'Tulis ke team@gunungkebun.com']],
-  hEnd: 'Babak pertamamu bisa siap hari ini', pEnd: 'Coba dulu tanpa akun, atau langsung buat ruang kerjamu', dash: 'Buka dasbor contoh'
+    ['Ke mana kalau butuh bantuan', 'Tulis ke team@gunungkebun.com']]
 },
 en: {
   title: 'Guide', home: 'Home', up: 'Sign up', priv: 'Privacy policy', lang: 'Language',
@@ -112,8 +111,7 @@ en: {
     ['What if two participants have the same score', 'Within one session, choose a shared rank, the highest-weight criterion, or an admin decision. In the combined results both get a shared rank'],
     ['Can scores be hidden from the audience at first', 'Yes, the projector only shows what the organiser opens. Viewer accounts follow the Private, Live, or Final only setting of each session'],
     ['Is it only for student ambassadors', 'No, the same flow fits competitions, auditions, recruitment, pitching, and vendor selection'],
-    ['Where can I get help', 'Write to team@gunungkebun.com']],
-  hEnd: 'Your first round can be ready today', pEnd: 'Try it without an account first, or create your workspace right away', dash: 'Open the sample dashboard'
+    ['Where can I get help', 'Write to team@gunungkebun.com']]
 }};
 var lang = 'id'; try { if (localStorage.getItem('choosex-lang') === 'en') lang = 'en'; } catch (e) {}
 var L = function (k) { return T[lang][k]; };
