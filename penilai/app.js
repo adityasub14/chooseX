@@ -17,9 +17,10 @@ id: {
   of: (a, b) => `${a} dari ${b} objek terkirim`, due: d => `Tenggat ${d}`, meter: (a, b) => `${a} dari ${b} terkirim`,
   ses: { scheduled: 'Belum dibuka', active: 'Aktif', paused: 'Dijeda', closed: 'Ditutup', finalized: 'Final' },
   sesN: { scheduled: 'Sesi belum dibuka, penilaian bisa diisi setelah admin mengaktifkannya', paused: 'Sesi sedang dijeda admin, nilai belum bisa diubah', closed: 'Sesi sudah ditutup, nilai tidak bisa diubah', finalized: 'Hasil sudah final, semua nilai terkunci' },
-  kind: { person: 'Orang', company: 'Perusahaan', project: 'Proyek', product: 'Produk', other: 'Lainnya' },
+  kind: { person: 'Orang', company: 'Perusahaan', project: 'Proyek', product: 'Produk', other: 'Tim atau lainnya' },
   st: { new: 'Belum dinilai', draft: 'Draf', queued: 'Menunggu', revising: 'Diubah', sent: 'Terkirim', locked: 'Terkunci', conflict: 'Dikecualikan' },
   filled: (a, b) => `${a} dari ${b} kriteria terisi`, cont: n => `Lanjut ke ${n}`, seeR: 'Lihat hasil', allT: 'Semua objek sudah dinilai', allP: 'Terima kasih, tidak ada tugas tersisa di sesi ini',
+  wtT: 'Kamu sudah terdaftar', wtP: 'Belum dibuka penyelenggara, sesinya muncul di sini begitu siap dinilai', wtH: n => `Halo ${n}, kamu sudah terdaftar`,
   empty: 'Belum ada objek untuk dinilai', emptyP: 'Objek muncul di sini setelah admin menambahkannya',
   weight: w => `Bobot ${w}%`, val: 'Nilai', dec: 'Kurangi', inc: 'Tambah', range: (a, b) => `Isi nilai dari ${a} sampai ${b}`, step: s => `Nilai naik per ${s}`,
   noneYet: 'belum dinilai', fill: 'Isi nilai', draftB: 'Simpan draf', review: 'Tinjau nilai',
@@ -46,6 +47,7 @@ en: {
   kind: { person: 'Person', company: 'Company', project: 'Project', product: 'Product', other: 'Other' },
   st: { new: 'Not scored', draft: 'Draft', queued: 'Waiting', revising: 'Editing', sent: 'Submitted', locked: 'Locked', conflict: 'Excluded' },
   filled: (a, b) => `${a} of ${b} criteria filled`, cont: n => `Continue to ${n}`, seeR: 'See results', allT: 'Every object is scored', allP: 'Thank you, nothing is left to score in this session',
+  wtT: 'You are registered', wtP: 'The organiser has not opened it yet, the session appears here once it is ready', wtH: n => `Hi ${n}, you are registered`,
   empty: 'Nothing to score yet', emptyP: 'Objects appear here once the admin adds them',
   weight: w => `Weight ${w}%`, val: 'Score', dec: 'Decrease', inc: 'Increase', range: (a, b) => `Enter a score from ${a} to ${b}`, step: s => `Scores go up by ${s}`,
   noneYet: 'not scored', fill: 'Add score', draftB: 'Save draft', review: 'Review scores',
@@ -192,14 +194,21 @@ function flushAll() {
 const remember = () => { U().cache = list; write(); };
 
 /* Ikut antrean yang sama, supaya data lama dari server tidak menimpa draf yang baru sampai */
+/* Sesi yang sudah diikuti tetapi belum dibuka, dan penanda bahwa undangan lewat email sudah dicek */
+let waits = [], claimed = false;
 function load() {
   const uid = me.id;
   loadErr = null;
   return queue(async () => {
     try {
-      const r = await D.assignments();
+      let r = await D.assignments(), w = [];
+      if (D.waiting) {
+        const get = () => D.waiting([...new Set(r.map(a => a.session_id))]);
+        w = await get();
+        if (!r.length && !w.length && !claimed) { claimed = true; if (await D.claim()) { r = await D.assignments(); w = await get(); } }
+      }
       if (uid !== me.id) return;
-      list = r;
+      list = r; waits = w;
       /* Mode live: keanggotaan sesi datang dari server (undangan yang sudah diterima) */
       if (D.live || D.auto && D.auto()) { r.forEach(a => { if (!U().joined.includes(a.session_id)) U().joined.push(a.session_id); }); write(); }
       /* Salinan di ponsel hanya dipakai selama masih ada yang belum sampai ke server */
@@ -256,12 +265,13 @@ const dtOn = () => !!myDt && myPic != null, dtN = () => CXLengkap.count('e', myD
 function vHome() {
   const ss = U().joined.map(inSes).filter(g => g.length);
   const role = ss.length && ss[0][0].evaluator_title;
-  return `<h1 tabindex="-1">${L('homeT')}</h1><p class="lead">${L('homeP')(esc(me.name.split(' ')[0]))}</p>
+  return `<h1 tabindex="-1">${L('homeT')}</h1><p class="lead">${L(ss.length || !waits.length ? 'homeP' : 'wtH')(esc(me.name.split(' ')[0]))}</p>
   ${role ? `<p class="role">${esc(lang === 'en' ? TITLES[role] || role : role)}</p>` : ''}
   ${dtOn() ? (dtN() < 4 ? `<a class="card addp" href="#data"><div class="grow"><b>${L('dtT')}</b><small>${L('dtN')(dtN(), 4)}</small></div><span class="phb">${L('dtB')}</span></a>` : '') : myPic === '' && ss.length ? `<div class="card addp"><div class="grow"><b>${L('phT')}</b><small>${L('phP')}</small></div>${phBtn()}</div>` : ''}
   <div class="stackv">${ss.map(g => { const a = g[0], d = g.filter(x => ['sent', 'locked', 'revising'].includes(stat(x)) && x.evaluation).length;
     return `<a class="card ses" href="#sesi/${a.session_id}"><div class="row"><h2>${esc(a.session_title)}</h2><span class="pill e-${a.session_status}">${L('ses')[a.session_status]}</span></div>
     ${meter(d, g.length)}<div class="row sub"><span>${L('of')(d, g.length)}</span>${a.session_due && a.session_status === 'active' ? `<span>${L('due')(day(a.session_due))}</span>` : ''}</div></a>`; }).join('')}</div>
+  ${waits.map(s => `<div class="card ses"><h2>${esc(s.title)}</h2><div class="sub"><b>${L('wtT')}</b><p>${L('wtP')}</p></div></div>`).join('')}
   <a class="btn ghost" href="#gabung">${L('other')}</a>`;
 }
 function vList(sid) {
@@ -347,7 +357,7 @@ function draw(soft) {
     if (soft && last === 'data/' && dtUi && dtUi.editing()) return;
     return vData();
   }
-  if (r === 'gabung' || (!joined.length && !a)) { name = 'gabung'; if (soft && last === 'gabung/') return; html = vJoin(); }
+  if (r === 'gabung' || (!joined.length && !a && !waits.length)) { name = 'gabung'; if (soft && last === 'gabung/') return; html = vJoin(); }
   else if (!list) html = loadErr ? vFail() : vLoad();
   else if (r === 'sesi' && id) { if (!joined.includes(id)) return location.replace('#sesi'); html = vList(id); }
   else if (r === 'nilai' && a) {
@@ -436,7 +446,8 @@ async function join(code) {
   if (code.length !== 6) { err.textContent = L('eCode'); inp.focus(); return; }
   err.textContent = ''; b.disabled = true; b.classList.add('busy');
   try {
-    const r = await D.lookup('CX-' + code);
+    let r = await D.lookup('CX-' + code);
+    if (!r.member && D.claim && await D.claim()) r = await D.lookup('CX-' + code);
     if (!r.member) throw new Error('NOT_MEMBER');
     if (!U().joined.includes(r.session_id)) U().joined.push(r.session_id);
     write(); toast(L('joined')(r.title));
@@ -566,7 +577,8 @@ addEventListener('storage', e => {
   if (D.demo && e.key === CXDB.ns + 'data') { load(); return; }
   if (e.key === KEY) { read(); if (!(document.activeElement && document.activeElement.closest('.crit'))) { last = null; draw(true); } return; } if (e.key === 'choosex-lang') { lang = e.newValue === 'en' ? 'en' : 'id'; last = null; shell(); draw(true); } });
 /* Koneksi bisa putus tanpa peristiwa offline, jadi yang tertunda dicoba lagi berkala */
-setInterval(() => { if (online() && list) flushAll(); }, 20000);
+setInterval(() => { if (online() && list) flushAll(); if (online() && !document.hidden && waits.length) load(); }, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && waits.length) load(); });
 
 shell();
 const q = codeIn(location.search);

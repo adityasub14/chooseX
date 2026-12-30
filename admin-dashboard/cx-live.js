@@ -220,6 +220,10 @@
     var byId = {};
     d.sessions.forEach(function (s) { byId[s.id] = s; });
 
+    /* Penilai yang undangannya belum diterima belum punya tugas di server. Selama sesi berjalan mereka tetap dihitung,
+       supaya kemajuan tidak terlihat penuh padahal masih ada yang ditunggu */
+    var wait = function (s) { return !s || /^(closed|finalized|archived)$/.test(s.status) ? 0 : d.evaluators.filter(function (e) { return e.status === 'sent' && (e.sessions || []).indexOf(s.id) >= 0; }).length; };
+
     /* Sesi */
     var sesi = d.sessions.map(function (s) {
       var o = X.mkS({ n: s.title, k: X.T.id['c_' + s.category] ? s.category : 'comp', s: STATUS_TO_UI[s.status] || 'draft',
@@ -233,7 +237,7 @@
       o.rev = xs.revision_policy; o.drop = !!xs.drop_extremes; o.quo = xs.quorum_pct != null ? Number(xs.quorum_pct) : 100;
       o._ready = its.length > 0 && its.every(function (i) { return i.quorum_ok; });
       Object.defineProperty(o, 't', { configurable: true, get: function () {
-        var n = 0; d.objects.forEach(function (x) { if (x.session_id === s.id) n += Math.max(0, x.assigned - (ex.exc[x.id] || 0)); }); return n || this.t0 || 0; } });
+        var n = 0, w = wait(s); d.objects.forEach(function (x) { if (x.session_id === s.id) n += Math.max(0, x.assigned - (ex.exc[x.id] || 0)) + w; }); return n || this.t0 || 0; } });
       Object.defineProperty(o, 'd', { configurable: true, get: function () {
         var n = 0; d.objects.forEach(function (x) { if (x.session_id === s.id) n += x.done; }); return n; } });
       return o;
@@ -258,7 +262,7 @@
       if (it && it.done > 0 && s.criteria) cr = s.criteria.map(function (c) { var v = it.criteria[c.id]; return v == null ? 0 : Math.round(Number(v)); });
       var c = X.mkC({ id: ++cid, n: o.name, t: KINDS[o.kind] ? o.kind : 'project', s: s.title || '', cr: cr, a: it ? it.done : o.done,
         img: o.photo_path && S.photos[o.photo_path] ? S.photos[o.photo_path] : '' });
-      c.tot = Math.max(0, o.assigned - (ex.exc[o.id] || 0)); c.desc = (ex.obj[o.id] || {}).description || ''; c._dec = !!(it && it.tie_resolved);
+      c.tot = Math.max(0, o.assigned - (ex.exc[o.id] || 0)) + wait(s); c.desc = (ex.obj[o.id] || {}).description || ''; c._dec = !!(it && it.tie_resolved);
       c.dt = (ex.dc || {})[o.id] || {}; c._id = o.id; c._sid = o.session_id; c._img = c.img; c._rank = it ? it.rank : null;
       var sc = it && it.score != null && it.done > 0 ? Number(it.score) : null;
       Object.defineProperty(c, 'sc', { configurable: true, get: function () { return sc; } });
@@ -638,6 +642,16 @@
       await q(S.sb.from('assignments').delete().eq('session_id', sid).eq('evaluator_id', e._uid).select('id')).catch(fk);
       await must(S.sb.from('session_members').delete().eq('session_id', sid).eq('user_id', e._uid).select('user_id'));
     }),
+    /* Kemajuan tiap penilai di satu sesi, untuk melihat siapa yang masih ditunggu */
+    missing: async function (x) {
+      var r = await Promise.all([
+        all(function () { return S.sb.from('assignments').select('id,evaluator_id').eq('session_id', x._id).eq('conflict', false).order('id'); }),
+        all(function () { return S.sb.from('evaluations').select('id,assignment_id,status').eq('session_id', x._id).in('status', ['submitted', 'locked', 'excluded']).order('id'); })]);
+      var ev = by(r[1], 'assignment_id'), o = {}, i = X.sesi.indexOf(x);
+      r[0].forEach(function (a) { var e = ev[a.id], p = o[a.evaluator_id] = o[a.evaluator_id] || { d: 0, t: 0 }; if (e && e.status === 'excluded') return; p.t++; if (e) p.d++; });
+      return X.evs.filter(function (e) { return e.ss.indexOf(i) >= 0; }).map(function (e) { var p = o[e._uid] || { d: 0, t: 0 }; return { n: e.n, st: e.st, d: p.d, t: p.t }; });
+    },
+    order: act(async function (x, l) { for (var i = 0; i < l.length; i++) await must(S.sb.from('evaluation_objects').update({ sort_order: i }).eq('id', l[i]._id).select('id')); }),
     revoke: act(function (p, i) { return CXDB.rpc('cx_revoke_invite', { p_session: X.sesi[i]._id, p_email: p.e }); }),
     unstaff: act(function (p, i) { return must(S.sb.from('session_members').delete().eq('session_id', X.sesi[i]._id).eq('user_id', p._uid).select('user_id')); }),
     tie: act(async function (x, gs, why) {

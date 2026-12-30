@@ -275,6 +275,8 @@ const TL={Asesor:'Assessor',Panelis:'Panelist',Juri:'Judge'},titleLbl=k=>X.lang=
 const titleKey=v=>TITLES.find(k=>k===v||TL[k]===v)||(v==='Penilai'?'Evaluator':'');
 const curTitle=()=>{const k=store.get('title','Evaluator');return k==='custom'?(store.get('titleCustom','')||'Evaluator'):titleLbl(k)};
 /* Tanpa sebutan khusus, halaman memakai kata Penilai seperti di menu */
+/* Sebutan di pesan undangan mengikuti sesinya, misalnya Juri, selama semua sesi yang dipilih memakai sebutan yang sama */
+const wordOf=l=>{const j=l[0]&&l[0].j;return j&&j!=='Evaluator'&&l.every(x=>x.j===j)?titleLbl(titleKey(j)||j):evWord()};
 const evWord=()=>{const c=curTitle();return c==='Evaluator'&&X.lang!=='en'?'Penilai':c};
 function pTim(){
  const st=S.tim,T0=evWord(),k=store.get('title','Evaluator');
@@ -350,7 +352,7 @@ function openInv(row,pre,role='evaluator'){
    else{X.log('perm',list[ss[0]].n,{id:'mengundang '+nm,en:'invited '+nm});const ex=EV.find(x=>x.e===e);if(ex){ex.ss=[...new Set([...ex.ss,...ss])];if(again)ex.st='sent'}else EV.unshift(X.mkE({n:nm,e,ss,st:'sent',d:0}));saveEV();link=new URL('../penilai/?'+CXDB.q,location.href).href}
   }catch(x){busy=false;sb.disabled=false;sb.textContent=lbl;return err(window.CXlive?window.CXlive.msg(x):String(x.message||x))}
   if(location.hash==='#tim')pTim();
-  if(form.isConnected)invDone({m,e,num,link,mail,msg:adm?t('invMsgA')(nm,X.L('team'),link,e):see?t('invMsgV')(nm,X.L('team'),ss.map(i=>list[i].n),link,e):t('invMsg')(nm,X.L('team'),T0,ss.map(i=>list[i].n),link,e),see,adm,later:!see&&!adm&&ss.some(i=>(X.sesi.find(x=>x.n===list[i].n)||list[i]).s!=='on')});
+  if(form.isConnected)invDone({m,e,num,link,mail,msg:adm?t('invMsgA')(nm,X.L('team'),link,e):see?t('invMsgV')(nm,X.L('team'),ss.map(i=>list[i].n),link,e):t('invMsg')(nm,X.L('team'),wordOf(ss.map(i=>list[i])),ss.map(i=>list[i].n),link,e),see,adm,later:!see&&!adm&&ss.some(i=>(X.sesi.find(x=>x.n===list[i].n)||list[i]).s!=='on')});
  };
  if(!dlgInv.open)dlgInv.showModal();(again?q('[data-m]'):q('#ie')).focus();
 }
@@ -518,7 +520,7 @@ function pLap(){
  const inc=store.get('repInc',['score','rank','crit','prog']);
  host.innerHTML=head(t('lapT'))+
  `<div class="grid2"><section class="card"><div class="ph"><h2>${t('repNew')}</h2></div><form class="rform" id="rf" novalidate>
-  <label><span>${t('session')}</span><select id="rs">${X.sesi.map((x,i)=>`<option value="${i}">${esc(x.n)}</option>`).join('')}</select></label>
+  <label><span>${t('session')}</span><select id="rs">${X.sesi.map((x,i)=>`<option value="${i}"${i===S.lapS?' selected':''}>${esc(x.n)}</option>`).join('')}</select></label>
   <div><span class="hint" style="display:block;margin-bottom:6px;color:#c3cad8;font-weight:500;font-size:13px">${t('fmt')}</span><div class="seg" role="group" aria-label="${t('fmt')}"><button type="button" data-fmt="pdf" aria-pressed="${S.lapFmt==='pdf'}">PDF</button><button type="button" data-fmt="xls" aria-pressed="${S.lapFmt==='xls'}">Excel</button></div></div>
   <div><span class="hint" style="display:block;margin-bottom:6px;color:#c3cad8;font-weight:500;font-size:13px">${t('include')}</span><div class="checks">${[['score','iScore'],['rank','iRank'],['crit','iCrit'],['prog','iProg'],['audit','iAudit']].map(([k,l])=>`<label class="check"><input type="checkbox" value="${k}"${inc.includes(k)?' checked':''}>${t(l)}</label>`).join('')}</div></div>
   <div id="rprog" hidden><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="${t('genning')}"><i></i></div><small class="hint">${t('genning')}</small></div>
@@ -543,7 +545,7 @@ function snapshot(si,at,aud){
  return{lang:X.lang,org:orgN(),name:ses.n,cat:X.L('c_'+ses.k),due:ses.due?X.fD(parseD(ses.due)):'',st:ses.s,dec:X.decN(),
   made:[X.fD(new Date(at)),hm(new Date(at))],W:[...K.W],N:[...K.N],tie:t(tm),drop:!!ses.drop,
   prog:[ses.d,ses.t,cs.filter(c=>c.tot&&c.a>=c.tot).length,cs.length,ev.length],
-  rows:rankList(ses.n).map(x=>[x.r,x.shared,x.c.n,x.c.t,x.w,[...x.cs]]),wait:cs.filter(c=>c.sc==null).map(c=>[c.n,c.t]),
+  rows:rankList(ses.n).map(x=>[x.r,x.shared,x.c.n,x.c.t,x.w,[...x.cs],x.tie&&!x.shared?x.dec?'tieDone':'tieNote':'',x.tm]),wait:cs.filter(c=>c.sc==null).map(c=>[c.n,c.t]),
   audit:aud?aud.map(a=>[`${X.fD(new Date(at-a[0]*864e5))} ${a[1]}`,a[3],a[6][X.lang],a[7][X.lang]]):X.live?X.acts.filter(a=>a[3]===ses.n).map(a=>[X.L('ago')(a[4]),a[1],X.L('acts')[a[2]]||'',''])
    :AUD.filter(a=>a[5]===ses.n).map(a=>[`${X.fD(new Date(at-a[0]*864e5))} ${a[1]}`,a[3],a[6][X.lang],a[7][X.lang]])};
 }
@@ -552,7 +554,7 @@ const saveAs=(blob,name)=>{const a=document.createElement('a');a.href=URL.create
 async function download(i){
  const r=REP[i];if(!r)return;
  try{const q=snapOf(r),l=k=>k in P[q.lang]?P[q.lang][k]:X.T[q.lang][k],has=k=>r.inc.includes(k),fn=v=>X.fN(v,q.dec),kind=k=>l('t_'+k);
-  const file=r.n.replace(/[^\p{L}\p{N}\- ]+/gu,'').trim()||'chooseX',rk=x=>x[1]?`${x[0]} (${l('sharedRank')})`:String(x[0]);
+  const file=r.n.replace(/[^\p{L}\p{N}\- ]+/gu,'').trim()||'chooseX',rk=x=>x[1]?`${x[0]} (${l('sharedRank')})`:String(x[0]),tieT=x=>x[6]?` (${x[6]==='tieDone'?l('tieDone'):l('tieNote')(x[7])})`:'';
   if(r.f==='pdf'){
    const col=(h,w,o)=>({h,w,...o}),num={a:'r'},B={b:1};
    const rule=RULES(q.drop).map(k=>{const v=P[q.lang][k];return typeof v==='function'?v(q.dec):v});
@@ -561,7 +563,7 @@ async function download(i){
     l:{title:l('rTitle'),provNote:l('rProvNote'),of:l('rOf'),prog:l('iProg'),rank:l('iRank'),score:l('rScoreT'),crit:l('iCrit'),audit:l('iAudit'),none:l('noCand'),noAudit:l('rNoAudit'),rules:l('rulesT'),page:l('rPage')},
     prog:has('prog')&&[[l('rTask'),q.prog[0],q.prog[1]],[l('rObj'),q.prog[2],q.prog[3]]],
     rank:has('rank')&&{cols:[col(l('thRank'),1.5,B),col(l('thCand'),4),col(l('cType'),1.8,{c:'566074'}),col(l('thScore'),1.8,{...num,...B})],
-     rows:[...q.rows.map(x=>[rk(x),x[2],kind(x[3]),fn(x[4])]),...q.wait.map(x=>['',x[0],kind(x[1]),l('noScore')])]},
+     rows:[...q.rows.map(x=>[rk(x),x[2]+tieT(x),kind(x[3]),fn(x[4])]),...q.wait.map(x=>['',x[0],kind(x[1]),l('noScore')])]},
     score:has('score')&&{cols:[col(l('thCand'),2.4),...q.N.map(n=>col(n,1.75,num)),col(l('thScore'),1.5,{...num,...B})],rows:q.rows.map(x=>[x[2],...q.N.map((_,k)=>x[5][k]==null?'':String(x[5][k]).replace('.',',')),fn(x[4])])},
     crit:has('crit')&&{cols:[col(l('rCrit'),5),col(l('rWeight'),1,{...num,...B})],rows:q.N.map((n,k)=>[n,`${String(q.W[k]).replace('.',',')}%`])},
     audit:has('audit')&&{cols:[col(l('rTime'),1.9,{c:'566074'}),col(l('rWho'),1.7,B),col(l('rWhat'),5)],rows:q.audit.map(a=>[a[0],a[1],a[3]?`${a[2]}, ${a[3]}`:a[2]])},
@@ -571,7 +573,7 @@ async function download(i){
    sheets.push({name:l('rSum'),w:[26,34,12],rows:[[H(l('rTitle')),''],[l('session'),q.name],[l('sOrg'),q.org],[l('status'),l(q.st==='final'?'fin':'prov')],[l('dueL'),q.due],[l('thEval'),q.prog[4]],[l('sTie'),q.tie],...(q.drop?[[X.T[q.lang].fDrop,l('ruleD')]]:[]),['',''],
     ...(has('prog')?[[l('rTask'),q.prog[0],`${l('rOf')} ${q.prog[1]}`],[l('rObj'),q.prog[2],`${l('rOf')} ${q.prog[3]}`]]:[])]});
    if(has('rank')||has('score'))sheets.push({name:l(has('rank')?'iRank':'iScore'),w:[12,36,16,16,...q.N.map(()=>20)],freeze:1,rows:[[l('thRank'),l('thCand'),l('cType'),l('thScore'),...(has('score')?q.N:[])].map(H),
-    ...q.rows.map(x=>[x[1]?rk(x):x[0],x[2],kind(x[3]),num(x[4]),...(has('score')?x[5].map(N):[])]),...q.wait.map(x=>['',x[0],kind(x[1]),l('noScore')])]});
+    ...q.rows.map(x=>[x[1]?rk(x):x[0],x[2]+tieT(x),kind(x[3]),num(x[4]),...(has('score')?x[5].map(N):[])]),...q.wait.map(x=>['',x[0],kind(x[1]),l('noScore')])]});
    if(has('crit'))sheets.push({name:l('rCrit'),w:[40,12],freeze:1,rows:[[H(l('rCrit')),H(l('rWeight'))],...q.N.map((n,k)=>[n,pct(q.W[k])])]});
    if(has('audit'))sheets.push({name:'Audit',w:[22,24,60],freeze:1,rows:[[H(l('rTime')),H(l('rWho')),H(l('rWhat'))],...q.audit.map(a=>[a[0],a[1],a[3]?`${a[2]}, ${a[3]}`:a[2]])]});
    saveAs(CXreport.xlsx(sheets),file+'.xlsx')}
@@ -598,7 +600,7 @@ const audCsv=()=>{const d0=X.live?CXlive.wall(new Date()):new Date(),l=[[t('rTim
  saveAs(new Blob(['\uFEFF'+l.map(r=>r.map(v=>`"${safe(String(v)).replace(/"/g,'""')}"`).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`${t('audT')} ${new Date().toLocaleDateString('en-CA')}.csv`)};
 /* Halaman hasil simulasi membaca salinan ini, bentuknya sama dengan jawaban server */
 function snap(){if(X.live)return;try{localStorage.setItem(NS+'hasil',JSON.stringify({org:orgN(),dec:X.decN(),at:Date.now(),sessions:X.sesi.map(x=>{const l=rankList(x.n);return{title:x.n,status:x.s,vis:visOf(x),done:x.d,total:x.t,crit:X.critOf(x).W.map((w,k)=>({id:'c'+k,w,name:{id:X.critOf(x).nm.id[k],en:X.critOf(x).nm.en[k]}})),
-  items:[...l.map(o=>({name:o.c.n,kind:o.c.t,score:o.w,rank:o.r,done:o.c.a,assigned:o.c.tot,cr:o.cs})),...X.cands.filter(c=>c.s===x.n&&c.sc==null).map(c=>({name:c.n,kind:c.t,score:null,rank:null,done:0,assigned:c.tot,cr:null}))]}})}))}catch(e){}}
+  items:[...l.map(o=>({name:o.c.n,kind:o.c.t,score:o.w,rank:o.r,dec:!!o.dec,done:o.c.a,assigned:o.c.tot,cr:o.cs})),...X.cands.filter(c=>c.s===x.n&&c.sc==null).map(c=>({name:c.n,kind:c.t,score:null,rank:null,done:0,assigned:c.tot,cr:null}))]}})}))}catch(e){}}
 function pAud(){
  const LV=X.live,LOG=LV?AL.rows||[]:AUD;if(LV&&!AL.rows&&!AL.busy&&!AL.bad)audLoad();
  const st=S.aud,types=['score','submit','perm','session','final'],tl={score:'tScore',submit:'tSubmit',perm:'tPerm',session:'tSession',final:'tFinal'};
@@ -753,7 +755,7 @@ const drawBnav=()=>{bnav.setAttribute('aria-label',X.lang==='en'?'Quick navigati
  bnav.innerHTML=BN.map(([h],i)=>`<a href="#${h}"${r===h?' class="on" aria-current="page"':''}>${short[i]}</a>`).join('')+`<button type="button" class="${['beranda','sesi','hasil','tim'].includes(r)?'':'on'}" data-more>${X.lang==='en'?'More':'Lainnya'}</button>`;
  bnav.querySelector('[data-more]').onclick=()=>document.getElementById('app').classList.add('open')};
 const render0=render;
-window.CXpages={meta:x=>{const m=sMeta(x);return{code:m.code,exp:+m.exp,vis:m.vis}},aud:()=>AUD.slice(0,60),stale:()=>{meta.clear();const a=X.savedAud();a&&AUD.splice(0,AUD.length,...a)},rank:rankList,titleKey,titleLbl,word:evWord,saveEV,log:logA,renameMeta:(a,b)=>{if(meta.has(a)){meta.set(b,meta.get(a));meta.delete(a)}AUD.forEach(r=>{if(r[5]===a)r[5]=b})},audReset:()=>{AL.stale=true;if(route()==='audit')audLoad()},snap,preset:(p,v)=>{if(p==='sesi'){S.sesi.f=v;S.sesi.v='tabel';S.sesi.q=''}else if(p==='tim'){S.tim.f=v;S.tim.q=''}},resend:mail=>openInv(EV.find(e=>e.e===mail)),invite:i=>openInv(null,i),setOrg,presetTitle,VIS,resetKand:()=>{S.kand={q:'',s:'all',ty:'all',n:60}},render:()=>{render0();drawBnav();if(!pres.hidden){drawPresent()}}};
+window.CXpages={result:i=>{S.hasil.g=false;S.hasil.s=i;location.hash==='#hasil'?pHasil():location.hash='#hasil'},report:i=>{S.lapS=i;location.hash==='#laporan'?pLap():location.hash='#laporan'},meta:x=>{const m=sMeta(x);return{code:m.code,exp:+m.exp,vis:m.vis}},aud:()=>AUD.slice(0,60),stale:()=>{meta.clear();const a=X.savedAud();a&&AUD.splice(0,AUD.length,...a)},rank:rankList,titleKey,titleLbl,word:evWord,saveEV,log:logA,renameMeta:(a,b)=>{if(meta.has(a)){meta.set(b,meta.get(a));meta.delete(a)}AUD.forEach(r=>{if(r[5]===a)r[5]=b})},audReset:()=>{AL.stale=true;if(route()==='audit')audLoad()},snap,preset:(p,v)=>{if(p==='sesi'){S.sesi.f=v;S.sesi.v='tabel';S.sesi.q=''}else if(p==='tim'){S.tim.f=v;S.tim.q=''}},resend:mail=>openInv(EV.find(e=>e.e===mail)),invite:i=>openInv(null,i),setOrg,presetTitle,VIS,resetKand:()=>{S.kand={q:'',s:'all',ty:'all',n:60}},render:()=>{render0();drawBnav();if(!pres.hidden){drawPresent()}}};
 addEventListener('hashchange',drawBnav);
 drawBnav();
 X.redraw();

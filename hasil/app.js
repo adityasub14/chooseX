@@ -6,10 +6,10 @@
   var LIVE = CXDB.live, view = document.getElementById('view'), out = document.getElementById('out');
   var T = {
     id: { t: 'Hasil', load: 'Memuat hasil', prov: 'Sementara', fin: 'Final', prog: function (a, b) { return a + ' dari ' + b + ' penilaian masuk'; }, upd: 'Diperbarui', full: 'Layar penuh', out: 'Keluar', ses: 'Sesi',
-      wait: 'Belum dinilai', by: function (a, b) { return a + ' dari ' + b + ' penilai'; }, shared: 'Peringkat bersama',
+      wait: 'Belum dinilai', by: function (a, b) { return a + ' dari ' + b + ' penilai'; }, shared: 'Peringkat bersama', tieD: 'Seri, urutan diputuskan penyelenggara', tieC: 'Seri, dipisah kriteria berbobot tertinggi',
       no: 'Belum ada sesi untuk akun ini', noP: 'Minta penyelenggara mengundang email kamu', lock: 'Hasil belum dibuka', lockP: 'Penyelenggara membukanya setelah sesi selesai', none: 'Belum ada kandidat di sesi ini', fail: 'Hasil gagal dimuat', again: 'Coba lagi', toEv: 'Buka aplikasi penilai' },
     en: { t: 'Results', load: 'Loading results', prov: 'Provisional', fin: 'Final', prog: function (a, b) { return a + ' of ' + b + ' evaluations received'; }, upd: 'Updated', full: 'Full screen', out: 'Log out', ses: 'Session',
-      wait: 'Not scored yet', by: function (a, b) { return a + ' of ' + b + ' evaluators'; }, shared: 'Shared rank',
+      wait: 'Not scored yet', by: function (a, b) { return a + ' of ' + b + ' evaluators'; }, shared: 'Shared rank', tieD: 'Tied, order decided by the organiser', tieC: 'Tied, separated by the highest-weight criterion',
       no: 'No sessions for this account yet', noP: 'Ask the organiser to invite your email', lock: 'Results are not open yet', lockP: 'The organiser opens them once the session is done', none: 'No candidates in this session yet', fail: 'Results could not be loaded', again: 'Try again', toEv: 'Open the evaluator app' }
   };
   var lang = 'id'; try { if (localStorage.getItem('choosex-lang') === 'en') lang = 'en'; } catch (e) {}
@@ -40,7 +40,7 @@
       var need = x[1].map(function (o) { return o.photo_path; }).filter(function (p) { return p && !photos[p]; });
       if (need.length) { var u = await sb.storage.from('object-photos').createSignedUrls(need, 3600).catch(function () { return {}; }); (u.data || []).forEach(function (z) { if (z.signedUrl) photos[z.path] = z.signedUrl; }); }
       return { fin: r.session.status === 'finalized' || r.session.status === 'archived', at: r.updated_at, crit: x[0].map(function (c) { return { id: c.id, n: c.name, w: Number(c.weight) }; }),
-        items: (r.items || []).map(function (i) { return { id: i.object_id, n: i.name, score: i.score, rank: i.rank, done: i.done, tot: i.assigned, img: photos[ph[i.object_id]] || '', cr: x[0].map(function (c) { return i.criteria[c.id]; }) }; }) };
+        items: (r.items || []).map(function (i) { return { id: i.object_id, n: i.name, score: i.score, rank: i.rank, dec: !!i.tie_resolved, done: i.done, tot: i.assigned, img: photos[ph[i.object_id]] || '', cr: x[0].map(function (c) { return i.criteria[c.id]; }) }; }) };
     }
   };
   var read = function () { try { return JSON.parse(localStorage.getItem(CXDB.ns + 'hasil')); } catch (e) { return null; } };
@@ -58,7 +58,7 @@
       var im = {}; try { JSON.parse(JSON.parse(localStorage.getItem(CXDB.ns + 'data')).d).cands.forEach(function (c) { if (c.s === s.id) im[c.n] = c.img; }); } catch (e) {}
       var fin = x.status === 'final'; if (x.vis === 'priv' || x.vis === 'final' && !fin) return { lock: true };
       return { fin: fin, at: d.at, crit: x.crit.map(function (c) { return { id: c.id, n: c.name[lang] || c.name.id, w: c.w }; }),
-        items: x.items.map(function (i) { return { id: i.name, n: i.name, score: i.score, rank: i.rank, done: i.done, tot: i.assigned, cr: i.cr || [], img: im[i.name] || '' }; }) };
+        items: x.items.map(function (i) { return { id: i.name, n: i.name, score: i.score, rank: i.rank, dec: !!i.dec, done: i.done, tot: i.assigned, cr: i.cr || [], img: im[i.name] || '' }; }) };
     }
   };
   var src = LIVE ? live : demo;
@@ -66,8 +66,10 @@
   /* ---------- Tampilan ---------- */
   function item(i, r, dec) {
     var same = r.items.filter(function (x) { return x.rank != null && x.rank === i.rank; }).length > 1, has = i.score != null;
+    /* Skor sama dengan peringkat berbeda dijelaskan, supaya penonton tidak mengira hitungannya salah */
+    var tie = has && !same && r.items.some(function (x) { return x !== i && x.score != null && Number(x.score).toFixed(2) === Number(i.score).toFixed(2); });
     var row = '<span class="n">' + (has ? i.rank : '') + '</span><span class="pp" style="background:' + hue(i.n) + '">' + (i.img ? '<img src="' + esc(i.img) + '" alt="">' : esc(ini(i.n))) + '</span>' +
-      '<span class="who"><b>' + esc(i.n) + '</b><small>' + (same ? t('shared') + ', ' : '') + t('by')(i.done, i.tot) + '</small>' + (has ? '<span class="bar" aria-hidden="true"><i style="width:' + Math.max(0, Math.min(100, i.score)) + '%"></i></span>' : '') + '</span>' +
+      '<span class="who"><b>' + esc(i.n) + '</b><small>' + (same ? t('shared') + ', ' : tie ? t(i.dec ? 'tieD' : 'tieC') + ', ' : '') + t('by')(i.done, i.tot) + '</small>' + (has ? '<span class="bar" aria-hidden="true"><i style="width:' + Math.max(0, Math.min(100, i.score)) + '%"></i></span>' : '') + '</span>' +
       (has ? '<span class="s">' + num(i.score, dec) + '</span>' : '<span class="s no">' + t('wait') + '</span>');
     return '<li' + (i.rank === 1 ? ' class="lead"' : '') + '>' + (has && r.crit.length ? '<details data-id="' + esc(i.id) + '"' + (S.open[i.id] ? ' open' : '') + '><summary class="row">' + row + '</summary><dl>' +
       r.crit.map(function (c, k) { var v = Number(i.cr[k]) || 0; return '<dt>' + esc(c.n) + ' ' + String(c.w).replace('.', ',') + '%</dt><dd class="bar"><i style="width:' + Math.max(0, Math.min(100, v)) + '%"></i></dd><dd>' + num(v, v % 1 ? 1 : 0) + '</dd>'; }).join('') + '</dl></details>' : '<div class="row">' + row + '</div>') + '</li>';

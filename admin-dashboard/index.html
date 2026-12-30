@@ -425,6 +425,7 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
     <div><span class="pill" id="sPill"></span></div>
     <div><div class="sbig"><b id="sNum"></b><span class="hint" id="sOf"></span></div><div id="sTicks" style="margin-top:10px"></div></div>
     <p class="warn" id="sWarn" hidden></p>
+    <div id="sMiss" hidden></div>
     <div id="sTie" hidden></div>
     <div class="slide" id="slide"><div class="fill"></div><div class="lbl" id="slideLbl"></div><button type="button" class="knob" id="knob" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">→</button></div>
     <span class="hint" data-i="finHint">Setelah final, semua penilaian terkunci</span>
@@ -464,7 +465,7 @@ id:{sched:'Terjadwal',grpMenu:'Menu',grpGen:'Umum',logout:'Keluar',nav:'Navigasi
  fCustom:'Sebutan kustom',cancel:'Batal',save:'Buat sesi',more:'Opsi lain',
  menu:['Beranda','Sesi Penilaian','Kandidat & Objek','Tim Penilai','Galeri Foto','Hasil Penilaian','Laporan','Audit','Pengaturan'],
  of:'dari',st:[['sesi','sudah final','belum ada yang final'],['sesi aktif','tenggat minggu ini','tidak ada tenggat minggu ini'],['penilai','sudah bergabung','belum ada yang bergabung'],['','penilaian selesai']],
- on:'Aktif',draft:'Draf',final:'Final',pause:'Dijeda',closed:'Ditutup',eDup:'Sudah ada sesi dengan nama ini',evDone:'penilaian selesai',slideFin:'Geser untuk finalisasi',finalized:'Hasil sudah final dan terkunci',notReady:n=>`${n} penilaian belum selesai, belum bisa difinalkan`,finToast:'Hasil difinalkan dan dikunci',finHint:'Setelah final, semua penilaian terkunci',noDue:'Belum diatur',meter:(d,t)=>`${d} dari ${t} penilaian`,
+ on:'Aktif',draft:'Draf',final:'Final',pause:'Dijeda',closed:'Ditutup',eDup:'Sudah ada sesi dengan nama ini',evDone:'penilaian selesai',slideFin:'Geser untuk finalisasi',finalized:'Hasil sudah final dan terkunci',notReady:n=>`${n} penilaian belum selesai, belum bisa difinalkan`,notJoin:n=>`${n} undangan belum diterima, hasil final dihitung tanpa mereka`,finToast:'Hasil difinalkan dan dikunci',finHint:'Setelah final, semua penilaian terkunci',noDue:'Belum diatur',meter:(d,t)=>`${d} dari ${t} penilaian`,
  ser:['Final','Draf','Dibuka ulang','Menunggu sinkron','Ditolak validasi'],scores:'skor',
  w:['Kualitas layanan','Harga penawaran','Pengalaman','Legalitas','Keberlanjutan'],valid:'Valid',must:'Harus 100%',comp:'Komposisi bobot',
  acts:{done:'menyelesaikan penilaian',act:'mengaktifkan sesi',add:'menambahkan 3 penilai',reopen:'membuka ulang penilaian',newd:'membuat sesi draf',fin:'memfinalkan hasil'},
@@ -492,7 +493,7 @@ en:{sched:'Scheduled',grpMenu:'Menu',grpGen:'General',logout:'Log out',nav:'Navi
  fCustom:'Custom title',cancel:'Cancel',save:'Create session',more:'More options',
  menu:['Home','Evaluation Sessions','Candidates & Objects','Evaluator Team','Photo Gallery','Results','Reports','Audit','Settings'],
  of:'of',st:[['sessions','are final','none final yet','session','is final'],['active sessions','due this week','none due this week','active session'],['evaluators','have joined','none joined yet','evaluator','has joined'],['','evaluations done']],
- on:'Active',draft:'Draft',final:'Final',pause:'Paused',closed:'Closed',eDup:'Another session already has this name',evDone:'evaluations completed',slideFin:'Slide to finalize',finalized:'Results are final and locked',notReady:n=>`${n} evaluations incomplete, cannot finalize yet`,finToast:'Results finalized and locked',finHint:'Once final, all evaluations are locked',noDue:'Not set',meter:(d,t)=>`${d} of ${t} evaluations`,
+ on:'Active',draft:'Draft',final:'Final',pause:'Paused',closed:'Closed',eDup:'Another session already has this name',evDone:'evaluations completed',slideFin:'Slide to finalize',finalized:'Results are final and locked',notReady:n=>`${n} evaluations incomplete, cannot finalize yet`,notJoin:n=>`${n} ${n===1?'invitation has':'invitations have'} not been accepted, final results are counted without them`,finToast:'Results finalized and locked',finHint:'Once final, all evaluations are locked',noDue:'Not set',meter:(d,t)=>`${d} of ${t} evaluations`,
  ser:['Final','Draft','Reopened','Awaiting sync','Failed validation'],scores:'scores',
  w:['Service quality','Bid price','Experience','Legal compliance','Sustainability'],valid:'Valid',must:'Must be 100%',comp:'Weight breakdown',
  acts:{done:'completed an evaluation',act:'activated a session',add:'added 3 evaluators',reopen:'reopened an evaluation',newd:'created a draft session',fin:'finalized results'},
@@ -700,7 +701,7 @@ const prevC=()=>{const n=$('cNama').value.trim()||'?';$('cPrev').style.backgroun
 $('addC').addEventListener('click',()=>{if(!sesi.some(x=>x.s!=='final')){toast({type:'error',title:L('noSes'),desc:L('noSesP')});return}$('cSesi').innerHTML=sesi.map((x,i)=>x.s==='final'?'':`<option value="${i}">${esc(x.n)}</option>`).join('');$('cJenis').value=kindFor(sesi[+$('cSesi').value]);$('errC').textContent=$('cOk').textContent='';newImg='';prevC();dlgC.showModal();$('cNama').focus()});
 $('closeC').addEventListener('click',()=>dlgC.close());
 $('cSesi').addEventListener('change',()=>{$('cJenis').value=kindFor(sesi[+$('cSesi').value])});
-$('cNama').addEventListener('input',prevC);
+$('cNama').addEventListener('input',()=>{prevC();$('errC').textContent=''});
 $('cFile').addEventListener('change',async e=>{$('errC').textContent='';try{newImg=await readPhoto(e.target.files[0]);prevC()}catch(m){$('errC').textContent=m}e.target.value=''});
 $('cRm').addEventListener('click',()=>{newImg='';prevC()});
 formC.addEventListener('submit',e=>{e.preventDefault();const n=$('cNama').value.trim();
@@ -751,12 +752,14 @@ $('formW').addEventListener('submit',async e=>{e.preventDefault();if(wLocked())r
 
 /* Session detail + slide to finalize */
 const dlgS=$('dlgS'),sl=$('slide'),knob=$('knob');let cur=null;
+/* Penilai yang diundang ke sesi ini tetapi belum bergabung */
+const pendOf=x=>{const i=sesi.indexOf(x);return evs.filter(e=>e.st==='sent'&&e.ss.includes(i)).length};
 const openS=i=>{cur=sesi[i];const x=cur,K=window.CXkelola,left=Math.max(0,x.t-x.d),tie=K?K.topTie(x):null,can=x.s!=='final'&&x.nc>0&&(K?K.ready(x):x.t>0&&left===0)&&!tie;
   $('dlgST').textContent=x.n;$('sCat').textContent=L('c_'+x.k);
   $('sPill').className='pill p-'+x.s;$('sPill').textContent=stL(x);
   $('sNum').textContent=`${x.d} ${L("of")} ${x.t}`;$('sOf').textContent=L('evDone');
   $('sTicks').innerHTML=ticks(x.d,x.t,48).replace('class="ticks"','class="ticks lg"');
-  $('sWarn').hidden=!left||can||x.s==='final';K&&K.acts(i,tie);$('sWarn').textContent=L('notReady')(left);
+  const pd=can?pendOf(x):0;$('sWarn').hidden=x.s==='final'||!pd&&(!left||can);K&&K.acts(i,tie);$('sWarn').textContent=pd?L('notJoin')(pd):L('notReady')(left);
   sl.className='slide'+(can?'':' off')+(x.s==='final'?' done':'');knob.disabled=!can;setPos(x.s==='final'?1:0);
   $('slideLbl').textContent=x.s==='final'?L('finalized'):L('slideFin');dlgS.open||dlgS.showModal();if(x.s==='final')setPos(1)};
 $('sesi').addEventListener('click',e=>{const r=e.target.closest('tr[data-s]');if(r)openS(+r.dataset.s)});
@@ -767,7 +770,9 @@ function setPos(f){f=Math.max(0,Math.min(1,f));knob.style.transform=`translateX(
 const finish=()=>{const x=cur;x.s='final';sl.classList.add('done');setPos(1);$('slideLbl').textContent=L('finalized');knob.disabled=true;
   $('sPill').className='pill p-final';$('sPill').textContent=L('final');
   logD('final',x.n,{id:'memfinalkan hasil sesi',en:'finalized the session results'});window.CX.redraw();
-  toast({type:'success',title:L('finToast'),desc:x.n});setTimeout(()=>dlgS.close(),900)};
+  toast({type:'success',title:L('finToast'),desc:x.n});
+  /* Setelah server selesai, dialog yang sama menawarkan langkah berikutnya: lihat hasil atau buat laporan */
+  const t0=Date.now(),next=()=>{if(!dlgS.open||cur!==x)return;const j=sesi.findIndex(s=>x._id?s._id===x._id:s===x);if(LIVE&&sesi[j]===x&&Date.now()-t0<8000)return setTimeout(next,250);j<0?dlgS.close():openS(j)};setTimeout(next,900)};
 let sx=0,fr=0;
 knob.addEventListener('pointerdown',e=>{if(knob.disabled)return;knob.setPointerCapture(e.pointerId);sl.classList.add('drag');sx=e.clientX});
 knob.addEventListener('pointermove',e=>{if(!sl.classList.contains('drag'))return;fr=(e.clientX-sx)/maxX();setPos(fr)});
@@ -818,6 +823,7 @@ const pickTpl=()=>{const x=CXTPL.get($('fTpl').value);$('fTplC').innerHTML=x[lan
 $('fTpl').addEventListener('change',pickTpl);
 $('newBtn').addEventListener('click',()=>{drawTpl();pickTpl();$('fMore').open=false;$('err').textContent='';dlg.showModal();$('fNama').focus()});
 $('close').addEventListener('click',()=>dlg.close());
+form.addEventListener('input',()=>{$('err').textContent=''});
 $('fJudul').addEventListener('change',e=>{$('customWrap').hidden=e.target.value!=='custom'});
 form.addEventListener('submit',e=>{
   e.preventDefault();

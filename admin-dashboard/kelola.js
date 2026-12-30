@@ -27,7 +27,7 @@ id:{ok:'Lanjutkan',why:'Alasan',whyE:'Tulis alasan minimal 5 karakter',load:'Mem
  admQ:n=>`Keluarkan ${n} dari admin?`,admP:'Ia langsung kehilangan akses ke seluruh ruang kerja ini',admK:'Admin dikeluarkan',lvQ:'Keluar dari ruang kerja ini?',lvP:'Kamu tidak bisa membukanya lagi sampai diundang ulang',lv:'Keluar',lvK:'Kamu sudah keluar',
  tie:'Posisi teratas masih seri',tieB:'Tentukan urutan',tieT:'Tentukan Urutan Nilai Seri',tieP:'Sesi akan ditutup dan tidak menerima nilai lagi',tieS:s=>`Skor sama ${s}`,up:'Naikkan',dn:'Turunkan',tieK:'Urutan disimpan',tieN:'Pakai aturan kriteria berbobot tertinggi di Pengaturan untuk memisahkannya',
  nT:'Notifikasi',nC:n=>`${n} perlu dicek`,nCs:n=>`${n} notif`,nNo:'Tidak ada yang perlu ditindaklanjuti',nNew:'Terbaru',nAll:'Buka audit',
- nLate:'Tenggat sudah lewat',nDue:n=>n===0?'Tenggat hari ini':n===1?'Tenggat besok':`Tenggat ${n} hari lagi`,nProg:(a,b)=>`${a} dari ${b} penilaian masuk`,nRdy:'Siap difinalkan',nTie:'Nilai teratas seri, perlu keputusan',nNoC:'Sesi aktif belum punya kandidat',nNoE:'Sesi aktif belum punya penilai',nExp:'Undangan kedaluwarsa',nA:n=>`Notifikasi, ${n} perlu ditindaklanjuti`},
+ nLate:'Tenggat sudah lewat',nDue:n=>n===0?'Tenggat hari ini':n===1?'Tenggat besok':`Tenggat ${n} hari lagi`,nProg:(a,b)=>`${a} dari ${b} penilaian masuk`,nRdy:'Siap difinalkan',nPend:n=>`${n} undangan belum diterima`,mis:'Belum selesai',misJ:'belum bergabung',misE:'undangan kedaluwarsa',misN:(a,b)=>`${a} dari ${b}`,ord:'Urutan tampil',ordT:'Urutan Tampil',ordK:'Urutan tampil disimpan',hsl:'Lihat hasil',rep:'Buat laporan',nTie:'Nilai teratas seri, perlu keputusan',nNoC:'Sesi aktif belum punya kandidat',nNoE:'Sesi aktif belum punya penilai',nExp:'Undangan kedaluwarsa',nA:n=>`Notifikasi, ${n} perlu ditindaklanjuti`},
 en:{ok:'Continue',why:'Reason',whyE:'Write a reason of at least 5 characters',load:'Loading',saved:'Changes saved',
  edit:'Edit',editS:'Edit session',dup:'Duplicate',dupT:'Duplicate Session',dupP:n=>`${n} ${n===1?'participant':'participants'}, criteria, and weights are copied, scores are not`,dupW:'Who moves on',dupA:n=>`Everyone, ${n} ${n===1?'participant':'participants'}`,dupO:'Only the top ranked',dupN:'Number to advance',dupE:n=>`Enter a number from 1 to ${n}`,dupC:'Criteria and weights are copied, scores are not',dupS:(n,l)=>`${n} ${n===1?'participant advances':'participants advance'}: ${l}`,dupM:n=>`${n} without a score yet`,dupV:'Include the same evaluators',dupK:'Session duplicated',dupD:'It is still a draft',del:'Delete',close:'Close session',open:'Open again',reopenS:'Reopen',
  sT:'Edit Session',rev:'Score changes after submission',revO:{until_closed:'Allowed until the session closes',admin_approval:'Only when an admin reopens'},quo:'Evaluation quorum (%)',quoH:'Share of evaluators who must finish before results can be finalized',quoE:'Quorum must be between 1 and 100',save:'Save',
@@ -51,7 +51,7 @@ en:{ok:'Continue',why:'Reason',whyE:'Write a reason of at least 5 characters',lo
  admQ:n=>`Remove ${n} as admin?`,admP:'They lose access to this whole workspace right away',admK:'Admin removed',lvQ:'Leave this workspace?',lvP:'You cannot open it again until you are invited',lv:'Leave',lvK:'You left the workspace',
  tie:'The top position is still tied',tieB:'Decide the order',tieT:'Decide the Order of Tied Scores',tieP:'The session will close and stop accepting scores',tieS:s=>`Same score ${s}`,up:'Move up',dn:'Move down',tieK:'Order saved',tieN:'Use the highest-weight criterion rule in Settings to separate them',
  nT:'Notifications',nC:n=>`${n} to check`,nCs:n=>`${n} notif`,nNo:'Nothing needs your attention',nNew:'Latest',nAll:'Open audit',
- nLate:'The deadline has passed',nDue:n=>n===0?'Due today':n===1?'Due tomorrow':`Due in ${n} days`,nProg:(a,b)=>`${a} of ${b} evaluations received`,nRdy:'Ready to finalize',nTie:'Top score tied, needs a decision',nNoC:'Active session has no candidates',nNoE:'Active session has no evaluators',nExp:'Invitation expired',nA:n=>`Notifications, ${n} need attention`}};
+ nLate:'The deadline has passed',nDue:n=>n===0?'Due today':n===1?'Due tomorrow':`Due in ${n} days`,nProg:(a,b)=>`${a} of ${b} evaluations received`,nRdy:'Ready to finalize',nPend:n=>`${n} ${n===1?'invitation':'invitations'} not accepted yet`,mis:'Not finished',misJ:'not joined yet',misE:'invitation expired',misN:(a,b)=>`${a} of ${b}`,ord:'Running order',ordT:'Running Order',ordK:'Running order saved',hsl:'View results',rep:'Create report',nTie:'Top score tied, needs a decision',nNoC:'Active session has no candidates',nNoE:'Active session has no evaluators',nExp:'Invitation expired',nA:n=>`Notifications, ${n} need attention`}};
 const t=k=>D[X.lang==='en'?'en':'id'][k];
 const both=f=>({id:f(D.id,'id'),en:f(D.en,'en')});
 
@@ -79,6 +79,9 @@ const DEMO={
   a.sf.forEach(p=>{const e=X.staff.find(o=>o.e===p.e&&o.role===p.role);e?e.ss.push(j):X.staff.push({...p,ss:[j]})});
   X.log('session',a.n,{id:'mengembalikan sesi dari arsip',en:'restored the session from the archive'})},
  async delAdmin(p){X.admins.splice(X.admins.indexOf(p),1);X.log('perm','',{id:'mengeluarkan '+p.n,en:'removed '+p.n},{id:'Admin',en:'Admin'})},
+ async missing(x){const i=X.sesi.indexOf(x),cs=X.cands.filter(c=>c.s===x.n);
+  return X.evs.filter(e=>e.ss.includes(i)).map(e=>{const l=cs.filter(c=>!X.offOf(c,e.e)&&(X.evOf(c,e.e)||{}).st!=='excluded');return{n:e.n,st:e.st,d:l.filter(c=>(X.evOf(c,e.e)||{}).st==='submitted').length,t:l.length}})},
+ async order(x,l){const at=X.cands.map((c,i)=>c.s===x.n?i:-1).filter(i=>i>=0);at.forEach((p,k)=>{X.cands[p]=l[k]});X.log('session',x.n,{id:'mengubah urutan tampil',en:'changed the running order'})},
  async delSession(x){gone(x);X.log('session',x.n,{id:'menghapus sesi',en:'deleted the session'})},
  async cand(c,f){c.n=f.n;c.t=f.t;c.desc=f.desc;X.log('session',c.s,{id:'mengubah kandidat '+f.n,en:'edited candidate '+f.n})},
  async delCand(c){X.cands.splice(X.cands.indexOf(c),1);X.log('session',c.s,{id:'menghapus kandidat '+c.n,en:'deleted candidate '+c.n})},
@@ -185,18 +188,39 @@ const groups=x=>{const g=[];CXpages.rank(x.n).filter(r=>r.shared).forEach(r=>{co
 const topTie=x=>x.s!=='final'&&groups(x).find(g=>g.pos===1)||null;
 function acts(i,tie){
  const x=X.sesi[i],box=document.getElementById('sAct'),tb=document.getElementById('sTie'),can=ops().can,B=(k,l,c='ghost')=>`<button type="button" class="btn ${c}" data-k="${k}">${l}</button>`;
- const l=x.s==='final'?[can('v3')?B('arc',t('arc')):'',B('dup',t('dup')),B('re',t('reopenS'))]:[!hasSub(x)&&can('v2')?B('del',t('del'),'ghost dng'):'',x.s==='on'||x.s==='pause'?B('close',t('close')):x.s==='closed'?B('open',t('open')):'',x.s==='draft'&&can('v3')?B('sch',t(x.at?'schE':'sch')):'',B('dup',t('dup')),B('edit',t('editS'))];
+ const nc=x.nc,l=x.s==='final'?[B('hsl',t('hsl'),''),B('rep',t('rep')),can('v3')?B('arc',t('arc')):'',B('dup',t('dup')),B('re',t('reopenS'))]:[!hasSub(x)&&can('v2')?B('del',t('del'),'ghost dng'):'',x.s==='on'||x.s==='pause'?B('close',t('close')):x.s==='closed'?B('open',t('open')):'',x.s==='draft'&&can('v3')?B('sch',t(x.at?'schE':'sch')):'',nc>1?B('ord',t('ord')):'',B('dup',t('dup')),B('edit',t('editS'))];
+ missing(x);
  box.hidden=false;box.innerHTML=l.join('');
  const st=tie&&ready(x);tb.hidden=!st;tb.innerHTML=st?`<p class="warn">${t('tie')}${can('v2')?'':`, ${t('tieN').toLowerCase()}`}</p>${can('v2')?`<button type="button" class="btn" data-k="tie">${t('tieB')}</button>`:''}`:'';
  const run=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,j=X.sesi.findIndex(s=>s===x||x._id&&s._id===x._id);
   if(k==='dup'){closeS();dupSession(j)}
   else if(k==='edit'){closeS();editSession(j)}
+  else if(k==='ord'){closeS();orderDlg(j)}
+  else if(k==='hsl'){closeS();CXpages.result(j)}
+  else if(k==='rep'){closeS();CXpages.report(j)}
   else if(k==='sch'){closeS();schedule(j)}
   else if(k==='arc')ask({q:t('arcQ')(x.n),p:t('arcP'),b:t('arc'),done:t('arcK'),run:async()=>{await ops().archive(X.sesi[j]);closeS()}});
   else if(k==='close')status(j,'closed');else if(k==='open')status(j,'on');else if(k==='re')status(j,'closed');
   else if(k==='tie'){closeS();tieDlg(j)}
   else if(k==='del')ask({q:t('delS')(x.n),p:t('delSP'),b:t('del'),danger:1,done:t('delSk'),run:async()=>{await ops().delSession(X.sesi[j]);closeS()}})};
  box.onclick=run;tb.onclick=run}
+
+/* Siapa yang masih ditunggu. Diambil saat dialog dibuka, dan dilewati bila dialog sudah pindah ke sesi lain */
+let misNo=0;
+async function missing(x){
+ const box=document.getElementById('sMiss'),no=++misNo;box.hidden=true;box.innerHTML='';if(x.s==='final'||x.s==='draft'||!x.nc)return;
+ let l;try{l=(await ops().missing(x)).filter(p=>p.st!=='acc'||p.d<p.t)}catch(e){return}
+ if(no!==misNo||!l.length)return;
+ box.innerHTML=`<h4>${t('mis')}</h4><ul>${l.map(p=>`<li><b>${esc(p.n)}</b><span>${p.st==='sent'?t('misJ'):p.st==='exp'?t('misE'):t('misN')(p.d,p.t)}</span></li>`).join('')}</ul>`;box.hidden=false}
+/* Urutan peserta maju, dipakai mode Panggung dan aplikasi penilai */
+function orderDlg(i){
+ const x=X.sesi[i],l=X.cands.filter(c=>c.s===x.n);
+ const row=(c,k)=>`<li><span class="rk">${k+1}</span>${X.ppHTML(c,0)}<b>${esc(c.n)}</b><button type="button" class="mini" data-i="${k}" data-d="-1" aria-label="${t('up')} ${esc(c.n)}"${k?'':' disabled'}>▲</button><button type="button" class="mini" data-i="${k}" data-d="1" aria-label="${t('dn')} ${esc(c.n)}"${k<l.length-1?'':' disabled'}>▼</button></li>`;
+ form({h:t('ordT'),b:t('save'),done:t('ordK'),body:`<p class="askp">${esc(x.n)}</p><div class="tg" id="ords"></div>`,
+  init:f=>{const b=f.querySelector('#ords'),dr=()=>{b.innerHTML=`<ol>${l.map(row).join('')}</ol>`};dr();
+   b.onclick=e=>{const k=e.target.closest('[data-i]');if(!k)return;const a=+k.dataset.i,z=a+ +k.dataset.d;[l[a],l[z]]=[l[z],l[a]];dr();
+    const n=b.querySelector(`[data-i="${z}"][data-d="${k.dataset.d}"]`);(n&&!n.disabled?n:b.querySelector(`[data-i="${z}"]:not(:disabled)`)).focus()}},
+  run:()=>ops().order(x,l)})}
 
 /* ---------- Nilai seri ---------- */
 function tieDlg(i){
@@ -245,7 +269,8 @@ function todo(){
  const out=[],d0=new Date();d0.setHours(0,0,0,0);
  X.sesi.forEach((s,i)=>{const go=()=>X.openS(i),add=(h,b,g,hot)=>out.push({h,s:s.n,b,go:g||go,hot});
   if(s.s==='final'||s.s==='draft')return;
-  if(ready(s)){topTie(s)?add(t('nTie'),'',null,1):add(t('nRdy'),'');return}
+  const pd=X.evs.filter(e=>e.st==='sent'&&e.ss.includes(i)).length;
+  if(ready(s)){topTie(s)?add(t('nTie'),'',null,1):pd&&s.s!=='closed'?add(t('nPend')(pd),t('nProg')(s.d,s.t)):add(t('nRdy'),'');return}
   if(s.s==='on'&&!s.nc)return add(t('nNoC'),'',()=>X.addCand(i));
   if(s.s==='on'&&!s.ev)return add(t('nNoE'),'',()=>CXpages.invite(i));
   if(s.due&&pref('nDue')){const n=Math.round((X.parseD(s.due)-d0)/864e5);if(n<0)add(t('nLate'),t('nProg')(s.d,s.t),null,1);else if(n<=3)add(t('nDue')(n),t('nProg')(s.d,s.t))}});

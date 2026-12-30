@@ -202,6 +202,15 @@
     },
     saveDetail: function (k, v) { return call('cx_my_detail_save', { p_key: k, p_value: v }); },
     lookup: function (code) { return call('cx_lookup_code', { p_code: code }); },
+    /* Undangan yang ditujukan ke email akun ini diterima tanpa harus membuka tautannya, misalnya saat penilai memindai QR */
+    claim: async function () { try { return Number(await CXDB.rpc('cx_claim_invites', {})) || 0; } catch (e) { return 0; } },
+    /* Sesi yang sudah diikuti tetapi belum punya tugas yang bisa dibuka: masih draf atau belum ada kandidatnya */
+    waiting: async function (have) {
+      try {
+        var sb = await CXDB.ready(), r = await sb.from('session_members').select('sessions(id,title,status,evaluator_title)').eq('user_id', user.id).eq('role', 'evaluator');
+        return (r.data || []).map(function (x) { return x.sessions; }).filter(function (s) { return s && /^(draft|scheduled|active|paused)$/.test(s.status) && have.indexOf(s.id) < 0; });
+      } catch (e) { return []; }
+    },
     /* Draf tanpa nilai dikirim server sebagai null, aplikasi mengharapkan objek kosong */
     assignments: async function () {
       var list = (await call('cx_my_assignments', {})) || [];
