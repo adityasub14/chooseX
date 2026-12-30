@@ -6,6 +6,7 @@
      saveDraft(id, nilai)                 cx_save_draft          {status,saved_at}
      submit(id, nilai, kunci)             cx_submit_evaluation   {status,version,duplicate}
      photo(), setPhoto(gambar)           foto penilai, gambar kosong berarti dihapus. photo() memberi null bila server belum mendukung
+     details(), saveDetail(kunci, isi)   kelengkapan data penilai {v,at,since}. details() memberi null bila server belum mendukung
      saveNote(id, catatan)                cx_set_note            catatan untuk penyelenggara, dikirim sebelum nilainya
    Kegagalan dilempar sebagai Error dengan kode pendek, misalnya NETWORK, CODE_INVALID, SESSION_NOT_ACTIVE
    Mode demo membaca acara yang tersimpan dari dasbor simulasi di browser yang sama */
@@ -90,6 +91,8 @@
     me: function () { var a = acc(); return { id: a.e, name: a.n, email: a.e, joined: a.st === 'acc' ? a.ss.map(function (i) { return 's' + i; }) : [] }; },
     photo: async function () { return mine(acc()); },
     setPhoto: async function (img) { await net(500); CXFoto.put('e', acc().e, img); return img; },
+    details: async function () { return CXLengkap.demo('e', acc().e); },
+    saveDetail: async function (k, v) { await net(300); CXLengkap.demoPut('e', acc().e, k, v); },
     lookup: async function (code) {
       await net(600);
       var d = data(), i = d.sesi.findIndex(function (s) { return s.code === code; });
@@ -193,6 +196,11 @@
       path = now || ''; if (old) B.remove([old]).catch(function () {});
       return img;
     },
+    details: async function () {
+      try { var r = await CXDB.rpc('cx_my_details', {}); return { v: r.data || {}, at: r.stamp || {}, since: r.since }; }
+      catch (e) { if (e.cause && e.cause.code === 'PGRST202') return null; throw e; }
+    },
+    saveDetail: function (k, v) { return call('cx_my_detail_save', { p_key: k, p_value: v }); },
     lookup: function (code) { return call('cx_lookup_code', { p_code: code }); },
     /* Draf tanpa nilai dikirim server sebagai null, aplikasi mengharapkan objek kosong */
     assignments: async function () {

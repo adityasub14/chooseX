@@ -25,6 +25,7 @@ function cand(id){
     <div class="rnk"><b>${c.sc!=null?X.fN(c.sc):'0'}</b><span>${c.sc!=null?X.L(s&&s.s==='final'?'finS':'prov'):X.L('noScore')}</span><span class="r">${t('by')(c.a||0,c.tot||0)}</span></div>
     ${c.desc?`<p class="rnd">${esc(c.desc)}</p>`:''}
     ${c.cr?`<div class="rnc">${c.cr.map((v,k)=>`<div><span>${esc(W.N[k])}</span><i aria-hidden="true"><u style="width:${Math.max(0,Math.min(100,v))}%"></u></i><b>${v}</b></div>`).join('')}</div>`:''}
+    ${CXgaleri.info(c,'c')}
     <div class="evs"></div>
     ${sesRow(i)}</div>
     <div class="mf">${lock?'':`<button type="button" class="btn ghost dng" data-del>${t('del')}</button>`}<label class="btn ghost"><span>${t('photo')}</span><input type="file" accept="image/jpeg,image/png,image/webp" class="rnf"></label>${CXgaleri.can()&&s&&(!X.live||c._id)?`<button type="button" class="btn ghost" data-pl>${CXgaleri.L('lk')}</button>`:''}${lock?'':`<button type="button" class="btn" data-ed>${t('edit')}</button>`}</div>`);
@@ -41,6 +42,7 @@ function ev(mail){dlg.dataset.c='';
   const e=X.evs.find(x=>x.e===mail);if(!e)return;
   show(top(X.avHTML(e),e.n,esc(e.e))+`<div class="mb">
     <div class="rnk"><b>${e.d} ${X.L('of')} ${e.tot}</b><span>${t('tasks')}</span><span class="r pill p-${e.st}">${t(e.st)}</span></div>
+    ${CXgaleri.info(e,'e')}
     ${e.ss.map(i=>{const s=X.sesi[i];if(!s)return'';const b=s.s==='final'?'':e.st==='acc'?`<button type="button" class="mini" data-tk="${i}">${K().L('tasks')}</button><button type="button" class="mini" data-kk="${i}">${K().L('kick')}</button>`:K().can('v2')?`<button type="button" class="mini" data-rk="${i}">${K().L('canc')}</button>`:'';return `<div class="evw">${sesRow(i)}${b?`<div class="btnrow">${b}</div>`:''}</div>`}).join('')}</div>${e.st==='acc'?'':`<div class="mf"><button type="button" class="btn" data-again>${t('again')}</button></div>`}`);
   dlg.querySelectorAll('[data-tk],[data-kk],[data-rk]').forEach(b=>b.onclick=()=>{const d=b.dataset;dlg.close();d.tk?K().tasks(e,+d.tk):d.kk?K().kick(e,+d.kk):K().revoke(e,+d.rk)});
   const b=dlg.querySelector('[data-again]');if(b)b.onclick=()=>{dlg.close();window.CXpages.resend(mail)};

@@ -145,6 +145,12 @@
     ex.pic = {}; l.forEach(function (p) { ex.pic[p.id] = p.photo_path; });
     await signedUrls(l.map(function (p) { return p.photo_path; }), 'profile-photos');
   }
+  /* Data isian peserta dan penilai. Aturan akses di database hanya membukanya untuk admin */
+  async function details(ex, ids) {
+    ex.dc = {}; ex.de = {};
+    (await all(function () { return S.sb.from('object_details').select('object_id,data').eq('org_id', S.org).order('object_id'); })).forEach(function (x) { ex.dc[x.object_id] = x.data; });
+    for (var i = 0; i < ids.length; i += 100) (await q(S.sb.from('profile_details').select('user_id,data').in('user_id', ids.slice(i, i + 100)))).forEach(function (x) { ex.de[x.user_id] = x.data; });
+  }
   /* Berkas foto yang sudah diganti atau pesertanya dihapus tidak dibiarkan tertinggal di penyimpanan */
   async function sweep() {
     if (S.v < 4) return;
@@ -158,6 +164,7 @@
     var r = await Promise.all([extra().catch(function () { return null; }), signedUrls(d.objects.map(function (o) { return o.photo_path; })).catch(function () {})]);
     var ex = r[0], ids = d.evaluators.map(function (e) { return e.user_id; }).filter(Boolean);
     if (ex && S.v >= 4 && ids.length) await judgePhotos(ex, ids).catch(function () {});
+    if (ex && S.v >= 5) await details(ex, ids).catch(function () {});
     apply(d, ex || { ses: {}, obj: {}, exc: {}, staff: [], admins: [], ars: [] });
   }
 
@@ -252,7 +259,7 @@
       var c = X.mkC({ id: ++cid, n: o.name, t: KINDS[o.kind] ? o.kind : 'project', s: s.title || '', cr: cr, a: it ? it.done : o.done,
         img: o.photo_path && S.photos[o.photo_path] ? S.photos[o.photo_path] : '' });
       c.tot = Math.max(0, o.assigned - (ex.exc[o.id] || 0)); c.desc = (ex.obj[o.id] || {}).description || ''; c._dec = !!(it && it.tie_resolved);
-      c._id = o.id; c._sid = o.session_id; c._img = c.img; c._rank = it ? it.rank : null;
+      c.dt = (ex.dc || {})[o.id] || {}; c._id = o.id; c._sid = o.session_id; c._img = c.img; c._rank = it ? it.rank : null;
       var sc = it && it.score != null && it.done > 0 ? Number(it.score) : null;
       Object.defineProperty(c, 'sc', { configurable: true, get: function () { return sc; } });
       return c;
@@ -263,7 +270,7 @@
     var idx = {}; d.sessions.forEach(function (s, i) { idx[s.id] = i; });
     var evs = d.evaluators.map(function (e) {
       var o = X.mkE({ n: e.name, e: e.email, ss: (e.sessions || []).map(function (id) { return idx[id]; }).filter(function (i) { return i != null; }), st: e.status, d: e.done || 0 });
-      o._uid = e.user_id; o._known = true; o.img = S.photos[(ex.pic || {})[e.user_id]] || ''; return o;
+      o._uid = e.user_id; o._known = true; o.img = S.photos[(ex.pic || {})[e.user_id]] || ''; o.dt = (ex.de || {})[e.user_id] || {}; return o;
     });
     X.evs.splice.apply(X.evs, [0, X.evs.length].concat(evs));
 

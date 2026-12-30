@@ -438,6 +438,7 @@ input,select{background:var(--panel2);border:1px solid var(--line2);border-radiu
 <script src="../lib/cx-db.js"></script>
 <script src="../lib/cx-demo.js"></script>
 <script src="../lib/cx-foto.js"></script>
+<script src="../lib/cx-lengkap.js"></script>
 <script src="../lib/cx-duta.js"></script>
 <script src="../lib/cx-tpl.js"></script>
 <script>
@@ -671,6 +672,9 @@ pullPen();
 /* Foto yang diunggah peserta atau penilai di simulasi. fa = waktu foto terakhir yang sudah dipakai, supaya foto pilihan admin tidak tertimpa lagi */
 const pullFoto=()=>{if(LIVE)return[];const o=CXFoto.all(),news=[];[[cands,'c','id'],[evs,'e','e']].forEach(([l,k,f])=>l.forEach(x=>{const r=o[k][x[f]];if(!r||r.at<=(x.fa||0))return;x.fa=r.at;x.img=r.img;if(r.img)news.push(x.n)}));return news};
 pullFoto();
+/* Data yang diisi peserta atau penilai di simulasi, dibaca ulang setiap kali berubah */
+const pullData=()=>{if(LIVE)return;const o=CXLengkap.all();[[cands,'c','id'],[evs,'e','e']].forEach(([l,k,f])=>l.forEach(x=>{x.dt=(o[k][x[f]]||{}).v||{}}))};
+pullData();
 /* Mode live: data contoh dikosongkan, lalu diisi dari Supabase oleh cx-live.js */
 if(LIVE){evs.length=0;sesi.length=0;cands.length=0;acts.length=0;for(const k in DAYS)DAYS[k]={}}
 const ppHTML=(c,edit)=>`<span class="pp" style="background:${c.img?'#0a0d14':`linear-gradient(135deg,${hueOf(c.n)},#101828)`}" role="img" aria-label="${esc(L('ppA')(c.n))}">${c.img?`<img src="${c.img}" alt="">`:esc(initials(c.n))}${edit?`<span class="chg" aria-hidden="true">${L('chg')}</span><input type="file" accept="image/jpeg,image/png,image/webp" data-c="${c.id}" aria-label="${esc(L('chgA')(c.n))}">`:''}</span>`;
@@ -835,6 +839,7 @@ addEventListener('storage',e=>{if(LIVE)return;
   /* Tab dasbor lain mengubah isi simulasi: pakai versi terbaru supaya tidak saling menimpa */
   if(e.key===ST&&e.newValue&&!document.querySelector('dialog[open]')&&loadSt()){window.CXpages&&CXpages.stale();drawAll();return}
   if(e.key===NS+'foto'){const n=pullFoto();window.CX.redraw();window.CXpages&&CXpages.render();n.forEach(w=>toast({type:'success',title:L('photoIn'),desc:w}));return}
+  if(e.key===CXLengkap.KEY){pullData();window.CXpages&&CXpages.render();return}
   if(e.key!==NS+'nilai')return;const l=pullPen();if(!l.length&&!e.newValue)return;window.CX.redraw();window.CXpages&&CXpages.render();
   l.forEach(([w,c])=>{acts.unshift([initials(w),w,'done',c.s,'now']);window.CXpages&&CXpages.log('submit',c.s,{id:'mengajukan penilaian '+c.n,en:'submitted the evaluation for '+c.n},null,w);toast({type:'success',title:w+' '+L('acts').done,desc:c.n})});if(l.length)drawActs()});
 window.CX={packS,packC,unS,stL,admins:stAdm||[],demoAdm:!stAdm,arsip:stArs||[],mkCrit,CATS,KIND,kindFor,staff:stStaff||[],demoStaff:!stStaff&&!DUTA,duta:!!DUTA,savedAud:()=>stAud,focusS,log:logD,evOf,offOf,cntEv,okEv,addCands:list=>{cands.forEach(c=>delete c.fresh);list.forEach(o=>cands.push(mkC({id:++cid,cr:null,a:0,img:'',fresh:true,...o})));window.CX.redraw()},live:LIVE,mkS,mkC,drawAll:()=>drawAll(),setDays:o=>{for(const k in DAYS)DAYS[k]=o[k]||{}},L,get lang(){return lang},T,sesi,cands,acts,evs,mkE,W,WC,C,toast,esc,ppHTML,avHTML,ticks,fD,fS,fN,decN,initials,hueOf,readPhoto,openS,parseD,

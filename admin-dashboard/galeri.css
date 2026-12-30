@@ -44,3 +44,6 @@
 @media(max-width:1100px){.gal{grid-template-columns:minmax(0,1fr)}.glist{display:none}}
 @media(max-width:620px){.gpan{padding:16px 14px 20px;border-radius:18px}.ggrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.gtabs{flex:1 1 100%}.gtabs button{flex:1;height:36px}
   .phead #gSes{max-width:none;width:100%}.gtt h2{font-size:24px}.gph .gin{font-size:36px}.gask li,.gah{flex-wrap:wrap;padding:8px 0}.gask li b{flex:1 1 60%}.gask .mini{min-height:36px}}
+.gin5 h4{display:flex;justify-content:space-between;gap:12px;margin:4px 0 8px;font:600 12px Inter,sans-serif;color:#c3cad8}.gin5 h4 span+span{font-weight:500;color:var(--mute)}
+.gin5 dl{display:grid;grid-template-columns:84px minmax(0,1fr);gap:7px 14px;margin:0;padding:12px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2);font-size:12.5px;line-height:1.45}
+.gin5 dt{color:var(--mute)}.gin5 dd{margin:0;color:#e4e9f4;white-space:pre-wrap;overflow-wrap:anywhere}.gin5 dd.no{color:var(--mute)}.gin5 a{color:#8fb4ff;text-decoration:none}.gin5 a:hover{text-decoration:underline}
