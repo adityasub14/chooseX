@@ -11,6 +11,8 @@ id:{
  arsF:'Arsip',arsB:'Kembalikan',opensAt:d=>`Dibuka ${d}`,arsAt:'Hasil final',admT:'Admin Ruang Kerja',addA:'Undang admin',invA:'Undang Admin',admH:'Admin bisa mengatur semua sesi, kandidat, dan tim di ruang kerja ini',rOwn:'Pemilik',rAdm:'Admin',you:'Kamu',eAdm:'Email ini sudah ada di daftar admin',linkNoteV:'Bagikan pesan atau tautan ini kepadanya',lvB:'Keluar',rmA:'Keluarkan',
  invMsgA:(n,o,l,e)=>`Halo ${n},\n\n${o} mengundang kamu menjadi admin di chooseX\n\nBuka tautan ini untuk menerimanya:\n${l}\n\nMasuk atau daftar dengan email ${e}, tautan berlaku 7 hari`,
  tabAcc:'Akun',sWs:'Ruang kerja',aName:'Nama kamu',aMail:'Email',aPw:'Kata sandi',aOld:'Kata sandi sekarang',aNew:'Kata sandi baru',aPwB:'Ganti kata sandi',aOut:'Perangkat lain',aOutB:'Keluarkan semua',aNameK:'Nama disimpan',aPwK:'Kata sandi diganti',aOutK:'Perangkat lain sudah dikeluarkan',aNameE:'Nama minimal 2 karakter',aPwE:'Kata sandi minimal 8 karakter',aOldE:'Isi kata sandi sekarang',
+ aDel:'Hapus akun',pubT:'Tautan publik',pubP:'Siapa pun yang punya tautan ini bisa melihat nama, peringkat, dan skor peserta tanpa masuk',pubL:'Tautan hasil',pubO:'Buka',pubOn:'Tautan publik aktif',pubOff:'Tautan publik dimatikan, tautan lama tidak berlaku lagi',pubM:(n,l)=>`Hasil ${n}\n${l}`,
+ emailsQ:'Email, bisa lebih dari satu',emailsH:'Pisahkan dengan koma atau baris baru, setiap orang masuk dengan emailnya sendiri',eBad:e=>`Email ini belum benar: ${e}`,eMany:n=>`Maksimal ${n} email sekali kirim`,manyT:'Undangan Dibuat',mSent:'Email terkirim',mReady:'Siap dibagikan',mSkip:'Sudah diundang',mRole:'Punya peran lain',mFail:'Gagal',mNoMail:'Email gagal',mProg:(a,b)=>`Memproses ${a} dari ${b}`,mNote:(a,b)=>`${a} dari ${b} undangan sudah dibuat`,mAll:'Salin semua tautan',
  addV:'Beri akses hasil',ses1:'sesi',staffT:'Akses Hasil',thRole:'Peran',rEval:'Penilai',rView:'Penonton',rPres:'Presenter',role:'Peran',roleH:{evaluator:'Memberi nilai lewat aplikasi penilai',viewer:'Melihat hasil sesuai visibilitas sesi',presenter:'Menampilkan hasil di layar, termasuk saat visibilitas Privat'},emailA:'Email',emailVH:'Ia harus masuk dengan email ini',revokeA:'Cabut',cancelA:'Batalkan',invV:'Undang ke Hasil',eRole:'Email ini sudah punya peran lain di sesi tersebut',
  invMsgV:(n,o,ss,l,e)=>`Halo ${n},\n\n${o} memberi kamu akses ke hasil penilaian ${ss.join(', ')}\n\nBuka tautan ini untuk melihatnya:\n${l}\n\nMasuk atau daftar dengan email ${e}, tautan berlaku 7 hari`,
  needOn:'Aktifkan sesi dulu sebelum menutupnya',closedMv:'Sesi yang ditutup hanya bisa dibuka lagi atau difinalkan',tieDone:'Seri, urutan sudah diputuskan admin',tieB:'Tentukan urutan',openV:'Buka halaman hasil',closeB:'Tutup sesi',closed:'Sesi ditutup',openB:'Buka lagi',
@@ -77,6 +79,8 @@ en:{
  arsF:'Archive',arsB:'Restore',opensAt:d=>`Opens ${d}`,arsAt:'Final results',admT:'Workspace Admins',addA:'Invite admin',invA:'Invite an Admin',admH:'Admins can manage every session, candidate, and team member in this workspace',rOwn:'Owner',rAdm:'Admin',you:'You',eAdm:'This email is already in the admin list',linkNoteV:'Share this message or link with them',lvB:'Leave',rmA:'Remove',
  invMsgA:(n,o,l,e)=>`Hello ${n},\n\n${o} invited you to be an admin on chooseX\n\nOpen this link to accept:\n${l}\n\nLog in or sign up with ${e}, the link is valid for 7 days`,
  tabAcc:'Account',sWs:'Workspace',aName:'Your name',aMail:'Email',aPw:'Password',aOld:'Current password',aNew:'New password',aPwB:'Change password',aOut:'Other devices',aOutB:'Log out all',aNameK:'Name saved',aPwK:'Password changed',aOutK:'Other devices were logged out',aNameE:'Name must be at least 2 characters',aPwE:'Password must be at least 8 characters',aOldE:'Enter your current password',
+ aDel:'Delete account',pubT:'Public link',pubP:'Anyone with this link can see the names, ranks, and scores of the participants without logging in',pubL:'Results link',pubO:'Open',pubOn:'Public link is on',pubOff:'Public link is off, the old link no longer works',pubM:(n,l)=>`Results of ${n}\n${l}`,
+ emailsQ:'Email, one or more',emailsH:'Separate them with commas or new lines, everyone logs in with their own email',eBad:e=>`This email does not look right: ${e}`,eMany:n=>`At most ${n} emails at a time`,manyT:'Invitations Created',mSent:'Email sent',mReady:'Ready to share',mSkip:'Already invited',mRole:'Has another role',mFail:'Failed',mNoMail:'Email failed',mProg:(a,b)=>`Processing ${a} of ${b}`,mNote:(a,b)=>`${a} of ${b} invitations created`,mAll:'Copy all links',
  addV:'Give results access',ses1:'sessions',staffT:'Results Access',thRole:'Role',rEval:'Evaluator',rView:'Viewer',rPres:'Presenter',role:'Role',roleH:{evaluator:'Scores in the evaluator app',viewer:'Sees results according to the session visibility',presenter:'Shows results on a screen, even when visibility is Private'},emailA:'Email',emailVH:'They must log in with this email',revokeA:'Revoke',cancelA:'Cancel',invV:'Invite to Results',eRole:'This email already has another role in that session',
  invMsgV:(n,o,ss,l,e)=>`Hello ${n},\n\n${o} gave you access to the evaluation results of ${ss.join(', ')}\n\nOpen this link to see them:\n${l}\n\nLog in or sign up with ${e}, the link is valid for 7 days`,
  needOn:'Activate the session before closing it',closedMv:'A closed session can only be opened again or finalized',tieDone:'Tied, order decided by an admin',tieB:'Decide the order',openV:'Open results page',closeB:'Close session',closed:'Session closed',openB:'Open again',
@@ -160,7 +164,7 @@ const S={sesi:{q:'',f:'all',sort:{k:'due',d:1},v:'tabel'},kand:{q:'',s:'all',ty:
 
 /* ---------- Data tambahan / extra sample data ---------- */
 const meta=new Map();
-const sMeta=x=>{if(!meta.has(x.n)){const r=seed(x.n);const m0=x.m0||{};meta.set(x.n,{code:m0.code||mkCode(r),exp:m0.exp?new Date(m0.exp):new Date(Date.now()+(6+Math.floor(r()*18))*36e5),vis:m0.vis||'live'})}return meta.get(x.n)};
+const sMeta=x=>{if(!meta.has(x.n)){const r=seed(x.n);const m0=x.m0||{};meta.set(x.n,{code:m0.code||mkCode(r),exp:m0.exp?new Date(m0.exp):new Date(Date.now()+(6+Math.floor(r()*18))*36e5),vis:m0.vis||'live',pub:!!m0.pub})}return meta.get(x.n)};
 /* Mode live: kode asli dibuat server saat dialog Kode & QR dibuka, jadi tabel tidak menampilkan kode karangan */
 const codeOf=x=>X.live?(window.CXlive&&CXlive.known(x))||t('codeNew'):sMeta(x).code;
 /* Daftar penilai dipakai bersama dengan Beranda (X.evs). Jumlah tugas dihitung dari kandidat di setiap sesi */
@@ -236,7 +240,7 @@ host.addEventListener('dragover',e=>{const col=e.target.closest&&e.target.closes
 host.addEventListener('drop',e=>{const col=e.target.closest&&e.target.closest('.kcol');if(!col||dragI==null)return;e.preventDefault();const i=dragI;dragI=null;moveS(i,col.dataset.col)});
 
 let qrLib=null;
-const loadQR=()=>qrLib||(qrLib=new Promise((ok,no)=>{if(window.QRCode)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=ok;s.onerror=()=>{qrLib=null;no()};document.head.appendChild(s)}));
+const loadQR=()=>qrLib||(qrLib=new Promise((ok,no)=>{if(window.QRCode)return ok();const s=document.createElement('script');s.src='../lib/qrcode.js';s.onload=ok;s.onerror=()=>{qrLib=null;no()};document.head.appendChild(s)}));
 const dlgCode=document.createElement('dialog');dlgCode.setAttribute('aria-labelledby','codeT');document.body.appendChild(dlgCode);
 async function openCode(i){
  const x=X.sesi[i];let m=sMeta(x);
@@ -311,7 +315,7 @@ const liveIds=async l=>{for(let k=0;k<50;k++){const ids=l.map(o=>o._id||(X.sesi.
 /* row terisi = kirim ulang undangan yang belum diterima, email dan sesinya sudah pasti */
 /* pre = nomor sesi yang langsung dipilih. Kalau hanya ada satu sesi terbuka, sesi itu dipakai tanpa bertanya */
 function openInv(row,pre,role='evaluator'){
- const adm=role==='admin',see=!adm&&role!=='evaluator',mailOk=!see&&!adm||!X.live||CXkelola.can('v3');let m=mailOk?'email':'wa',busy=false;const T0=evWord(),list=X.sesi.slice(),again=!!row,lb=s=>`<span class="invl">${s}</span>`;
+ const adm=role==='admin',see=!adm&&role!=='evaluator',mailOk=!see&&!adm||!X.live||CXkelola.can('v3');let m=mailOk?'email':'wa',busy=false;const T0=evWord(),list=X.sesi.slice(),again=!!row,many=!again&&!adm,lb=s=>`<span class="invl">${s}</span>`;
  const open=list.map((x,i)=>i).filter(i=>see||list[i].s!=='final'),mine=again?row.ss.filter(i=>list[i]):open.length===1?open:[];
  if(!again&&!adm&&!open.length){
   dlgInv.innerHTML=`<div class="mh"><h3 id="invT">${t('invT')(T0)}</h3><button type="button" class="xbtn" data-x aria-label="${X.L('close')}">×</button></div><div class="mb"><p class="invnote">${t('invNoS')}</p></div><div class="mf"><button type="button" class="btn" data-ns>${X.L('newS')}</button></div>`;
@@ -320,9 +324,9 @@ function openInv(row,pre,role='evaluator'){
   if(!dlgInv.open)dlgInv.showModal();dlgInv.querySelector('[data-ns]').focus();return}
  const sel=open.includes(pre)?pre:-1;
  dlgInv.innerHTML=`<form novalidate><div class="mh"><h3 id="invT">${again?t('invAgain'):adm?t('invA'):see?t('invV'):t('invT')(T0)}</h3><button type="button" class="xbtn" data-x aria-label="${X.L('close')}">×</button></div>
-  <div class="mb"><label><span>${t(see||adm?'emailA':'emailQ')}</span><input id="ie" type="email" autocomplete="off" autocapitalize="off" value="${again?esc(row.e):''}"${again?' readonly':''}><small class="hint">${t(see||adm?'emailVH':'emailH')}</small></label>
+  <div class="mb"><label><span>${t(many?'emailsQ':see||adm?'emailA':'emailQ')}</span>${many?`<textarea id="ie" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>`:`<input id="ie" type="email" autocomplete="off" autocapitalize="off" value="${again?esc(row.e):''}"${again?' readonly':''}>`}<small class="hint">${t(many?'emailsH':see||adm?'emailVH':'emailH')}</small></label>
   ${see?`<div>${lb(t('role'))}<div class="ways two" role="group" aria-label="${t('role')}">${[['viewer','rView'],['presenter','rPres']].map(([k,l])=>`<button type="button" data-r="${k}" aria-pressed="${k===role}"><b>${t(l)}</b><small>${t('roleH')[k]}</small></button>`).join('')}</div></div>`:''}
-  ${again?'':`<label><span>${t('name')}</span><input id="in" maxlength="60" autocomplete="off"></label>`}
+  ${again?'':`<label id="inL"><span>${t('name')}</span><input id="in" maxlength="60" autocomplete="off"></label>`}
   ${adm?`<p class="hint" style="margin:0">${t('admH')}</p>`:`<div>${lb(t('forS'))}<div class="checks">${mine.length?mine.map(i=>`<span class="schip">${esc(list[i].n)}</span>`).join(''):open.map(i=>`<label class="check"><input type="checkbox" value="${i}"${i===sel?' checked':''}>${esc(list[i].n)}</label>`).join('')}</div></div>`}
   <div>${lb(t('method'))}<div class="ways" role="group" aria-label="${t('method')}">${[['email','viaEmail'],['wa','viaWa'],['link','viaLink']].slice(mailOk?0:1).map(([k,l])=>`<button type="button" data-m="${k}" aria-pressed="${k===m}"><b>${t(l)}</b></button>`).join('')}</div></div>
   <label id="iwL"${m==='wa'?'':' hidden'}><span>${t('phone')}</span><input id="iw" type="tel" inputmode="tel" autocomplete="off"></label>
@@ -331,30 +335,83 @@ function openInv(row,pre,role='evaluator'){
   <div class="mf"><button class="btn" type="submit" id="isub">${t(m==='email'?'sendE':'send')}</button></div></form>`;
  const q=s=>dlgInv.querySelector(s),err=(s,f)=>{q('#ierr').textContent=s;f&&f.focus()};
  dlgInv.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>dlgInv.close());
- dlgInv.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(busy)return;m=b.dataset.m;dlgInv.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));q('#iwL').hidden=m!=='wa';q('#isub').textContent=t(m==='email'?'sendE':'send');err('')});
+ dlgInv.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(busy)return;m=b.dataset.m;dlgInv.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));q('#iwL').hidden=m!=='wa'||many&&mails(q('#ie').value).length>1;q('#isub').textContent=t(m==='email'?'sendE':'send');err('')});
  dlgInv.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{role=b.dataset.r;dlgInv.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
  const form=q('form');
- form.oninput=()=>err('');
+ /* Nama dan nomor WhatsApp hanya masuk akal untuk satu orang */
+ form.oninput=()=>{err('');if(many){const n=mails(q('#ie').value).length>1;q('#inL').hidden=n;q('#iwL').hidden=n||m!=='wa'}};
  form.onsubmit=async ev=>{ev.preventDefault();if(busy)return;
-  const e=q('#ie').value.trim().toLowerCase();let ss=mine.length?mine:[...dlgInv.querySelectorAll('.checks input:checked')].map(c=>+c.value);
+  const ml=many?mails(q('#ie').value):[];if(ml.length>1)return sendMany(ml);
+  const e=(ml[0]||{e:q('#ie').value.trim().toLowerCase()}).e;let ss=mine.length?mine:[...dlgInv.querySelectorAll('.checks input:checked')].map(c=>+c.value);
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e))return err(t('eEmail'),q('#ie'));
   if(!adm&&!ss.length)return err(t('eSess'));
   if(adm){if(X.admins.some(p=>p.e.toLowerCase()===e))return err(t('eAdm'),q('#ie'))}
   else if(!again){const at=l=>new Set(l.filter(x=>x.e.toLowerCase()===e).flatMap(x=>x.ss)),oth=at(see?EV:X.staff);if(ss.some(i=>oth.has(i)))return err(t('eRole'),q('#ie'));const has=at(see?X.staff:EV);ss=ss.filter(i=>!has.has(i));if(!ss.length)return err(t('eDup'))}
   const num=m==='wa'?waNum(q('#iw').value):'';if(num===null)return err(t('ePhone'),q('#iw'));
-  const nm=again?row.n:q('#in').value.trim()||e.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+  const nm=again?row.n:q('#in').value.trim()||(ml[0]||{}).n||nameFrom(e);
   busy=true;err('');const sb=q('#isub'),lbl=sb.textContent;sb.disabled=true;sb.textContent=t('sending');
   let link,mail=null;
   try{
    if(X.live){const r=adm?await window.CXlive.inviteAdmin({email:e,name:nm}):await window.CXlive.invite({email:e,name:nm,role,sessions:await liveIds(ss.map(i=>list[i]))});link=r.link;if(m==='email')mail=await window.CXlive.inviteEmail(r.tokens)}
    else if(adm){X.admins.push({n:nm,e,role:'admin',st:'sent'});X.log('perm','',{id:'mengundang '+nm,en:'invited '+nm},{id:P.id.rAdm,en:P.en.rAdm});saveEV();link=new URL('../admin-dashboard/?'+CXDB.q,location.href).href}
-   else if(see){const ex=X.staff.find(x=>x.e===e&&x.role===role);if(ex)ex.ss=[...new Set([...ex.ss,...ss])];else X.staff.unshift({n:nm,e,ss,role,st:'sent'});X.log('perm',list[ss[0]].n,{id:'mengundang '+nm,en:'invited '+nm},{id:P.id[role==='viewer'?'rView':'rPres'],en:P.en[role==='viewer'?'rView':'rPres']});link=new URL('../hasil/?'+CXDB.q,location.href).href}
-   else{X.log('perm',list[ss[0]].n,{id:'mengundang '+nm,en:'invited '+nm});const ex=EV.find(x=>x.e===e);if(ex){ex.ss=[...new Set([...ex.ss,...ss])];if(again)ex.st='sent'}else EV.unshift(X.mkE({n:nm,e,ss,st:'sent',d:0}));saveEV();link=new URL('../penilai/?'+CXDB.q,location.href).href}
+   else link=demoInv(e,nm,ss)
   }catch(x){busy=false;sb.disabled=false;sb.textContent=lbl;return err(window.CXlive?window.CXlive.msg(x):String(x.message||x))}
   if(location.hash==='#tim')pTim();
   if(form.isConnected)invDone({m,e,num,link,mail,msg:adm?t('invMsgA')(nm,X.L('team'),link,e):see?t('invMsgV')(nm,X.L('team'),ss.map(i=>list[i].n),link,e):t('invMsg')(nm,X.L('team'),wordOf(ss.map(i=>list[i])),ss.map(i=>list[i].n),link,e),see,adm,later:!see&&!adm&&ss.some(i=>(X.sesi.find(x=>x.n===list[i].n)||list[i]).s!=='on')});
  };
+ /* Mode contoh: undangan hanya dicatat di browser ini */
+ function demoInv(e,nm,ss){
+  if(see){const ex=X.staff.find(x=>x.e===e&&x.role===role);if(ex)ex.ss=[...new Set([...ex.ss,...ss])];else X.staff.unshift({n:nm,e,ss,role,st:'sent'});X.log('perm',list[ss[0]].n,{id:'mengundang '+nm,en:'invited '+nm},{id:P.id[role==='viewer'?'rView':'rPres'],en:P.en[role==='viewer'?'rView':'rPres']});return new URL('../hasil/?'+CXDB.q,location.href).href}
+  X.log('perm',list[ss[0]].n,{id:'mengundang '+nm,en:'invited '+nm});const ex=EV.find(x=>x.e===e);if(ex){ex.ss=[...new Set([...ex.ss,...ss])];if(again)ex.st='sent'}else EV.unshift(X.mkE({n:nm,e,ss,st:'sent',d:0}));saveEV();return new URL('../penilai/?'+CXDB.q,location.href).href}
+ /* Banyak email: satu tautan per orang, dibuat berurutan. Yang gagal tidak menghentikan yang lain */
+ async function sendMany(ml){
+  const bad=ml.find(x=>!mailOkRe.test(x.e));if(bad)return err(t('eBad')(bad.e.slice(0,60)),q('#ie'));
+  if(ml.length>MAXM)return err(t('eMany')(MAXM),q('#ie'));
+  const ss=mine.length?mine:[...dlgInv.querySelectorAll('.checks input:checked')].map(c=>+c.value);if(!ss.length)return err(t('eSess'));
+  const rl=role,m1=m,sb=q('#isub'),lbl=sb.textContent,mode=dlgInv.querySelectorAll('textarea,.checks input,.ways button');
+  busy=true;err('');sb.disabled=true;mode.forEach(x=>x.disabled=true);
+  const out=[];let noMail='',ids=null;
+  try{
+   if(X.live)ids=await liveIds(ss.map(i=>list[i]));
+   const at=(l,e)=>new Set(l.filter(x=>x.e.toLowerCase()===e).flatMap(x=>x.ss));
+   for(const p of ml){
+    sb.textContent=t('mProg')(out.length+1,ml.length);
+    const o={e:p.e,n:p.n||nameFrom(p.e),st:'mReady'},oth=at(see?EV:X.staff,p.e),has=at(see?X.staff:EV,p.e),my=ss.filter(i=>!has.has(i));out.push(o);
+    if(ss.some(i=>oth.has(i))){o.st='mRole';continue}if(!my.length){o.st='mSkip';continue}
+    try{
+     if(X.live){const r=await CXlive.invite({email:o.e,name:o.n,role:rl,sessions:my.map(i=>ids[ss.indexOf(i)]),quiet:true});o.link=r.link;
+      if(m1==='email'){const c=noMail||await CXlive.inviteEmail(r.tokens);o.st=c?'mNoMail':'mSent';o.why=c;if(c==='INVITE_LIMIT'||c==='EMAIL_NOT_CONFIGURED')noMail=c;else if(!c)await new Promise(r=>setTimeout(r,450))}}
+     else o.link=demoInv(o.e,o.n,my);
+     o.msg=see?t('invMsgV')(o.n,X.L('team'),my.map(i=>list[i].n),o.link,o.e):t('invMsg')(o.n,X.L('team'),wordOf(my.map(i=>list[i])),my.map(i=>list[i].n),o.link,o.e)
+    }catch(x){o.st='mFail';o.why=X.live?CXlive.msg(x):String(x.message||x);if(x.message==='NETWORK'||x.message==='NOT_AUTHENTICATED'){ml.slice(out.length).forEach(z=>out.push({e:z.e,n:z.n||nameFrom(z.e),st:'mFail',why:o.why}));break}}
+   }
+  }catch(x){busy=false;sb.disabled=false;sb.textContent=lbl;mode.forEach(y=>y.disabled=false);return err(X.live?CXlive.msg(x):String(x.message||x))}
+  if(X.live)await CXlive.load().catch(()=>{});
+  if(location.hash==='#tim')pTim();
+  if(form.isConnected)manyDone(out,see,m1)
+ }
  if(!dlgInv.open)dlgInv.showModal();(again?q('[data-m]'):q('#ie')).focus();
+}
+const MAXM=50,mailOkRe=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const nameFrom=e=>e.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+/* Menerima daftar email biasa, "Nama <email>", dan tempelan dua kolom dari Excel. Email kembar digabung */
+function mails(s){const o=new Map();
+ s.split(/[\n,;]+/).forEach(g=>{g=g.trim();if(!g)return;const k=(g.match(/@/g)||[]).length,h=k===1&&/^(.*?)[\s<("']*([^\s<>()"']+@[^\s<>()"']+)[>)"']*\s*(.*)$/.exec(g);
+  (h?[{n:(h[1]||h[3]).replace(/["'<>]/g,'').trim().slice(0,60),e:h[2]}]:k>1?g.split(/\s+/).map(e=>({n:'',e:e.replace(/[<>()]/g,'')})):[{n:'',e:g}]).forEach(x=>{const e=x.e.toLowerCase();if(!o.has(e))o.set(e,{n:x.n,e})})});
+ return[...o.values()]}
+const copyTo=(b,txt)=>b.onclick=async()=>{const old=b.dataset.t||(b.dataset.t=b.textContent);try{await navigator.clipboard.writeText(txt);b.textContent=t('copiedS');setTimeout(()=>{b.textContent=old},2200)}catch(x){toast({type:'error',title:t('copyFail'),desc:''})}};
+function manyDone(out,see,m){
+ const ok=out.filter(o=>o.link),why=(out.find(o=>o.why)||{}).why;
+ dlgInv.innerHTML=`<div class="mh"><h3 id="invT">${t('manyT')}</h3><button type="button" class="xbtn" data-x aria-label="${X.L('close')}">×</button></div>
+  <div class="mb"><p class="invnote" role="status">${t('mNote')(ok.length,out.length)}</p>${why?`<p class="invnote bad">${esc(t('mailErr')[why]||(m==='email'&&out.some(o=>o.st==='mNoMail')?t('mailErr').other:why))}</p>`:''}
+  <ul class="invl2">${out.map((o,i)=>`<li><div><b>${esc(o.n)}</b><small>${esc(o.e)}</small></div><span class="pill p-${/^(mSent|mReady)$/.test(o.st)?'acc':/^(mFail|mNoMail)$/.test(o.st)?'exp':'draft'}">${t(o.st)}</span>${o.link?`<span class="acts"><a class="mini" target="_blank" rel="noopener noreferrer" data-w="${i}">${t('viaWa')}</a><button type="button" class="mini" data-c="${i}">${t('copyLink')}</button></span>`:''}</li>`).join('')}</ul></div>
+  <div class="mf invf">${ok.length?`<button type="button" class="btn ghost" data-all>${t('mAll')}</button>`:''}<button type="button" class="btn" data-x>${X.L('close')}</button></div>`;
+ const all=s=>dlgInv.querySelectorAll(s);
+ all('[data-x]').forEach(b=>b.onclick=()=>dlgInv.close());
+ all('[data-w]').forEach(a=>{a.href=waUrl('',out[+a.dataset.w].msg);a.setAttribute('aria-label',`${t('viaWa')} ${out[+a.dataset.w].n}`)});
+ all('[data-c]').forEach(b=>{copyTo(b,out[+b.dataset.c].link);b.setAttribute('aria-label',`${t('copyLink')} ${out[+b.dataset.c].n}`)});
+ const a=all('[data-all]')[0];if(a)copyTo(a,ok.map(o=>`${o.n} (${o.e})\n${o.link}`).join('\n\n'));
+ all('.mf .btn')[0].focus();
 }
 /* Langkah kedua: hasil pengiriman dan pesan siap bagikan. Tautan WhatsApp dibuka lewat klik langsung agar tidak diblokir browser */
 function invDone({m,e,num,link,mail,msg,later,see,adm}){
@@ -454,9 +511,18 @@ function pHasil(){
    <td class="hide-sm">${X.ticks(x.c.a||0,tot,16)}</td></tr>`}).join('')}</tbody></table></div>
   <div class="chips rleg">${N.map((n,i)=>`<span class="chip"><i style="background:${K.C[i]}"></i>${esc(n)} ${K.W[i]}%</span>`).join('')}</div>`:`<div class="empty"><b>${t('noCand')}</b></div>`}
  </section>
- <details class="card fold"><summary>${t('rulesT')}</summary><div class="rules">${RULES(ses.drop).map(k=>`<p>${ruleT(k)}</p>`).join('')}</div></details>`;
- bindPick();
+ ${fin&&list.length&&CXkelola.can('v7')?pubCard(ses):''}<details class="card fold"><summary>${t('rulesT')}</summary><div class="rules">${RULES(ses.drop).map(k=>`<p>${ruleT(k)}</p>`).join('')}</div></details>`;
+ bindPick();const pc=host.querySelector('[data-pubc]');if(pc)copyTo(pc,pubLink(ses));
 }
+/* Tautan publik hanya ada untuk hasil final. Tokennya acak dan dibuat server, mematikannya membuat tautan lama tidak berlaku */
+const pubOn=x=>X.live?!!x._pub:!!sMeta(x).pub;
+const pubLink=x=>new URL(X.live?`../hasil/#p=${x._pub}`:`../hasil/?${CXDB.q}#p=${encodeURIComponent(x.n)}`,location.href).href;
+function pubCard(x){const on=pubOn(x),l=on?pubLink(x):'';
+ return `<section class="card"><div class="ph"><h2>${t('pubT')}</h2><button type="button" class="switch" role="switch" data-pub aria-checked="${on}" aria-label="${t('pubT')}"></button></div><div class="tbody publ"><p class="hint">${t('pubP')}</p>${on?`<div class="pubr"><input readonly value="${esc(l)}" aria-label="${t('pubL')}"><button type="button" class="btn ghost" data-pubc>${t('copyLink')}</button><a class="btn ghost" target="_blank" rel="noopener noreferrer" href="${esc(waUrl('',t('pubM')(x.n,l)))}">${t('viaWa')}</a><a class="btn ghost" target="_blank" rel="noopener" href="${esc(l)}">${t('pubO')}</a></div>`:''}</div></section>`}
+async function pubSet(x,b){const on=!pubOn(x);b.disabled=true;
+ try{if(X.live)await CXlive.setPublic(x._id,on);else{sMeta(x).pub=on;X.redraw()}toast({type:'success',title:t(on?'pubOn':'pubOff'),desc:x.n})}
+ catch(e){toast({type:'error',title:CXlive.msg(e),desc:x.n})}
+ if(route()==='hasil')pHasil()}
 const pres=document.createElement('div');pres.className='present';pres.hidden=true;pres.setAttribute('role','dialog');pres.setAttribute('aria-modal','true');document.body.appendChild(pres);
 function openPresent(){
  presPg=0;presFs=false;if(S.hasil.g)presM='rank';presM==='stage'?stGo(0):drawPresent();pres.hidden=false;wake();clearInterval(presT);presT=setInterval(()=>presM==='rank'&&turn(1),12000);bot();pres.querySelector('[data-x]').focus();document.getElementById('app').inert=true;
@@ -599,7 +665,7 @@ const audCsv=()=>{const d0=X.live?CXlive.wall(new Date()):new Date(),l=[[t('rTim
   return[`${d.toLocaleDateString('en-CA')} ${a[1]}`,a[3],a[5],a[6][X.lang],t({score:'tScore',submit:'tSubmit',perm:'tPerm',session:'tSession',final:'tFinal'}[a[4]]),a[7][X.lang]]})];
  saveAs(new Blob(['\uFEFF'+l.map(r=>r.map(v=>`"${safe(String(v)).replace(/"/g,'""')}"`).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`${t('audT')} ${new Date().toLocaleDateString('en-CA')}.csv`)};
 /* Halaman hasil simulasi membaca salinan ini, bentuknya sama dengan jawaban server */
-function snap(){if(X.live)return;try{localStorage.setItem(NS+'hasil',JSON.stringify({org:orgN(),dec:X.decN(),at:Date.now(),sessions:X.sesi.map(x=>{const l=rankList(x.n);return{title:x.n,status:x.s,vis:visOf(x),done:x.d,total:x.t,crit:X.critOf(x).W.map((w,k)=>({id:'c'+k,w,name:{id:X.critOf(x).nm.id[k],en:X.critOf(x).nm.en[k]}})),
+function snap(){if(X.live)return;try{localStorage.setItem(NS+'hasil',JSON.stringify({org:orgN(),dec:X.decN(),at:Date.now(),sessions:X.sesi.map(x=>{const l=rankList(x.n);return{title:x.n,status:x.s,vis:visOf(x),pub:!!sMeta(x).pub,done:x.d,total:x.t,crit:X.critOf(x).W.map((w,k)=>({id:'c'+k,w,name:{id:X.critOf(x).nm.id[k],en:X.critOf(x).nm.en[k]}})),
   items:[...l.map(o=>({name:o.c.n,kind:o.c.t,score:o.w,rank:o.r,dec:!!o.dec,done:o.c.a,assigned:o.c.tot,cr:o.cs})),...X.cands.filter(c=>c.s===x.n&&c.sc==null).map(c=>({name:c.n,kind:c.t,score:null,rank:null,done:0,assigned:c.tot,cr:null}))]}})}))}catch(e){}}
 function pAud(){
  const LV=X.live,LOG=LV?AL.rows||[]:AUD;if(LV&&!AL.rows&&!AL.busy&&!AL.bad)audLoad();
@@ -653,7 +719,7 @@ function accBody(){const M=X.me,inp=(id,l,ty,ac)=>`<label><span>${t(l)}</span><i
  return `<form id="acN" class="srow" novalidate><div><b>${t('aName')}</b></div><div class="acf"><input id="acn" aria-label="${t('aName')}" autocomplete="name" maxlength="120" value="${esc(M.name)}"><button class="btn ghost">${t('save')}</button><p class="err" role="alert"></p></div></form>`+
   srow('aMail','',`<span class="acm">${esc(M.email)}</span>`)+
   (M.pw?`<form id="acP" class="srow" novalidate><div><b>${t('aPw')}</b></div><div class="acf"><input type="email" autocomplete="username" value="${esc(M.email)}" hidden>${inp('aco','aOld','password','current-password')}${inp('acw','aNew','password','new-password')}<button class="btn ghost">${t('aPwB')}</button><p class="err" role="alert"></p></div></form>`:'')+
-  `<form id="acO" class="srow" novalidate><div><b>${t('aOut')}</b></div><div class="acf"><button class="btn ghost">${t('aOutB')}</button><p class="err" role="alert"></p></div></form>`}
+  `<form id="acO" class="srow" novalidate><div><b>${t('aOut')}</b></div><div class="acf"><button class="btn ghost">${t('aOutB')}</button><p class="err" role="alert"></p></div></form>`+srow('aDel','',`<div class="acf"><button type="button" class="btn ghost danger" data-act="delacc">${t('aDel')}</button></div>`)}
 function accBind(){const go=(id,ok,fn)=>{const f=$(id);if(!f)return;const er=f.querySelector('.err'),b=f.querySelector('button');f.oninput=()=>{er.textContent=''};
   f.onsubmit=async e=>{e.preventDefault();b.disabled=true;er.textContent='';try{const m=await fn();if(m){er.textContent=m;return}toast({type:'success',title:t(ok)});if(route()==='pengaturan')pSet()}catch(x){er.textContent=CXlive.msg(x)}finally{b.disabled=false}}};
  go('acN','aNameK',async()=>{const n=$('acn').value.trim();if(n.length<2)return t('aNameE');await CXlive.account.name(n)});
@@ -707,6 +773,8 @@ host.addEventListener('click',e=>{
  else if(d.act==='inv')openInv();
  else if(d.invs)openInv(null,+d.invs);
  else if(d.act==='present')openPresent();
+ else if(d.pub!=null)pubSet(X.sesi[S.hasil.s]||X.sesi[0],b);
+ else if(d.act==='delacc')CXHapus.open(X.lang);
  else if(d.act==='gabx')gabXls();
  else if(d.act==='tie')CXkelola.tieDlg(X.sesi[S.hasil.s]?S.hasil.s:0);
  else if(d.act==='adda')openInv(null,undefined,'admin');
@@ -755,7 +823,7 @@ const drawBnav=()=>{bnav.setAttribute('aria-label',X.lang==='en'?'Quick navigati
  bnav.innerHTML=BN.map(([h],i)=>`<a href="#${h}"${r===h?' class="on" aria-current="page"':''}>${short[i]}</a>`).join('')+`<button type="button" class="${['beranda','sesi','hasil','tim'].includes(r)?'':'on'}" data-more>${X.lang==='en'?'More':'Lainnya'}</button>`;
  bnav.querySelector('[data-more]').onclick=()=>document.getElementById('app').classList.add('open')};
 const render0=render;
-window.CXpages={result:i=>{S.hasil.g=false;S.hasil.s=i;location.hash==='#hasil'?pHasil():location.hash='#hasil'},report:i=>{S.lapS=i;location.hash==='#laporan'?pLap():location.hash='#laporan'},meta:x=>{const m=sMeta(x);return{code:m.code,exp:+m.exp,vis:m.vis}},aud:()=>AUD.slice(0,60),stale:()=>{meta.clear();const a=X.savedAud();a&&AUD.splice(0,AUD.length,...a)},rank:rankList,titleKey,titleLbl,word:evWord,saveEV,log:logA,renameMeta:(a,b)=>{if(meta.has(a)){meta.set(b,meta.get(a));meta.delete(a)}AUD.forEach(r=>{if(r[5]===a)r[5]=b})},audReset:()=>{AL.stale=true;if(route()==='audit')audLoad()},snap,preset:(p,v)=>{if(p==='sesi'){S.sesi.f=v;S.sesi.v='tabel';S.sesi.q=''}else if(p==='tim'){S.tim.f=v;S.tim.q=''}},resend:mail=>openInv(EV.find(e=>e.e===mail)),invite:i=>openInv(null,i),setOrg,presetTitle,VIS,resetKand:()=>{S.kand={q:'',s:'all',ty:'all',n:60}},render:()=>{render0();drawBnav();if(!pres.hidden){drawPresent()}}};
+window.CXpages={result:i=>{S.hasil.g=false;S.hasil.s=i;location.hash==='#hasil'?pHasil():location.hash='#hasil'},report:i=>{S.lapS=i;location.hash==='#laporan'?pLap():location.hash='#laporan'},meta:x=>{const m=sMeta(x);return{code:m.code,exp:+m.exp,vis:m.vis,pub:!!m.pub}},aud:()=>AUD.slice(0,60),stale:()=>{meta.clear();const a=X.savedAud();a&&AUD.splice(0,AUD.length,...a)},rank:rankList,titleKey,titleLbl,word:evWord,saveEV,log:logA,renameMeta:(a,b)=>{if(meta.has(a)){meta.set(b,meta.get(a));meta.delete(a)}AUD.forEach(r=>{if(r[5]===a)r[5]=b})},audReset:()=>{AL.stale=true;if(route()==='audit')audLoad()},snap,preset:(p,v)=>{if(p==='sesi'){S.sesi.f=v;S.sesi.v='tabel';S.sesi.q=''}else if(p==='tim'){S.tim.f=v;S.tim.q=''}},resend:mail=>openInv(EV.find(e=>e.e===mail)),invite:i=>openInv(null,i),setOrg,presetTitle,VIS,resetKand:()=>{S.kand={q:'',s:'all',ty:'all',n:60}},render:()=>{render0();drawBnav();if(!pres.hidden){drawPresent()}}};
 addEventListener('hashchange',drawBnav);
 drawBnav();
 X.redraw();

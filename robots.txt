@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin-dashboard/
+Disallow: /foto/
+
+Sitemap: https://choosex.gunungkebun.com/sitemap.xml

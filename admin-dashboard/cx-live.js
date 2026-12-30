@@ -32,6 +32,7 @@
         SESSION_NOT_FOUND: 'Sesi tidak ditemukan',
         SESSION_HAS_SCORES: 'Sesi ini sudah punya penilaian, jadi tidak bisa dihapus',
         SESSION_LOCKED: 'Sesi sudah final dan terkunci',
+        NOT_FINAL: 'Finalkan sesi dulu sebelum membagikan hasilnya',
         SESSION_NOT_CLOSED: 'Sesi harus ditutup dulu',
         NOT_EXCLUDED: 'Penilaian ini sudah dihitung',
         NOT_FOUND: 'Data ini sudah tidak ada',
@@ -50,7 +51,7 @@
       noOrg: 'Akun ini belum punya ruang kerja admin',
       note: 'Data langsung dari server dan diperbarui otomatis saat ada nilai masuk',
       ago: function (t) { return t === 'now' ? 'Baru saja' : t; }, today: 'Hari ini', yest: 'Kemarin',
-      acts: { inv: 'mengundang penilai', status: 'mengubah status sesi', crit: 'mengubah kriteria', obj: 'memperbarui kandidat', code: 'membuat kode sesi', join: 'bergabung ke sesi', excl: 'mengecualikan penilaian', tie: 'menyelesaikan seri', set: 'mengubah pengaturan organisasi', dels: 'menghapus sesi', uninv: 'membatalkan undangan', rest: 'memulihkan penilaian', asg: 'mengubah tugas penilai', memb: 'mengubah anggota sesi', other: 'memperbarui sesi' },
+      acts: { inv: 'mengundang penilai', pub: 'membuka tautan publik hasil', unpub: 'mematikan tautan publik hasil', status: 'mengubah status sesi', crit: 'mengubah kriteria', obj: 'memperbarui kandidat', code: 'membuat kode sesi', join: 'bergabung ke sesi', excl: 'mengecualikan penilaian', tie: 'menyelesaikan seri', set: 'mengubah pengaturan organisasi', dels: 'menghapus sesi', uninv: 'membatalkan undangan', rest: 'memulihkan penilaian', asg: 'mengubah tugas penilai', memb: 'mengubah anggota sesi', other: 'memperbarui sesi' },
       staff: 'Admin'
     },
     en: {
@@ -70,6 +71,7 @@
         SESSION_NOT_FOUND: 'Session not found',
         SESSION_HAS_SCORES: 'This session already has evaluations, so it cannot be deleted',
         SESSION_LOCKED: 'The session is final and locked',
+        NOT_FINAL: 'Finalize the session before sharing its results',
         SESSION_NOT_CLOSED: 'The session must be closed first',
         NOT_EXCLUDED: 'This evaluation is already counted',
         NOT_FOUND: 'This record no longer exists',
@@ -88,7 +90,7 @@
       noOrg: 'This account has no admin workspace yet',
       note: 'Live data from the server, updated automatically as scores arrive',
       ago: function (t) { return t === 'now' ? 'Just now' : t; }, today: 'Today', yest: 'Yesterday',
-      acts: { inv: 'invited an evaluator', status: 'changed a session status', crit: 'changed the criteria', obj: 'updated a candidate', code: 'created a session code', join: 'joined a session', excl: 'excluded an evaluation', tie: 'resolved a tie', set: 'changed the organization settings', dels: 'deleted a session', uninv: 'cancelled an invitation', rest: 'restored an evaluation', asg: 'changed evaluator tasks', memb: 'changed the session members', other: 'updated a session' },
+      acts: { inv: 'invited an evaluator', pub: 'turned on the public results link', unpub: 'turned off the public results link', status: 'changed a session status', crit: 'changed the criteria', obj: 'updated a candidate', code: 'created a session code', join: 'joined a session', excl: 'excluded an evaluation', tie: 'resolved a tie', set: 'changed the organization settings', dels: 'deleted a session', uninv: 'cancelled an invitation', rest: 'restored an evaluation', asg: 'changed evaluator tasks', memb: 'changed the session members', other: 'updated a session' },
       staff: 'Admin'
     }
   };
@@ -197,6 +199,7 @@
       q(sb.from('invitations').select('session_id,email,full_name,status,expires_at').eq('org_id', org).eq('role', 'admin').in('status', ['sent', 'opened', 'expired']))
     ]);
     S.v = Number(r[5]) || 1;
+    var pub = S.v >= 7 ? by(await q(sb.from('public_results').select('session_id,token').eq('org_id', org)), 'session_id') : {};
     var exc = {};
     if (r[2].length) {
       var cf = by(await q(sb.from('assignments').select('id').eq('org_id', org).eq('conflict', true)), 'id');
@@ -211,7 +214,7 @@
     r[7].filter(function (i) { return !i.session_id; }).forEach(function (i) {
       if (!adm.some(function (a) { return a.e.toLowerCase() === i.email; })) adm.push({ n: i.full_name || i.email, e: i.email, role: 'admin', st: i.status === 'expired' || new Date(i.expires_at) < new Date() ? 'exp' : 'sent' }); });
     var ars = r[0].filter(function (x) { return x.status === 'archived'; }).map(function (x) { return { id: x.id, n: x.title, k: X.T.id['c_' + x.category] ? x.category : 'comp' }; });
-    return { admins: adm, ars: ars, ses: by(r[0], 'id'), obj: by(r[1], 'id'), exc: exc, staff: Object.keys(st).map(function (k) { return st[k]; }) };
+    return { pub: pub, admins: adm, ars: ars, ses: by(r[0], 'id'), obj: by(r[1], 'id'), exc: exc, staff: Object.keys(st).map(function (k) { return st[k]; }) };
   }
 
   function apply(d, ex) {
@@ -228,7 +231,7 @@
     var sesi = d.sessions.map(function (s) {
       var o = X.mkS({ n: s.title, k: X.T.id['c_' + s.category] ? s.category : 'comp', s: STATUS_TO_UI[s.status] || 'draft',
         due: s.due_date || '', t0: s.target_count || 0, j: s.evaluator_title || '' });
-      o._id = s.id; o._st = s.status; o._tie = s.tie_rule; o._lock = !!s.criteria_locked;
+      o._id = s.id; o._st = s.status; o._tie = s.tie_rule; o._lock = !!s.criteria_locked; o._pub = ((ex.pub || {})[s.id] || {}).token || '';
       o._vis = (window.CXpages && CXpages.VIS[s.visibility]) || 'live';
       o._crit = { ids: s.criteria.map(function (c) { return c.id; }), N: s.criteria.map(function (c) { return c.name; }),
         W: s.criteria.map(function (c) { return Number(c.weight); }), C: s.criteria.map(function (c, i) { return PAL[i % PAL.length]; }) };
@@ -294,6 +297,7 @@
       if (a.action === 'invite') return 'inv';
       if (a.action === 'accept_invite') return 'join';
       if (a.action === 'create_code') return 'code';
+      if (a.entity === 'public_results') return a.action === 'public_on' ? 'pub' : 'unpub';
       if (a.action === 'exclude') return 'excl';
       if (a.action === 'status') return 'status';
       if (a.action === 'delete_session') return 'dels';
@@ -449,6 +453,8 @@
   async function saveSettings(o) { await CXDB.rpc('cx_save_settings', Object.assign({ p_org: S.org }, o)); await load(); }
   async function setVis(sid, v) { await CXDB.rpc('cx_set_visibility', { p_session: sid, p_visibility: v }); await load(); }
 
+  async function setPublic(sid, on) { await CXDB.rpc('cx_public_set', { p_session: sid, p_on: on }); await load(); }
+
   /* Undangan: satu token per sesi, digabung dalam satu tautan. Token asli hanya ada saat dibuat,
      jadi mengundang ulang selalu membuat tautan baru dan mematikan tautan lama */
   async function invite(o) {
@@ -461,7 +467,8 @@
         tokens.push(r.token);
       }
     } finally {
-      try { await load(); } catch (e) {}
+      /* quiet: undangan massal memuat ulang sekali saja di akhir */
+      if (!o.quiet) try { await load(); } catch (e) {}
       S.busy = false;
       if (S.again) { S.again = false; setTimeout(sync, 0); }
     }
@@ -733,6 +740,8 @@
         else if (r.action === 'note') ev('score', 'mengubah catatan', 'changed the note for');
         else if (r.action === 'accept_invite') add('perm', W2('menerima undangan', 'accepted the invitation'));
         else if (r.action === 'create_code') add('perm', W2('membuat kode sesi', 'created a session code'));
+        else if (r.action === 'public_on') add('perm', W2('membuka tautan publik hasil', 'turned on the public results link'));
+        else if (r.action === 'public_off') add('perm', W2('mematikan tautan publik hasil', 'turned off the public results link'));
         else if (r.action === 'revoke_code') add('perm', W2('mencabut kode sesi', 'revoked the session code'));
         else if (r.action === 'create') add('session', W2('membuat ruang kerja', 'created the workspace'), W2(a.name || '', a.name || ''));
         else if (r.action === 'settings') { var f = function (o) { return Object.assign({ name: o.name, timezone: o.timezone, evaluator_title: o.evaluator_title }, o.settings || {}); };
@@ -766,6 +775,6 @@
     return out;
   }
 
-  window.CXlive = { ops: OPS, audit: audit, auditRows: auditRows, loaded: function () { return !!S.loaded; }, sync: function () { sync(); }, load: load, code: code, known: known, invite: invite, inviteAdmin: inviteAdmin, account: ACC, useOrg: useOrg, inviteEmail: inviteEmail, photoLinks: function (id) { return CXDB.rpc('cx_photo_links', { p_session: id }); }, saveCrit: saveCrit, saveSettings: saveSettings, setVis: setVis, focus: function () { return S.focus; }, wall: inTz, msg: msg };
+  window.CXlive = { ops: OPS, audit: audit, auditRows: auditRows, loaded: function () { return !!S.loaded; }, sync: function () { sync(); }, load: load, code: code, known: known, invite: invite, inviteAdmin: inviteAdmin, account: ACC, useOrg: useOrg, inviteEmail: inviteEmail, photoLinks: function (id) { return CXDB.rpc('cx_photo_links', { p_session: id }); }, saveCrit: saveCrit, saveSettings: saveSettings, setVis: setVis, setPublic: setPublic, focus: function () { return S.focus; }, wall: inTz, msg: msg };
   boot();
 })();

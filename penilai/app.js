@@ -33,7 +33,7 @@ id: {
   revising: 'Kamu sedang mengubah penilaian yang sudah terkirim', undo: 'Batalkan perubahan',
   off: 'Kamu sedang luring, nilai tetap disimpan di ponsel', on: 'Kembali daring', loadT: 'Data belum bisa dimuat', loadP: 'Periksa koneksi lalu coba lagi', loading: 'Memuat',
   noteL: 'Catatan untuk penyelenggara (opsional)', starts: (d, c) => `Sesi dibuka otomatis ${d} pukul ${c}`, nameL: 'Nama', nameS: 'Simpan nama', nameE: 'Nama minimal 2 karakter', nameK: 'Nama disimpan', phB: 'Unggah foto', phC: 'Ganti foto', phD: 'Hapus foto', phK: 'Foto disimpan', phX: 'Foto dihapus', dtT: 'Lengkapi datamu', dtN: (a, b) => `${a} dari ${b} data terisi`, dtB: 'Data saya', phT: 'Tambahkan fotomu', phP: 'Tampil untuk penyelenggara di Galeri Foto', phE: { TYPE: 'Gunakan foto JPG, PNG, atau WebP', SIZE: 'Ukuran foto maksimal 12 MB', READ: 'Foto tidak bisa dibaca, coba foto lain', FULL: 'Ruang simpan browser penuh' },
-  accT: 'Akun', swap: 'Ganti akun contoh', reset: 'Ulangi data contoh', out: 'Keluar', resetOk: 'Data contoh dikembalikan', joined: n => `Kamu bergabung di ${n}`,
+  accT: 'Akun', swap: 'Ganti akun contoh', reset: 'Ulangi data contoh', out: 'Keluar', del: 'Hapus akun', resetOk: 'Data contoh dikembalikan', joined: n => `Kamu bergabung di ${n}`,
   err: { NETWORK: 'Tidak ada koneksi, coba lagi', CODE_INVALID: 'Kode tidak ditemukan atau sudah kedaluwarsa', NOT_MEMBER: 'Kamu belum terdaftar di sesi ini, hubungi admin', SESSION_NOT_ACTIVE: 'Sesi sudah tidak menerima nilai', EVALUATION_LOCKED: 'Penilaian ini sudah dikunci admin', EVALUATION_ALREADY_SUBMITTED: 'Penilaian ini sudah terkirim dari perangkat lain', REVISION_NOT_ALLOWED: 'Sesi ini tidak mengizinkan perubahan nilai', SCORE_OUT_OF_RANGE: 'Ada nilai di luar rentang', SCORES_INCOMPLETE: 'Lengkapi semua kriteria lebih dulu', CONFLICT_OF_INTEREST: 'Kamu dikecualikan dari objek ini', FORBIDDEN: 'Kamu tidak punya akses ke penilaian ini', other: 'Terjadi kendala, coba lagi' }
 },
 en: {
@@ -60,7 +60,7 @@ en: {
   revising: 'You are editing a submitted evaluation', undo: 'Discard changes',
   off: 'You are offline, scores are still saved on this phone', on: 'Back online', loadT: 'Data could not be loaded', loadP: 'Check your connection and try again', loading: 'Loading',
   noteL: 'Note for the organiser (optional)', starts: (d, c) => `This session opens automatically on ${d} at ${c}`, nameL: 'Name', nameS: 'Save name', nameE: 'Name must be at least 2 characters', nameK: 'Name saved', phB: 'Upload photo', phC: 'Change photo', phD: 'Remove photo', phK: 'Photo saved', phX: 'Photo removed', dtT: 'Complete your details', dtN: (a, b) => `${a} of ${b} details filled`, dtB: 'My details', phT: 'Add your photo', phP: 'Shown to the organiser in the Photo Gallery', phE: { TYPE: 'Use a JPG, PNG, or WebP photo', SIZE: 'The photo must be 12 MB or smaller', READ: 'This photo could not be read, try another one', FULL: 'Browser storage is full' },
-  accT: 'Account', swap: 'Switch sample account', reset: 'Reset sample data', out: 'Log out', resetOk: 'Sample data restored', joined: n => `You joined ${n}`,
+  accT: 'Account', swap: 'Switch sample account', reset: 'Reset sample data', out: 'Log out', del: 'Delete account', resetOk: 'Sample data restored', joined: n => `You joined ${n}`,
   err: { NETWORK: 'No connection, try again', CODE_INVALID: 'Code not found or expired', NOT_MEMBER: 'You are not assigned to this session, contact the admin', SESSION_NOT_ACTIVE: 'This session no longer accepts scores', EVALUATION_LOCKED: 'The admin locked this evaluation', EVALUATION_ALREADY_SUBMITTED: 'This evaluation was already submitted from another device', REVISION_NOT_ALLOWED: 'This session does not allow score changes', SCORE_OUT_OF_RANGE: 'A score is out of range', SCORES_INCOMPLETE: 'Score every criterion first', CONFLICT_OF_INTEREST: 'You are excluded from this object', FORBIDDEN: 'You do not have access to this evaluation', other: 'Something went wrong, try again' }
 }};
 let lang = 'id'; try { lang = localStorage.getItem('choosex-lang') === 'en' ? 'en' : 'id'; } catch (e) {}
@@ -501,7 +501,7 @@ function openAcc() {
   ${dtOn() ? `<a class="btn ghost" href="#data" data-act="closeAcc">${L('dtB')}</a>` : ''}${myPic == null ? '' : `<div class="two phr">${phBtn()}${myPic ? `<button type="button" class="btn ghost" data-act="phDel">${L('phD')}</button>` : ''}</div>`}
   ${demo ? `<p class="cap left">${L('swap')}</p><div class="stackv tight">${demo.accounts.filter(a => a.id !== me.id).map(a => `<button type="button" class="card obj" data-acc="${a.id}">${face(a.name, '', a.img)}<div class="grow"><b>${esc(a.name)}</b><small>${esc(a.email)}</small></div></button>`).join('')}</div><button type="button" class="btn ghost" data-act="reset">${L('reset')}</button>` : ''}
   ${D.setName ? `<form id="fName" novalidate><label class="lbl" for="nm">${L('nameL')}</label><input id="nm" maxlength="120" autocomplete="name" value="${esc(me.name)}"><p class="err" id="nmE" role="alert"></p><button class="btn ghost">${L('nameS')}</button></form>` : ''}
-  <a class="btn text" href="../index.html">${L('out')}</a>`;
+  <a class="btn text" href="../index.html">${L('out')}</a>${D.live ? `<button type="button" class="btn text del" data-act="delAcc">${L('del')}</button>` : ''}`;
   dAcc.showModal();
 }
 function restart() { Object.keys(timers).forEach(k => clearTimeout(timers[k])); Object.keys(phase).forEach(k => delete phase[k]); me = D.me(); list = null; last = null; myPic = null; myDt = null; shell(); loadPic(); if (location.hash === '#sesi') draw(); else location.hash = '#sesi'; load(); }
@@ -532,6 +532,7 @@ dAcc.addEventListener('click', e => {
   if (c) { dAcc.close(); D.demo.use(c.dataset.acc); restart(); }
   else if (b && b.dataset.act === 'phDel') savePic('', b);
   else if (b && b.dataset.act === 'closeAcc') dAcc.close();
+  else if (b && b.dataset.act === 'delAcc') { dAcc.close(); CXHapus.open(lang); }
   else if (b && b.dataset.act === 'reset') { dAcc.close(); D.demo.reset(); delete S[me.id]; write(); restart(); toast(L('resetOk')); }
 });
 

@@ -3,14 +3,16 @@
    Demo: membaca salinan yang ditulis dasbor simulasi (kunci hasil) */
 (function () {
   'use strict';
-  var LIVE = CXDB.live, view = document.getElementById('view'), out = document.getElementById('out');
+  /* Tautan publik: hasil/#p=TOKEN dibuka tanpa masuk. Server hanya menjawab bila sesinya final dan tautannya masih aktif */
+  var PUB = (/^#p=(.+)$/.exec(location.hash) || [])[1] || '';
+  var LIVE = CXDB.live, view = document.getElementById('view'), out = document.getElementById('out'), foot = document.getElementById('foot'), del = document.getElementById('del');
   var T = {
     id: { t: 'Hasil', load: 'Memuat hasil', prov: 'Sementara', fin: 'Final', prog: function (a, b) { return a + ' dari ' + b + ' penilaian masuk'; }, upd: 'Diperbarui', full: 'Layar penuh', out: 'Keluar', ses: 'Sesi',
       wait: 'Belum dinilai', by: function (a, b) { return a + ' dari ' + b + ' penilai'; }, shared: 'Peringkat bersama', tieD: 'Seri, urutan diputuskan penyelenggara', tieC: 'Seri, dipisah kriteria berbobot tertinggi',
-      no: 'Belum ada sesi untuk akun ini', noP: 'Minta penyelenggara mengundang email kamu', lock: 'Hasil belum dibuka', lockP: 'Penyelenggara membukanya setelah sesi selesai', none: 'Belum ada kandidat di sesi ini', fail: 'Hasil gagal dimuat', again: 'Coba lagi', toEv: 'Buka aplikasi penilai' },
+      no: 'Belum ada sesi untuk akun ini', noP: 'Minta penyelenggara mengundang email kamu', lock: 'Hasil belum dibuka', lockP: 'Penyelenggara membukanya setelah sesi selesai', none: 'Belum ada kandidat di sesi ini', fail: 'Hasil gagal dimuat', again: 'Coba lagi', toEv: 'Buka aplikasi penilai', del: 'Hapus akun', pLock: 'Hasil sedang ditinjau', pLockP: 'Penyelenggara membuka lagi hasil ini untuk diperiksa', pNo: 'Tautan ini tidak berlaku', pNoP: 'Minta tautan baru ke penyelenggara' },
     en: { t: 'Results', load: 'Loading results', prov: 'Provisional', fin: 'Final', prog: function (a, b) { return a + ' of ' + b + ' evaluations received'; }, upd: 'Updated', full: 'Full screen', out: 'Log out', ses: 'Session',
       wait: 'Not scored yet', by: function (a, b) { return a + ' of ' + b + ' evaluators'; }, shared: 'Shared rank', tieD: 'Tied, order decided by the organiser', tieC: 'Tied, separated by the highest-weight criterion',
-      no: 'No sessions for this account yet', noP: 'Ask the organiser to invite your email', lock: 'Results are not open yet', lockP: 'The organiser opens them once the session is done', none: 'No candidates in this session yet', fail: 'Results could not be loaded', again: 'Try again', toEv: 'Open the evaluator app' }
+      no: 'No sessions for this account yet', noP: 'Ask the organiser to invite your email', lock: 'Results are not open yet', lockP: 'The organiser opens them once the session is done', none: 'No candidates in this session yet', fail: 'Results could not be loaded', again: 'Try again', toEv: 'Open the evaluator app', del: 'Delete account', pLock: 'Results are under review', pLockP: 'The organiser reopened these results to check them', pNo: 'This link is not valid', pNoP: 'Ask the organiser for a new link' }
   };
   var lang = 'id'; try { if (localStorage.getItem('choosex-lang') === 'en') lang = 'en'; } catch (e) {}
   var S = { st: 'load', list: [], cur: null, r: null, open: {}, ev: false }, sb = null, photos = {}, phAt = Date.now();
@@ -53,15 +55,27 @@
         f.remove(); if (!d) throw new Error('NETWORK'); }
       return d.sessions.filter(function (s) { return s.status !== 'draft'; }).map(function (s) { return { id: s.title, title: s.title, org: d.org, dec: d.dec }; });
     },
-    async result(s) {
+    async result(s, all) {
       var d = read(), x = d && d.sessions.find(function (o) { return o.title === s.id; }); if (!x) return { lock: true };
       var im = {}; try { JSON.parse(JSON.parse(localStorage.getItem(CXDB.ns + 'data')).d).cands.forEach(function (c) { if (c.s === s.id) im[c.n] = c.img; }); } catch (e) {}
-      var fin = x.status === 'final'; if (x.vis === 'priv' || x.vis === 'final' && !fin) return { lock: true };
+      var fin = x.status === 'final'; if (!all && (x.vis === 'priv' || x.vis === 'final' && !fin)) return { lock: true };
       return { fin: fin, at: d.at, crit: x.crit.map(function (c) { return { id: c.id, n: c.name[lang] || c.name.id, w: c.w }; }),
         items: x.items.map(function (i) { return { id: i.name, n: i.name, score: i.score, rank: i.rank, dec: !!i.dec, done: i.done, tot: i.assigned, cr: i.cr || [], img: im[i.name] || '' }; }) };
     }
   };
-  var src = LIVE ? live : demo;
+  var pub = { data: null,
+    async list() {
+      if (!LIVE) { await demo.list(); var x = read().sessions.find(function (o) { return o.title === decodeURIComponent(PUB) && o.pub; }); return x ? [{ id: x.title, title: x.title, org: read().org, dec: read().dec }] : []; }
+      var d = pub.data = await CXDB.rpc('cx_public_results', { p_token: PUB });
+      return d ? [{ id: 'p', title: d.title || '', org: d.org || '', dec: d.decimals == null ? 2 : d.decimals }] : [];
+    },
+    async result(s) {
+      if (!LIVE) { var y = read().sessions.find(function (o) { return o.title === s.id; }); return y && y.status === 'final' ? demo.result(s, true) : { lock: true }; }
+      var d = pub.data; if (!d.open) return { lock: true };
+      return { fin: true, at: d.updated_at, crit: d.criteria.map(function (c) { return { id: c.id, n: c.name, w: Number(c.weight) }; }),
+        items: d.items.map(function (i, k) { return { id: String(k), n: i.name, score: i.score, rank: i.rank, dec: !!i.tie_resolved, done: i.done, tot: i.assigned, img: '', cr: d.criteria.map(function (c) { return (i.criteria || {})[c.id]; }) }; }) };
+    } };
+  var src = PUB ? pub : LIVE ? live : demo;
 
   /* ---------- Tampilan ---------- */
   function item(i, r, dec) {
@@ -78,15 +92,16 @@
   function draw() {
     document.documentElement.lang = lang; document.title = 'chooseX - ' + t('t');
     document.querySelectorAll('[data-l]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.l === lang)); });
-    out.textContent = t('out'); out.hidden = !LIVE;
+    out.textContent = t('out'); out.hidden = !LIVE || !!PUB; foot.hidden = out.hidden; del.textContent = t('del');
     if (S.st === 'load') { view.innerHTML = empty('load'); return; }
     if (S.st === 'fail') { view.innerHTML = empty('fail', '', '<button type="button" class="btn" data-again>' + t('again') + '</button>'); return; }
+    if (!S.cur && PUB) { view.innerHTML = empty('pNo', 'pNoP'); return; }
     if (!S.cur) { view.innerHTML = empty('no', S.ev ? '' : 'noP', S.ev ? '<a class="btn" href="../penilai/">' + t('toEv') + '</a>' : ''); return; }
     var r = S.r, s = S.cur, f = document.activeElement && document.activeElement.id === 'pick', h = '';
     if (S.list.length > 1) h += '<select id="pick" aria-label="' + t('ses') + '">' + S.list.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x === s ? ' selected' : '') + '>' + esc(x.title) + '</option>'; }).join('') + '</select>';
     h += '<div class="head"><div><small>' + esc(s.org) + '</small><h1>' + esc(s.title) + '</h1></div>' + (r && !r.lock && document.fullscreenEnabled ? '<button type="button" class="ghost" data-full>' + t('full') + '</button>' : '') + '</div>';
     if (!r) h += '<div class="meta">' + t('load') + '</div>';
-    else if (r.lock) h += '<div class="meta"></div>' + empty('lock', 'lockP');
+    else if (r.lock) h += '<div class="meta"></div>' + empty(PUB ? 'pLock' : 'lock', PUB ? 'pLockP' : 'lockP');
     else {
       var a = 0, b = 0; r.items.forEach(function (i) { a += i.done; b += i.tot; });
       h += '<div class="meta"><span class="tag' + (r.fin ? ' fin' : '') + '">' + t(r.fin ? 'fin' : 'prov') + '</span><span>' + t('prog')(a, b) + '</span><span class="pbar" aria-hidden="true"><i style="width:' + (b ? a / b * 100 : 0) + '%"></i></span>' +
@@ -116,6 +131,7 @@
     if (b.dataset.l) { lang = b.dataset.l; try { localStorage.setItem('choosex-lang', lang); } catch (x) {} LIVE ? draw() : show(); }
     else if ('again' in b.dataset) { S.st = 'load'; draw(); start(); }
     else if ('full' in b.dataset) document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    else if (b === del) CXHapus.open(lang);
     else if (b === out) (sb ? sb.auth.signOut() : Promise.resolve()).finally(function () { location.href = '../index.html'; });
   });
   view.addEventListener('change', function (e) {
@@ -126,6 +142,8 @@
   addEventListener('storage', function (e) { if (!LIVE && e.key === CXDB.ns + 'hasil' && S.st === 'ok') start(); });
   draw();
   start().then(function () {
+    addEventListener('hashchange', function () { if (PUB || /^#p=/.test(location.hash)) location.reload(); });
+    if (PUB) document.addEventListener('visibilitychange', function () { if (!document.hidden) start(); });
     if (!LIVE || !sb) return;
     var tm = 0, soon = function () { clearTimeout(tm); tm = setTimeout(start, 400); };
     sb.channel('cx-hasil').on('postgres_changes', { event: '*', schema: 'public', table: 'sessions' }, soon).subscribe();

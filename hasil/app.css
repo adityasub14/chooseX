@@ -39,3 +39,4 @@ dl{display:grid;grid-template-columns:minmax(90px,auto) minmax(0,1fr) auto;gap:9
 @media(hover:none){select{font-size:16px}}
 @media(max-width:560px){header{padding:0 14px;gap:8px}main{padding:20px 14px 40px}h1{font-size:22px}.row{grid-template-columns:24px 38px minmax(0,1fr) auto;gap:10px;padding:12px}.pp{width:38px;height:38px;font-size:12px}.n{font-size:17px}.s{font-size:19px}dl{padding:4px 14px 14px}.seg button{min-height:34px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+footer{max-width:940px;margin:0 auto;padding:0 24px 32px}#del{min-height:40px;padding:0;font-size:12px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}#del:hover{color:#ff9aa4}:fullscreen footer{display:none}
