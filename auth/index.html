@@ -587,6 +587,6 @@ if(known)(async()=>{let r={ok:false},had=false;
   if(FIRST!=='v-login')show(FIRST);
   if(had&&r.code==='INVITE_EMAIL_MISMATCH'){const s=await CXDB.session().catch(()=>null);mismatch(s&&s.user&&s.user.email||'')}else if(had&&r.code)toast(eMsg(r.code))})();
 </script>
-<script src="../lib/cx-harga.js?v=2"></script>
+<script src="../lib/cx-harga.js?v=3"></script>
 </body>
 </html>
