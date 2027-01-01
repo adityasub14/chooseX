@@ -203,6 +203,7 @@
     ]);
     S.v = Number(r[5]) || 1;
     var pub = S.v >= 7 ? by(await q(sb.from('public_results').select('session_id,token').eq('org_id', org)), 'session_id') : {};
+    var gab = S.v >= 8 ? (await q(sb.from('combined_results').select('parts,token').eq('org_id', org)))[0] || null : null;
     var exc = {};
     if (r[2].length) {
       var cf = by(await q(sb.from('assignments').select('id').eq('org_id', org).eq('conflict', true)), 'id');
@@ -217,7 +218,7 @@
     r[7].filter(function (i) { return !i.session_id; }).forEach(function (i) {
       if (!adm.some(function (a) { return a.e.toLowerCase() === i.email; })) adm.push({ n: i.full_name || i.email, e: i.email, role: 'admin', st: i.status === 'expired' || new Date(i.expires_at) < new Date() ? 'exp' : 'sent' }); });
     var ars = r[0].filter(function (x) { return x.status === 'archived'; }).map(function (x) { return { id: x.id, n: x.title, k: X.T.id['c_' + x.category] ? x.category : 'comp' }; });
-    return { pub: pub, admins: adm, ars: ars, ses: by(r[0], 'id'), obj: by(r[1], 'id'), exc: exc, staff: Object.keys(st).map(function (k) { return st[k]; }) };
+    return { pub: pub, gab: gab, admins: adm, ars: ars, ses: by(r[0], 'id'), obj: by(r[1], 'id'), exc: exc, staff: Object.keys(st).map(function (k) { return st[k]; }) };
   }
 
   function apply(d, ex) {
@@ -293,6 +294,8 @@
       return { n: p.n, e: p.e, role: p.role, st: p.st, _uid: p.uid, ss: p.sids.map(function (i) { return idx[i]; }).filter(function (i) { return i != null; }) };
     }).filter(function (p) { return p.ss.length; })));
 
+    /* Susunan gabungan yang belum sempat terkirim tidak ditimpa isi server yang lebih lama */
+    if (!gabT && !gabN) X.gab = ex.gab;
     X.admins.splice.apply(X.admins, [0, X.admins.length].concat(ex.admins));
     X.arsip.splice.apply(X.arsip, [0, X.arsip.length].concat(ex.ars));
 
@@ -493,6 +496,19 @@
   }
   async function saveSettings(o) { await CXDB.rpc('cx_save_settings', Object.assign({ p_org: S.org }, o)); await load(); }
   async function setVis(sid, v) { await CXDB.rpc('cx_set_visibility', { p_session: sid, p_visibility: v }); await load(); }
+
+  /* Hasil gabungan: satu susunan per ruang kerja, jadi semua admin melihat sesi dan bobot yang sama.
+     Perubahan dikirim setelah jeda singkat, dan dikirim saat itu juga sebelum tautannya dinyalakan */
+  var gabT = 0, gabN = 0;
+  async function pushGab() {
+    clearTimeout(gabT); gabT = 0; var p = X.gab.parts; gabN++;
+    try { await CXDB.rpc('cx_combined_set', { p_org: S.org, p_parts: p }); } finally { gabN--; }
+  }
+  function setGab(parts) {
+    X.gab = { parts: parts, token: X.gab && X.gab.token || null }; clearTimeout(gabT);
+    gabT = setTimeout(function () { pushGab().catch(function (e) { X.toast({ type: 'error', title: msg(e), desc: '' }); }); }, 600);
+  }
+  async function setGabPublic(on) { await pushGab(); X.gab.token = await CXDB.rpc('cx_combined_public', { p_org: S.org, p_on: on }) || null; }
 
   async function setPublic(sid, on) { await CXDB.rpc('cx_public_set', { p_session: sid, p_on: on }); await load(); }
 
@@ -702,7 +718,7 @@
         all(function () { return S.sb.from('evaluations').select('id,assignment_id,status').eq('session_id', x._id).in('status', ['submitted', 'locked', 'excluded']).order('id'); })]);
       var ev = by(r[1], 'assignment_id'), o = {}, i = X.sesi.indexOf(x);
       r[0].forEach(function (a) { var e = ev[a.id], p = o[a.evaluator_id] = o[a.evaluator_id] || { d: 0, t: 0 }; if (e && e.status === 'excluded') return; p.t++; if (e) p.d++; });
-      return X.evs.filter(function (e) { return e.ss.indexOf(i) >= 0; }).map(function (e) { var p = o[e._uid] || { d: 0, t: 0 }; return { n: e.n, st: e.st, d: p.d, t: p.t }; });
+      return X.evs.filter(function (e) { return e.ss.indexOf(i) >= 0; }).map(function (e) { var p = o[e._uid] || { d: 0, t: 0 }; return { n: e.n, e: e.e, tel: (e.dt && e.dt.kontak) || '', st: e.st, d: p.d, t: p.t }; });
     },
     order: act(async function (x, l) { for (var i = 0; i < l.length; i++) await must(S.sb.from('evaluation_objects').update({ sort_order: i }).eq('id', l[i]._id).select('id')); }),
     revoke: act(function (p, i) { return CXDB.rpc('cx_revoke_invite', { p_session: X.sesi[i]._id, p_email: p.e }); }),
@@ -821,6 +837,6 @@
     return out;
   }
 
-  window.CXlive = { ops: OPS, audit: audit, auditRows: auditRows, loaded: function () { return !!S.loaded; }, sync: function () { sync(); }, load: load, code: code, known: known, invite: invite, inviteAdmin: inviteAdmin, account: ACC, useOrg: useOrg, inviteEmail: inviteEmail, photoLinks: function (id) { return CXDB.rpc('cx_photo_links', { p_session: id }); }, saveCrit: saveCrit, saveSettings: saveSettings, setVis: setVis, setPublic: setPublic, focus: function () { return S.focus; }, wall: inTz, msg: msg };
+  window.CXlive = { ops: OPS, audit: audit, auditRows: auditRows, loaded: function () { return !!S.loaded; }, sync: function () { sync(); }, load: load, code: code, known: known, invite: invite, inviteAdmin: inviteAdmin, account: ACC, useOrg: useOrg, inviteEmail: inviteEmail, photoLinks: function (id) { return CXDB.rpc('cx_photo_links', { p_session: id }); }, saveCrit: saveCrit, saveSettings: saveSettings, setVis: setVis, setPublic: setPublic, setGab: setGab, setGabPublic: setGabPublic, focus: function () { return S.focus; }, wall: inTz, msg: msg };
   boot();
 })();

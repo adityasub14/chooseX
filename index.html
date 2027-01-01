@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* Tautan masuk dan ganti kata sandi dari email mendarat di sini, lalu diteruskan ke halaman masuk bersama undangan atau kode sesi yang tadi dibuka */
+if(/^#(.*&)?(access_token|error_code|error_description)=/.test(location.hash)){var q='';try{var w=JSON.parse(localStorage.getItem('choosex-lanjut'));if(w&&Date.now()-w.t<72e5)q=w.q}catch(e){}location.replace('auth/'+q+location.hash)}
+</script>
 <title>chooseX - Score Together, Decide with Confidence</title>
 <link rel="canonical" href="https://choosex.gunungkebun.com/">
 <meta property="og:type" content="website">

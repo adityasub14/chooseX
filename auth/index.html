@@ -327,6 +327,13 @@ const NEXT=(/^(sesi|kandidat|tim|galeri|hasil|laporan|audit|pengaturan)$/.exec(n
 const DASH=JOIN?'../penilai/index.html?kode='+JOIN:'../admin-dashboard/index.html'+(NEXT?'#'+NEXT:'');
 const INV=new URLSearchParams(location.search).get('invite')||'';
 const err2=e=>({ok:false,code:CXDB.code(e)});
+/* Email masuk dan ganti kata sandi bisa berisi kode, tautan, atau keduanya. Tautannya membawa token di belakang tanda pagar.
+   Token langsung dihapus dari alamat supaya tidak ikut tersalin atau tersimpan di riwayat */
+const LINK=(()=>{const h=new URLSearchParams(location.hash.slice(1)),o={at:h.get('access_token'),rt:h.get('refresh_token'),type:h.get('type'),bad:h.get('error_code')||h.get('error_description')};
+  if(!o.at&&!o.bad)return null;history.replaceState(null,'',location.pathname+location.search);return LIVE?o:null})();
+/* Tautan email kembali ke alamat ini, lengkap dengan undangan atau kode sesinya. Bila server menolaknya, tautan mendarat di halaman depan, jadi alamatnya juga diingat */
+const BACK=location.origin+location.pathname+location.search;
+const keepQ=()=>{try{localStorage.setItem('choosex-lanjut',JSON.stringify({q:location.search,t:Date.now()}))}catch(e){}};
 const AUTH=LIVE?{
   /* Langkah 1 cek kata sandi, langkah 2 kode email. Sesi akhir dibuat oleh verifyOtp */
   async signIn(email,password){try{const sb=await CXDB.ready();
@@ -334,22 +341,22 @@ const AUTH=LIVE?{
     if(a.error){const x=err2(a.error);if(x.code!=='EMAIL_NOT_CONFIRMED')return x;
       /* Pendaftaran belum selesai: kirim ulang kode daftar. Bila dibatasi karena baru saja dikirim, kode sebelumnya masih berlaku */
       const c=await this.resend(email,'signup');return c.ok||c.code==='RATE_LIMIT'?{ok:true,purpose:'signup',notice:c.ok?'':c.code}:c}
-    await sb.auth.signOut({scope:'local'});
-    const b=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});if(b.error)return err2(b.error);
+    await sb.auth.signOut({scope:'local'});keepQ();
+    const b=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:BACK}});if(b.error)return err2(b.error);
     return{ok:true}}catch(e){return err2(e)}},
   async signUp(name,email,password,role){try{const sb=await CXDB.ready();
     const r=await sb.auth.signUp({email,password,options:{data:{full_name:name,role},emailRedirectTo:new URL(DASH,location.href).href}});
     if(r.error)return err2(r.error);
     if(r.data&&r.data.user&&Array.isArray(r.data.user.identities)&&!r.data.user.identities.length)return{ok:false,code:'EMAIL_EXISTS'};
     return{ok:true}}catch(e){return err2(e)}},
-  async sendRecovery(email){try{const sb=await CXDB.ready();const r=await sb.auth.resetPasswordForEmail(email);return r.error?err2(r.error):{ok:true}}catch(e){return err2(e)}},
+  async sendRecovery(email){try{const sb=await CXDB.ready();keepQ();const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:BACK});return r.error?err2(r.error):{ok:true}}catch(e){return err2(e)}},
   async resend(email,purpose){try{const sb=await CXDB.ready();
-    const r=purpose==='signup'?await sb.auth.resend({type:'signup',email}):purpose==='recovery'?await sb.auth.resetPasswordForEmail(email):await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+    const r=purpose==='signup'?await sb.auth.resend({type:'signup',email}):purpose==='recovery'?await sb.auth.resetPasswordForEmail(email,{redirectTo:BACK}):await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:BACK}});
     return r.error?err2(r.error):{ok:true}}catch(e){return err2(e)}},
   async verify(email,code,purpose){try{const sb=await CXDB.ready();
     const r=await sb.auth.verifyOtp({email,token:code,type:purpose==='signup'?'signup':purpose==='recovery'?'recovery':'email'});
     return r.error?err2(r.error):{ok:true}}catch(e){return err2(e)}},
-  async setPassword(password){try{const sb=await CXDB.ready();const r=await sb.auth.updateUser({password});if(r.error)return err2(r.error);await sb.auth.signOut({scope:'local'});return{ok:true}}catch(e){return err2(e)}},
+  async setPassword(password){try{const sb=await CXDB.ready();const r=await sb.auth.updateUser({password});if(r.error)return err2(r.error);await sb.auth.signOut({scope:'others'}).catch(()=>{});return{ok:true}}catch(e){return err2(e)}},
   async oauth(provider){try{
     /* Tanpa pengecekan ini, penyedia yang belum aktif membawa pengunjung ke halaman galat mentah */
     const c=window.CX_CONFIG,s=await(await fetch(c.supabaseUrl+'/auth/v1/settings',{headers:{apikey:c.supabaseAnonKey}})).json();
@@ -389,9 +396,9 @@ hNewpw:['Kata Sandi Baru','Gunakan minimal 8 karakter'],
 email:'Email',emailPh:'Alamat email kamu',pw:'Kata sandi',pwPh:'Masukkan kata sandi',pwNewPh:'Minimal 8 karakter',show:'Lihat',hide:'Tutup',forgot:'Lupa kata sandi?',loginBtn:'Masuk',or:'atau lanjut dengan',newHere:'Belum punya akun?',signup:'Daftar',
 name:'Nama lengkap',namePh:'Nama sesuai identitas',roleL:'Saya mendaftar sebagai',rAdmin:'Penyelenggara',rEval:'Panelis',regBtn:'Buat akun',haveAcc:'Sudah punya akun?',login:'Masuk',
 sendCode:'Kirim kode',remember:'Sudah ingat?',pwNew:'Kata sandi baru',pwAgain:'Ulangi kata sandi',savePw:'Simpan kata sandi',back:'Kembali',codeLabel:'Kode verifikasi 6 digit',
-otpT:'Cek email kamu',otpS:'Masukkan kode yang dikirim ke',checking:'Memeriksa kodemu',retryT:'Coba lagi ya',retryS:'Kodenya belum cocok',okT:'Kamu terverifikasi',okS:'Email kamu sudah dikonfirmasi',
+otpT:'Cek email kamu',otpS:'Masukkan kode yang dikirim ke',otpL:'Isi kodenya di sini atau buka tautan yang dikirim ke',linkBad:'Tautan di email sudah dipakai atau kedaluwarsa, minta yang baru',checking:'Memeriksa kodemu',retryT:'Coba lagi ya',retryS:'Kodenya belum cocok',okT:'Kamu terverifikasi',okS:'Email kamu sudah dikonfirmasi',
 resendIn:s=>`Kirim ulang kode dalam ${s} dtk`,resend:'Kirim ulang kode',resent:'Kode baru sudah dikirim',demo:'Mode demo, kode',
-toDash:'Lanjut ke dasbor',toEval:'Lanjut ke sesi',toNext:'Lanjut',toNewpw:'Buat kata sandi baru',toLogin:'Kembali ke halaman masuk',pwSaved:'Kata sandi baru tersimpan, silakan masuk',
+toDash:'Lanjut ke dasbor',toEval:'Lanjut ke sesi',toNext:'Lanjut',toNewpw:'Buat kata sandi baru',toLogin:'Kembali ke halaman masuk',pwSaved:'Kata sandi baru tersimpan',
 eEmail:'Format email belum benar',eEmailReq:'Isi alamat email dulu',ePwReq:'Isi kata sandi dulu',eName:'Isi nama lengkap dulu',b_login:'Memeriksa akun',b_register:'Membuat akun',b_forgot:'Mengirim kode',b_newpw:'Menyimpan',b_ok:'Menyiapkan dasbor',sending:'Mengirim kode baru',digit:i=>`Angka ke ${i} dari 6`,ePw:'Minimal 8 karakter',eMatch:'Kata sandi belum sama',
 str:['','Lemah','Cukup','Kuat','Sangat kuat'],oauth:'Login Google dan Microsoft aktif setelah server terhubung',
 err:{INVALID_CREDENTIALS:'Email atau kata sandi belum cocok',EMAIL_NOT_CONFIRMED:'Email belum dikonfirmasi, cek kotak masuk kamu',EMAIL_EXISTS:'Email ini sudah terdaftar, silakan masuk',RATE_LIMIT:'Terlalu banyak percobaan, tunggu sebentar lalu coba lagi',CODE_INVALID:'Kode salah atau sudah kedaluwarsa',NO_ACCOUNT:'Akun dengan email ini belum ada',PROVIDER_OFF:'Login ini belum diaktifkan admin',NETWORK:'Koneksi terputus, periksa internet kamu',INVITE_EMAIL_MISMATCH:'Undangan ini untuk email lain',INVITE_INVALID:'Tautan undangan sudah tidak berlaku',INVITE_EXPIRED:'Tautan undangan sudah kedaluwarsa',SDK_LOAD_FAILED:'Layanan masuk gagal dimuat, coba muat ulang halaman',other:'Ada kendala di server, coba lagi'},live:'Kode dikirim ke email kamu'},
@@ -402,9 +409,9 @@ hNewpw:['New Password','Use at least 8 characters'],
 email:'Email',emailPh:'Your email address',pw:'Password',pwPh:'Enter your password',pwNewPh:'At least 8 characters',show:'Show',hide:'Hide',forgot:'Forgot password?',loginBtn:'Log in',or:'or continue with',newHere:'New here?',signup:'Sign up',
 name:'Full name',namePh:'Your full name',roleL:'I am signing up as',rAdmin:'Organiser',rEval:'Panelist',regBtn:'Create account',haveAcc:'Already have an account?',login:'Log in',
 sendCode:'Send code',remember:'Remembered it?',pwNew:'New password',pwAgain:'Repeat password',savePw:'Save password',back:'Back',codeLabel:'6 digit verification code',
-otpT:'Check your email',otpS:'Enter the code sent to',checking:'Checking your code',retryT:'Let\'s try again',retryS:'That code isn\'t right',okT:'You\'re verified',okS:'Your email is confirmed',
+otpT:'Check your email',otpS:'Enter the code sent to',otpL:'Enter the code here or open the link sent to',linkBad:'The link in the email was already used or has expired, request a new one',checking:'Checking your code',retryT:'Let\'s try again',retryS:'That code isn\'t right',okT:'You\'re verified',okS:'Your email is confirmed',
 resendIn:s=>`Resend code in ${s}s`,resend:'Resend code',resent:'A new code is on its way',demo:'Demo mode, code',
-toDash:'Continue to dashboard',toEval:'Continue to session',toNext:'Continue',toNewpw:'Create new password',toLogin:'Back to log in',pwSaved:'New password saved, please log in',
+toDash:'Continue to dashboard',toEval:'Continue to session',toNext:'Continue',toNewpw:'Create new password',toLogin:'Back to log in',pwSaved:'New password saved',
 eEmail:'That email does not look right',eEmailReq:'Enter your email first',ePwReq:'Enter your password first',eName:'Enter your full name first',b_login:'Checking your account',b_register:'Creating your account',b_forgot:'Sending the code',b_newpw:'Saving',b_ok:'Preparing your dashboard',sending:'Sending a new code',digit:i=>`Digit ${i} of 6`,ePw:'At least 8 characters',eMatch:'Passwords do not match',
 str:['','Weak','Fair','Strong','Very strong'],oauth:'Google and Microsoft sign in turn on once the server is connected',
 err:{INVALID_CREDENTIALS:'Email or password is incorrect',EMAIL_NOT_CONFIRMED:'Email not confirmed yet, check your inbox',EMAIL_EXISTS:'This email is already registered, please log in',RATE_LIMIT:'Too many attempts, wait a moment and try again',CODE_INVALID:'The code is wrong or has expired',NO_ACCOUNT:'No account uses this email yet',PROVIDER_OFF:'This sign in method is not enabled yet',NETWORK:'Connection lost, check your internet',INVITE_EMAIL_MISMATCH:'This invitation is for another email',INVITE_INVALID:'This invitation link is no longer valid',INVITE_EXPIRED:'This invitation link has expired',SDK_LOAD_FAILED:'Sign in service failed to load, try reloading the page',other:'Something went wrong on the server, try again'},live:'The code was sent to your email'}
@@ -495,7 +502,10 @@ $('f-forgot').addEventListener('submit',e=>{e.preventDefault();clearErr();const 
   busy(f,async()=>{const r=await AUTH.sendRecovery(em);if(r.ok){S.email=em;S.purpose='recovery';S.back='v-forgot';show('v-otp')}else formErr(f,r.code)})});
 $('f-newpw').addEventListener('submit',e=>{e.preventDefault();clearErr();const f=e.target,a=$('np-pw').value,b=$('np-pw2').value;
   if(a.length<8){err(f,'pw',a?'ePw':'ePwReq');return}if(a!==b){err(f,'pw2','eMatch');return}
-  busy(f,async()=>{const r=await AUTH.setPassword(a);if(r.ok){toast(L('pwSaved'));$('li-email').value=S.email;show('v-login','back')}else formErr(f,r.code)})});
+  busy(f,async()=>{const r=await AUTH.setPassword(a);if(r.ok){toast(L('pwSaved'));
+    /* Email sudah terbukti miliknya, jadi setelah ganti kata sandi langsung diantar masuk */
+    if(LIVE){const g=await AUTH.finish();if(g.ok){location.replace(g.to||DASH);return}if(g.code==='INVITE_EMAIL_MISMATCH')return mismatch(S.email);toast(eMsg(g.code));return}
+    $('li-email').value=S.email;show('v-login','back')}else formErr(f,r.code)})});
 /* Google dan Microsoft baru tampil setelah penyedianya aktif di Supabase */
 if(LIVE){const sc=document.querySelectorAll('.socials,.or');sc.forEach(n=>n.hidden=true);
   fetch(CX_CONFIG.supabaseUrl+'/auth/v1/settings',{headers:{apikey:CX_CONFIG.supabaseAnonKey}}).then(r=>r.json()).then(s=>{const on=s.external||{};let n=0;
@@ -519,7 +529,7 @@ function buildBoxes(){
 }
 function fill(str,from){const ins=[...$('boxes').children];[...str].slice(0,N-from).forEach((d,k)=>{ins[from+k].value=d;ins[from+k].classList.add('f')});const nx=Math.min(N-1,from+str.length);ins[nx].focus();check()}
 function code(){return[...$('boxes').children].map(i=>i.value).join('')}
-const HEAD={input:()=>[L('otpT'),`${L('otpS')}<b></b>`],checking:()=>[L('checking'),''],bad:()=>[L('retryT'),S.bad?eMsg(S.bad):L('retryS')],ok:()=>[L('okT'),L('okS')]};
+const HEAD={input:()=>[L('otpT'),`${L(LIVE&&S.purpose!=='signup'?'otpL':'otpS')}<b></b>`],checking:()=>[L('checking'),''],bad:()=>[L('retryT'),S.bad?eMsg(S.bad):L('retryS')],ok:()=>[L('okT'),L('okS')]};
 function setHead(k){const[t,s]=HEAD[k](),bad=k==='bad';S.head=k;$('otpT').textContent=t;$('otpS').innerHTML=s;if(k==='input')$('otpS').querySelector('b').textContent=S.email;$('otpS').classList.toggle('bad',bad)}
 function startOtp(){
   otpState='input';buildBoxes();
@@ -578,14 +588,22 @@ function apply(){
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.l;try{localStorage.setItem('choosex-lang',lang)}catch(e){}apply()}));
 apply();
 const FIRST=location.hash==='#daftar'?'v-register':location.hash==='#lupa'?'v-forgot':'v-login';
-let known=false;try{known=LIVE&&!!localStorage.getItem('choosex-auth')}catch(e){}
+let known=false;try{known=LIVE&&!!(LINK?LINK.at:localStorage.getItem('choosex-auth'))}catch(e){}
 show(known?'v-login':FIRST);
 /* Yang sudah masuk langsung diantar ke halamannya. Bila sesinya tidak berlaku lagi, formulir tetap bisa dipakai */
 if(known)(async()=>{let r={ok:false},had=false;
-  await busy($('f-login'),async()=>{had=!!await CXDB.session();if(had)r=await AUTH.finish()});
+  await busy($('f-login'),async()=>{
+    if(LINK){const sb=await CXDB.ready(),x=await sb.auth.setSession({access_token:LINK.at,refresh_token:LINK.rt||''});if(x.error){toast(L('linkBad'));return}
+      if(LINK.type==='recovery'){S.email=x.data.user&&x.data.user.email||'';S.purpose='recovery';r.pw=true;return}}
+    had=!!await CXDB.session();if(had)r=await AUTH.finish()});
+  if(r.pw){show('v-newpw');focusView('v-newpw');return}
   if(r.ok){location.replace(r.to||DASH);return}
   if(FIRST!=='v-login')show(FIRST);
   if(had&&r.code==='INVITE_EMAIL_MISMATCH'){const s=await CXDB.session().catch(()=>null);mismatch(s&&s.user&&s.user.email||'')}else if(had&&r.code)toast(eMsg(r.code))})();
+else if(LINK&&LINK.bad){toast(L('linkBad'));if(FIRST!=='v-login')show(FIRST)}
+/* Tautan email dibuka di tab lain: begitu kembali ke sini, halaman ini ikut masuk */
+if(LIVE)document.addEventListener('visibilitychange',()=>{let a=null;try{a=localStorage.getItem('choosex-auth')}catch(e){}
+  if(!document.hidden&&a&&S.view==='v-otp'&&S.purpose==='login'&&otpState==='input')location.reload()});
 </script>
 <script src="../lib/cx-harga.js?v=3"></script>
 </body>

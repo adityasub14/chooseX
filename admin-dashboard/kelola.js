@@ -4,7 +4,7 @@
 {
 const X=window.CX,esc=X.esc,NS=window.CXDB?CXDB.ns:'choosex-';
 const D={
-id:{ok:'Lanjutkan',why:'Alasan',whyE:'Tulis alasan minimal 5 karakter',load:'Memuat',saved:'Perubahan disimpan',
+id:{rmB:'Ingatkan',rmA:'Ingatkan semua',ok:'Lanjutkan',why:'Alasan',whyE:'Tulis alasan minimal 5 karakter',load:'Memuat',saved:'Perubahan disimpan',
  edit:'Ubah',editS:'Ubah sesi',dup:'Duplikat',dupT:'Duplikat Sesi',dupP:n=>`${n} peserta, kriteria, dan bobot ikut disalin, nilainya tidak`,dupW:'Peserta yang lanjut',dupA:n=>`Semua, ${n} peserta`,dupO:'Hanya yang teratas',dupN:'Jumlah yang lolos',dupE:n=>`Isi angka 1 sampai ${n}`,dupC:'Kriteria dan bobot ikut disalin, nilainya tidak',dupS:(n,l)=>`${n} peserta lolos: ${l}`,dupM:n=>`${n} peserta belum punya nilai`,dupV:'Sertakan penilai yang sama',dupK:'Sesi diduplikat',dupD:'Statusnya masih draf',del:'Hapus',close:'Tutup sesi',open:'Buka lagi',reopenS:'Buka ulang',
  sT:'Ubah Sesi',rev:'Perubahan nilai setelah dikirim',revO:{until_closed:'Boleh sampai sesi ditutup',admin_approval:'Hanya jika dibuka admin'},quo:'Kuorum penilaian (%)',quoH:'Bagian penilai yang wajib selesai sebelum hasil bisa difinalkan',quoE:'Kuorum harus antara 1 dan 100',save:'Simpan',
  delS:n=>`Hapus sesi ${n}?`,delSP:'Kandidat, kriteria, dan undangan di sesi ini ikut terhapus dan tidak bisa dikembalikan',delSk:'Sesi dihapus',
@@ -28,7 +28,7 @@ id:{ok:'Lanjutkan',why:'Alasan',whyE:'Tulis alasan minimal 5 karakter',load:'Mem
  tie:'Posisi teratas masih seri',tieB:'Tentukan urutan',tieT:'Tentukan Urutan Nilai Seri',tieP:'Sesi akan ditutup dan tidak menerima nilai lagi',tieS:s=>`Skor sama ${s}`,up:'Naikkan',dn:'Turunkan',tieK:'Urutan disimpan',tieN:'Pakai aturan kriteria berbobot tertinggi di Pengaturan untuk memisahkannya',
  nT:'Notifikasi',nC:n=>`${n} perlu dicek`,nCs:n=>`${n} notif`,nNo:'Tidak ada yang perlu ditindaklanjuti',nNew:'Terbaru',nAll:'Buka audit',
  nLate:'Tenggat sudah lewat',nDue:n=>n===0?'Tenggat hari ini':n===1?'Tenggat besok':`Tenggat ${n} hari lagi`,nProg:(a,b)=>`${a} dari ${b} penilaian masuk`,nRdy:'Siap difinalkan',nPend:n=>`${n} undangan belum diterima`,mis:'Belum selesai',misJ:'belum bergabung',misE:'undangan kedaluwarsa',misN:(a,b)=>`${a} dari ${b}`,ord:'Urutan tampil',ordT:'Urutan Tampil',ordK:'Urutan tampil disimpan',hsl:'Lihat hasil',rep:'Buat laporan',nTie:'Nilai teratas seri, perlu keputusan',nNoC:'Sesi aktif belum punya kandidat',nNoE:'Sesi aktif belum punya penilai',nExp:'Undangan kedaluwarsa',nA:n=>`Notifikasi, ${n} perlu ditindaklanjuti`},
-en:{ok:'Continue',why:'Reason',whyE:'Write a reason of at least 5 characters',load:'Loading',saved:'Changes saved',
+en:{rmB:'Remind',rmA:'Remind everyone',ok:'Continue',why:'Reason',whyE:'Write a reason of at least 5 characters',load:'Loading',saved:'Changes saved',
  edit:'Edit',editS:'Edit session',dup:'Duplicate',dupT:'Duplicate Session',dupP:n=>`${n} ${n===1?'participant':'participants'}, criteria, and weights are copied, scores are not`,dupW:'Who moves on',dupA:n=>`Everyone, ${n} ${n===1?'participant':'participants'}`,dupO:'Only the top ranked',dupN:'Number to advance',dupE:n=>`Enter a number from 1 to ${n}`,dupC:'Criteria and weights are copied, scores are not',dupS:(n,l)=>`${n} ${n===1?'participant advances':'participants advance'}: ${l}`,dupM:n=>`${n} without a score yet`,dupV:'Include the same evaluators',dupK:'Session duplicated',dupD:'It is still a draft',del:'Delete',close:'Close session',open:'Open again',reopenS:'Reopen',
  sT:'Edit Session',rev:'Score changes after submission',revO:{until_closed:'Allowed until the session closes',admin_approval:'Only when an admin reopens'},quo:'Evaluation quorum (%)',quoH:'Share of evaluators who must finish before results can be finalized',quoE:'Quorum must be between 1 and 100',save:'Save',
  delS:n=>`Delete the session ${n}?`,delSP:'Its candidates, criteria, and invitations are deleted too and cannot be restored',delSk:'Session deleted',
@@ -80,7 +80,7 @@ const DEMO={
   X.log('session',a.n,{id:'mengembalikan sesi dari arsip',en:'restored the session from the archive'})},
  async delAdmin(p){X.admins.splice(X.admins.indexOf(p),1);X.log('perm','',{id:'mengeluarkan '+p.n,en:'removed '+p.n},{id:'Admin',en:'Admin'})},
  async missing(x){const i=X.sesi.indexOf(x),cs=X.cands.filter(c=>c.s===x.n);
-  return X.evs.filter(e=>e.ss.includes(i)).map(e=>{const l=cs.filter(c=>!X.offOf(c,e.e)&&(X.evOf(c,e.e)||{}).st!=='excluded');return{n:e.n,st:e.st,d:l.filter(c=>(X.evOf(c,e.e)||{}).st==='submitted').length,t:l.length}})},
+  return X.evs.filter(e=>e.ss.includes(i)).map(e=>{const l=cs.filter(c=>!X.offOf(c,e.e)&&(X.evOf(c,e.e)||{}).st!=='excluded');return{n:e.n,e:e.e,st:e.st,d:l.filter(c=>(X.evOf(c,e.e)||{}).st==='submitted').length,t:l.length}})},
  async order(x,l){const at=X.cands.map((c,i)=>c.s===x.n?i:-1).filter(i=>i>=0);at.forEach((p,k)=>{X.cands[p]=l[k]});X.log('session',x.n,{id:'mengubah urutan tampil',en:'changed the running order'})},
  async delSession(x){gone(x);X.log('session',x.n,{id:'menghapus sesi',en:'deleted the session'})},
  async cand(c,f){c.n=f.n;c.t=f.t;c.desc=f.desc;X.log('session',c.s,{id:'mengubah kandidat '+f.n,en:'edited candidate '+f.n})},
@@ -211,7 +211,10 @@ async function missing(x){
  const box=document.getElementById('sMiss'),no=++misNo;box.hidden=true;box.innerHTML='';if(x.s==='final'||x.s==='draft'||!x.nc)return;
  let l;try{l=(await ops().missing(x)).filter(p=>p.st!=='acc'||p.d<p.t)}catch(e){return}
  if(no!==misNo||!l.length)return;
- box.innerHTML=`<h4>${t('mis')}</h4><ul>${l.map(p=>`<li><b>${esc(p.n)}</b><span>${p.st==='sent'?t('misJ'):p.st==='exp'?t('misE'):t('misN')(p.d,p.t)}</span></li>`).join('')}</ul>`;box.hidden=false}
+ const go=x.s==='on'?l.filter(p=>p.st==='acc'):[];
+ box.innerHTML=`<div class="mish"><h4>${t('mis')}</h4>${go.length>1?`<button type="button" class="mini" data-ra>${t('rmA')}</button>`:''}</div><ul>${l.map((p,i)=>`<li><b>${esc(p.n)}</b><span>${p.st==='sent'?t('misJ'):p.st==='exp'?t('misE'):t('misN')(p.d,p.t)}</span>${x.s==='on'||p.st!=='acc'?`<button type="button" class="mini" data-rm="${i}" aria-label="${t('rmB')} ${esc(p.n)}">${t('rmB')}</button>`:''}</li>`).join('')}</ul>`;box.hidden=false;
+ /* Yang belum bergabung butuh tautan undangan baru, yang sudah bergabung cukup pesan pengingat */
+ box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=l[+b.dataset.rm];closeS();'ra'in b.dataset?CXpages.remind(x,go):p.st==='acc'?CXpages.remind(x,[p]):CXpages.resend(p.e)}}
 /* Urutan peserta maju, dipakai mode Panggung dan aplikasi penilai */
 function orderDlg(i){
  const x=X.sesi[i],l=X.cands.filter(c=>c.s===x.n);

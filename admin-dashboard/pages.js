@@ -41,7 +41,7 @@ id:{
  send:'Buat undangan',sendE:'Kirim email',sending:'Memproses',invAgain:'Kirim Ulang Undangan',invReady:'Undangan Siap',
  viaWa:'WhatsApp',phone:'Nomor WhatsApp (opsional)',ePhone:'Nomor WhatsApp belum benar',
  emailH:'Penilai harus masuk dengan email ini',againH:'Tautan lama tidak berlaku lagi',
- openWa:'Buka WhatsApp',copyMsg:'Salin pesan',copiedS:'Tersalin',msgL:'Pesan undangan',
+ rmT:'Ingatkan Penilai',rmL:'Pesan pengingat',rmM:(n,s,k,d,l)=>`Halo${n?' '+n:''},\n\nPenilaian untuk sesi ${s} belum selesai${k?', masih ada '+k+' peserta yang menunggu nilai darimu':''}${d?'\n\nTenggatnya '+d:''}\n\nBuka di sini untuk melanjutkan:\n${l}`,openWa:'Buka WhatsApp',copyMsg:'Salin pesan',copiedS:'Tersalin',msgL:'Pesan undangan',
  mailOk:e=>`Email undangan sudah dikirim ke ${e}`,mailDemo:'Mode contoh, email tidak benar-benar dikirim',
  waNote:'Pesan sudah terisi, tinggal tekan kirim di WhatsApp',linkNote:'Bagikan pesan atau tautan ini ke penilai',
  mailErr:{EMAIL_NOT_CONFIGURED:'Email belum terkirim karena layanan email belum dipasang, kirim lewat WhatsApp atau salin tautannya',INVITE_LIMIT:'Email belum terkirim karena batas kirim hari ini sudah tercapai, kirim lewat WhatsApp atau salin tautannya',other:'Email belum terkirim, kirim lewat WhatsApp atau salin tautannya'},
@@ -109,7 +109,7 @@ en:{
  send:'Create invitation',sendE:'Send email',sending:'Working',invAgain:'Resend Invitation',invReady:'Invitation Ready',
  viaWa:'WhatsApp',phone:'WhatsApp number (optional)',ePhone:'That WhatsApp number does not look right',
  emailH:'The evaluator must log in with this email',againH:'The old link stops working',
- openWa:'Open WhatsApp',copyMsg:'Copy message',copiedS:'Copied',msgL:'Invitation message',
+ rmT:'Remind Evaluators',rmL:'Reminder message',rmM:(n,s,k,d,l)=>`Hello${n?' '+n:''},\n\nThe evaluation for ${s} is not finished yet${k?', '+k+(k===1?' participant is':' participants are')+' still waiting for your scores':''}${d?'\n\nIt is due '+d:''}\n\nOpen this to continue:\n${l}`,openWa:'Open WhatsApp',copyMsg:'Copy message',copiedS:'Copied',msgL:'Invitation message',
  mailOk:e=>`Invitation email sent to ${e}`,mailDemo:'Sample mode, no email is actually sent',
  waNote:'The message is filled in, just press send in WhatsApp',linkNote:'Share this message or link with the evaluator',
  mailErr:{EMAIL_NOT_CONFIGURED:'The email was not sent because the email service is not set up yet, use WhatsApp or copy the link',INVITE_LIMIT:'The email was not sent because the daily limit was reached, use WhatsApp or copy the link',other:'The email was not sent, use WhatsApp or copy the link'},
@@ -413,6 +413,14 @@ function manyDone(out,see,m){
  const a=all('[data-all]')[0];if(a)copyTo(a,ok.map(o=>`${o.n} (${o.e})\n${o.link}`).join('\n\n'));
  all('.mf .btn')[0].focus();
 }
+/* Pengingat untuk penilai yang sudah bergabung. Satu orang disapa namanya, beberapa orang mendapat satu pesan untuk grup */
+function remind(x,l){
+ const one=l.length===1?l[0]:null,msg=t('rmM')(one?one.n:'',x.n,one?one.t-one.d:0,x.due?X.fD(parseD(x.due)):'',new URL(X.live?'../penilai/':'../penilai/?'+CXDB.q,location.href).href);
+ dlgInv.innerHTML=`<div class="mh"><h3 id="invT">${t('rmT')}</h3><button type="button" class="xbtn" data-x aria-label="${X.L('close')}">×</button></div>
+  <div class="mb"><p class="invnote">${esc(l.map(p=>p.n).join(', '))}</p><label><span>${t('rmL')}</span><textarea id="rmx" rows="9"></textarea></label></div>
+  <div class="mf invf"><button type="button" class="btn ghost" data-cm>${t('copyMsg')}</button><a class="btn" target="_blank" rel="noopener noreferrer">${t('openWa')}</a></div>`;
+ const q=s=>dlgInv.querySelector(s),ta=q('#rmx'),a=q('.mf a'),tel=one&&waNum(one.tel||'')||'',up=()=>{a.href=waUrl(tel,ta.value);copyTo(q('[data-cm]'),ta.value)};
+ ta.value=msg;ta.oninput=up;up();q('[data-x]').onclick=()=>dlgInv.close();if(!dlgInv.open)dlgInv.showModal();a.focus()}
 /* Langkah kedua: hasil pengiriman dan pesan siap bagikan. Tautan WhatsApp dibuka lewat klik langsung agar tidak diblokir browser */
 function invDone({m,e,num,link,mail,msg,later,see,adm}){
  const bad=m==='email'&&X.live&&mail,ok=m==='email'&&!bad;
@@ -453,16 +461,17 @@ function rankList(sn){
 }
 /* ---------- Hasil gabungan ----------
    Satu acara sering terdiri dari beberapa sesi dengan peserta yang sama. Skor akhir tiap sesi dikalikan bobot sesinya.
-   Peserta yang belum punya skor di semua sesi terpilih tidak ikut diperingkat. Pilihan sesi dan bobot disimpan di browser ini */
+   Peserta yang belum punya skor di semua sesi terpilih tidak ikut diperingkat.
+   Pilihan sesi dan bobot disimpan di server, atau di browser ini pada mode demo dan database yang belum diperbarui */
 const gKey=x=>x._id||x.n;
 const evenW=n=>Array.from({length:n},(_,i)=>Math.floor(100/n)+(i<100%n?1:0));
 function gabCfg(){
- const sv=store.get('gabung',null),all=X.sesi;let k=sv&&Array.isArray(sv.k)?sv.k.filter(q=>all.some(x=>gKey(x)===q)):null;
+ const all=X.sesi,g8=X.live&&X.gab&&X.gab.parts.length?X.gab.parts:null,sv=g8?{k:g8.map(o=>o.id).filter(q=>all.some(x=>x._id===q)),w:Object.fromEntries(g8.filter(o=>all.some(x=>x._id===o.id)).map(o=>[o.id,o.w]))}:store.get('gabung',null);let k=sv&&Array.isArray(sv.k)?sv.k.filter(q=>all.some(x=>gKey(x)===q)):null;
  if(!k){const by=new Map();X.cands.forEach(c=>{const q=c.n.trim().toLowerCase();by.set(q,(by.get(q)||new Set()).add(c.s))});
   const sh=new Set();by.forEach(s=>s.size>1&&s.forEach(n=>sh.add(n)));const l=all.filter(x=>sh.has(x.n)),got=l.filter(x=>x.d>0);k=(got.length>1?got:l).map(gKey)}
  const w=sv&&sv.w&&k.every(q=>Number.isFinite(sv.w[q]))&&k.length===Object.keys(sv.w).length?k.map(q=>sv.w[q]):evenW(k.length);
  return{ss:k.map(q=>all.find(x=>gKey(x)===q)),w}}
-const saveGab=(ss,w)=>store.set('gabung',{k:ss.map(gKey),w:Object.fromEntries(ss.map((x,i)=>[gKey(x),w[i]]))});
+const saveGab=(ss,w)=>X.live&&CXkelola.can('v8')?CXlive.setGab(ss.map((x,i)=>({id:x._id,w:w[i]}))):store.set('gabung',{k:ss.map(gKey),w:Object.fromEntries(ss.map((x,i)=>[gKey(x),w[i]]))});
 function gabList(g){
  const m=new Map();g.ss.forEach((x,i)=>X.cands.forEach(c=>{if(c.s!==x.n)return;const q=c.n.trim().toLowerCase();if(!m.has(q))m.set(q,{c,per:g.ss.map(()=>null)});const o=m.get(q);o.per[i]=c.sc;if(c.img&&!o.c.img)o.c=c}));
  const rows=[...m.values()],ok=rows.filter(o=>o.per.every(v=>v!=null)),part=rows.filter(o=>o.per.some(v=>v==null));
@@ -480,8 +489,8 @@ function pGab(){
   <p class="err" role="alert">${bad}</p></div>
   ${bad?'':r.ok.length?`<div class="tscroll"><table class="tbl ranks"><thead><tr><th>${t('thRank')}</th><th>${t('thCand')}</th><th>${t('gabTot')}</th>${g.ss.map((x,i)=>`<th class="hide-sm">${esc(x.n)} ${g.w[i]}%</th>`).join('')}</tr></thead><tbody>${r.ok.map(o=>`<tr><td><div class="rk${o.r===1?' top':''}">${o.shared?'='+o.r:o.r}</div></td><td><div class="person">${X.ppHTML(o.c,0)}<div><b>${esc(o.c.n)}</b>${o.shared?`<small class="tie">${t('sharedRank')}</small>`:''}</div></div></td><td><span class="wscore">${nfx(o.w)}</span></td>${o.per.map(v=>`<td class="hide-sm">${nfx(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<div class="empty"><b>${t('gabNo')}</b></div>`}
   ${!bad&&r.part.length?`<div class="gabp"><h2>${t('gabPart')}</h2><div class="chips">${r.part.map(o=>`<span class="chip">${esc(o.c.n)}, ${t('gabPartN')(o.per.filter(v=>v!=null).length,g.ss.length)}</span>`).join('')}</div></div>`:''}
- </section>`;
- bindPick();
+ </section>${r.fin&&r.ok.length&&(!X.live||CXkelola.can('v8'))?pubCard(null):''}`;
+ bindPick();const pc=host.querySelector('[data-pubc]');if(pc)copyTo(pc,pubLink(null));
 }
 /* Mengubah pilihan membagi rata bobot lagi, mengubah satu bobot membiarkan yang lain */
 host.addEventListener('change',e=>{const d=e.target.dataset;if(!d||d.gs==null&&d.gw==null)return;const g=gabCfg(),x=X.sesi[+(d.gs??d.gw)];
@@ -515,13 +524,14 @@ function pHasil(){
  bindPick();const pc=host.querySelector('[data-pubc]');if(pc)copyTo(pc,pubLink(ses));
 }
 /* Tautan publik hanya ada untuk hasil final. Tokennya acak dan dibuat server, mematikannya membuat tautan lama tidak berlaku */
-const pubOn=x=>X.live?!!x._pub:!!sMeta(x).pub;
-const pubLink=x=>new URL(X.live?`../hasil/#p=${x._pub}`:`../hasil/?${CXDB.q}#p=${encodeURIComponent(x.n)}`,location.href).href;
+/* x kosong berarti hasil gabungan */
+const pubOn=x=>!x?X.live?!!(X.gab&&X.gab.token):!!store.get('gabPub',0):X.live?!!x._pub:!!sMeta(x).pub;
+const pubLink=x=>new URL(X.live?`../hasil/#p=${x?x._pub:X.gab.token}`:`../hasil/?${CXDB.q}#p=${x?encodeURIComponent(x.n):'*'}`,location.href).href;
 function pubCard(x){const on=pubOn(x),l=on?pubLink(x):'';
- return `<section class="card"><div class="ph"><h2>${t('pubT')}</h2><button type="button" class="switch" role="switch" data-pub aria-checked="${on}" aria-label="${t('pubT')}"></button></div><div class="tbody publ"><p class="hint">${t('pubP')}</p>${on?`<div class="pubr"><input readonly value="${esc(l)}" aria-label="${t('pubL')}"><button type="button" class="btn ghost" data-pubc>${t('copyLink')}</button><a class="btn ghost" target="_blank" rel="noopener noreferrer" href="${esc(waUrl('',t('pubM')(x.n,l)))}">${t('viaWa')}</a><a class="btn ghost" target="_blank" rel="noopener" href="${esc(l)}">${t('pubO')}</a></div>`:''}</div></section>`}
+ return `<section class="card"><div class="ph"><h2>${t('pubT')}</h2><button type="button" class="switch" role="switch" data-pub aria-checked="${on}" aria-label="${t('pubT')}"></button></div><div class="tbody publ"><p class="hint">${t('pubP')}</p>${on?`<div class="pubr"><input readonly value="${esc(l)}" aria-label="${t('pubL')}"><button type="button" class="btn ghost" data-pubc>${t('copyLink')}</button><a class="btn ghost" target="_blank" rel="noopener noreferrer" href="${esc(waUrl('',t('pubM')(x?x.n:t('gabT'),l)))}">${t('viaWa')}</a><a class="btn ghost" target="_blank" rel="noopener" href="${esc(l)}">${t('pubO')}</a></div>`:''}</div></section>`}
 async function pubSet(x,b){const on=!pubOn(x);b.disabled=true;
- try{if(X.live)await CXlive.setPublic(x._id,on);else{sMeta(x).pub=on;X.redraw()}toast({type:'success',title:t(on?'pubOn':'pubOff'),desc:x.n})}
- catch(e){toast({type:'error',title:CXlive.msg(e),desc:x.n})}
+ try{if(!x){if(X.live){const g=gabCfg();CXlive.setGab(g.ss.map((s,i)=>({id:s._id,w:g.w[i]})));await CXlive.setGabPublic(on)}else{store.set('gabPub',on?1:0);snap()}}else if(X.live)await CXlive.setPublic(x._id,on);else{sMeta(x).pub=on;X.redraw()}toast({type:'success',title:t(on?'pubOn':'pubOff'),desc:x?x.n:t('gabT')})}
+ catch(e){toast({type:'error',title:CXlive.msg(e),desc:x?x.n:t('gabT')})}
  if(route()==='hasil')pHasil()}
 const pres=document.createElement('div');pres.className='present';pres.hidden=true;pres.setAttribute('role','dialog');pres.setAttribute('aria-modal','true');document.body.appendChild(pres);
 function openPresent(){
@@ -666,7 +676,9 @@ const audCsv=()=>{const d0=X.live?CXlive.wall(new Date()):new Date(),l=[[t('rTim
  saveAs(new Blob(['\uFEFF'+l.map(r=>r.map(v=>`"${safe(String(v)).replace(/"/g,'""')}"`).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`${t('audT')} ${new Date().toLocaleDateString('en-CA')}.csv`)};
 /* Halaman hasil simulasi membaca salinan ini, bentuknya sama dengan jawaban server */
 function snap(){if(X.live)return;try{localStorage.setItem(NS+'hasil',JSON.stringify({org:orgN(),dec:X.decN(),at:Date.now(),sessions:X.sesi.map(x=>{const l=rankList(x.n);return{title:x.n,status:x.s,vis:visOf(x),pub:!!sMeta(x).pub,done:x.d,total:x.t,crit:X.critOf(x).W.map((w,k)=>({id:'c'+k,w,name:{id:X.critOf(x).nm.id[k],en:X.critOf(x).nm.en[k]}})),
-  items:[...l.map(o=>({name:o.c.n,kind:o.c.t,score:o.w,rank:o.r,dec:!!o.dec,done:o.c.a,assigned:o.c.tot,cr:o.cs})),...X.cands.filter(c=>c.s===x.n&&c.sc==null).map(c=>({name:c.n,kind:c.t,score:null,rank:null,done:0,assigned:c.tot,cr:null}))]}})}))}catch(e){}}
+  items:[...l.map(o=>({name:o.c.n,kind:o.c.t,score:o.w,rank:o.r,dec:!!o.dec,done:o.c.a,assigned:o.c.tot,cr:o.cs})),...X.cands.filter(c=>c.s===x.n&&c.sc==null).map(c=>({name:c.n,kind:c.t,score:null,rank:null,done:0,assigned:c.tot,cr:null}))]}}),gab:snapG()}))}catch(e){}}
+/* Salinan hasil gabungan untuk tautan publik di mode demo */
+function snapG(){if(!pubOn(null))return null;const g=gabCfg(),r=gabList(g);return{title:'*',status:r.fin?'final':'on',vis:'live',crit:g.ss.map((x,i)=>({id:'c'+i,w:g.w[i],name:{id:x.n,en:x.n}})),items:r.ok.map(o=>({name:o.c.n,score:o.w,rank:o.r,dec:false,done:o.c.a,assigned:o.c.tot,cr:o.per}))}}
 function pAud(){
  const LV=X.live,LOG=LV?AL.rows||[]:AUD;if(LV&&!AL.rows&&!AL.busy&&!AL.bad)audLoad();
  const st=S.aud,types=['score','submit','perm','session','final'],tl={score:'tScore',submit:'tSubmit',perm:'tPerm',session:'tSession',final:'tFinal'};
@@ -775,7 +787,7 @@ host.addEventListener('click',e=>{
  else if(d.act==='inv')openInv();
  else if(d.invs)openInv(null,+d.invs);
  else if(d.act==='present')openPresent();
- else if(d.pub!=null)pubSet(X.sesi[S.hasil.s]||X.sesi[0],b);
+ else if(d.pub!=null)pubSet(S.hasil.g?null:X.sesi[S.hasil.s]||X.sesi[0],b);
  else if(d.act==='delacc')CXHapus.open(X.lang);
  else if(d.act==='gabx')gabXls();
  else if(d.act==='tie')CXkelola.tieDlg(X.sesi[S.hasil.s]?S.hasil.s:0);
@@ -825,7 +837,7 @@ const drawBnav=()=>{bnav.setAttribute('aria-label',X.lang==='en'?'Quick navigati
  bnav.innerHTML=BN.map(([h],i)=>`<a href="#${h}"${r===h?' class="on" aria-current="page"':''}>${short[i]}</a>`).join('')+`<button type="button" class="${['beranda','sesi','hasil','tim'].includes(r)?'':'on'}" data-more>${X.lang==='en'?'More':'Lainnya'}</button>`;
  bnav.querySelector('[data-more]').onclick=()=>document.getElementById('app').classList.add('open')};
 const render0=render;
-window.CXpages={result:i=>{S.hasil.g=false;S.hasil.s=i;location.hash==='#hasil'?pHasil():location.hash='#hasil'},report:i=>{S.lapS=i;location.hash==='#laporan'?pLap():location.hash='#laporan'},meta:x=>{const m=sMeta(x);return{code:m.code,exp:+m.exp,vis:m.vis,pub:!!m.pub}},aud:()=>AUD.slice(0,60),stale:()=>{meta.clear();const a=X.savedAud();a&&AUD.splice(0,AUD.length,...a)},rank:rankList,titleKey,titleLbl,word:evWord,saveEV,log:logA,renameMeta:(a,b)=>{if(meta.has(a)){meta.set(b,meta.get(a));meta.delete(a)}AUD.forEach(r=>{if(r[5]===a)r[5]=b})},audReset:()=>{AL.stale=true;if(route()==='audit')audLoad()},snap,preset:(p,v)=>{if(p==='sesi'){S.sesi.f=v;S.sesi.v='tabel';S.sesi.q=''}else if(p==='tim'){S.tim.f=v;S.tim.q=''}},resend:mail=>openInv(EV.find(e=>e.e===mail)),invite:i=>openInv(null,i),setOrg,presetTitle,VIS,resetKand:()=>{S.kand={q:'',s:'all',ty:'all',n:60}},render:()=>{render0();drawBnav();if(!pres.hidden){drawPresent()}}};
+window.CXpages={remind,result:i=>{S.hasil.g=false;S.hasil.s=i;location.hash==='#hasil'?pHasil():location.hash='#hasil'},report:i=>{S.lapS=i;location.hash==='#laporan'?pLap():location.hash='#laporan'},meta:x=>{const m=sMeta(x);return{code:m.code,exp:+m.exp,vis:m.vis,pub:!!m.pub}},aud:()=>AUD.slice(0,60),stale:()=>{meta.clear();const a=X.savedAud();a&&AUD.splice(0,AUD.length,...a)},rank:rankList,titleKey,titleLbl,word:evWord,saveEV,log:logA,renameMeta:(a,b)=>{if(meta.has(a)){meta.set(b,meta.get(a));meta.delete(a)}AUD.forEach(r=>{if(r[5]===a)r[5]=b})},audReset:()=>{AL.stale=true;if(route()==='audit')audLoad()},snap,preset:(p,v)=>{if(p==='sesi'){S.sesi.f=v;S.sesi.v='tabel';S.sesi.q=''}else if(p==='tim'){S.tim.f=v;S.tim.q=''}},resend:mail=>openInv(EV.find(e=>e.e===mail)),invite:i=>openInv(null,i),setOrg,presetTitle,VIS,resetKand:()=>{S.kand={q:'',s:'all',ty:'all',n:60}},render:()=>{render0();drawBnav();if(!pres.hidden){drawPresent()}}};
 addEventListener('hashchange',drawBnav);
 drawBnav();
 X.redraw();
