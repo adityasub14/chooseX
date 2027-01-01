@@ -49,3 +49,8 @@
 @media(pointer:coarse){.lk-form>input,.lk-form textarea{font-size:16px}}
 @media(max-width:480px){.lk{--lk-g:18px;border-radius:20px}.lk-form{padding-left:0}.lk-tr span{font-size:11.5px}.lk-up li{gap:32px}.lk-up li::before{left:55px}.lk-up li:not(:last-child)::after{left:58.5px}}
 @media(prefers-reduced-motion:reduce){.lk-tr::after{transition:none}}
+/* Kartu ringkas */
+.lk{--lk-g:16px;border-radius:16px}.lk h1,.lk-hd .r b{font-size:17px}.lk-hd{padding-bottom:10px}.lk .lk-tr{margin-top:13px}.lk-bd section{padding:13px 0}.lk .lk-up{margin-top:9px}.lk-up li{padding-bottom:10px}
+.lk-form{padding-bottom:10px}.lk-form>input,.lk-form textarea{min-height:40px;padding:8px 12px;border-radius:10px}.lk-prev{width:min(150px,100%);border-radius:12px}.lk-btn{min-height:40px;padding:0 15px;border-radius:11px}.lk .lk-pv{padding:11px 0}.lk-ft{min-height:54px;padding:8px var(--lk-g)}
+@media(max-width:480px){.lk{--lk-g:14px;border-radius:14px}}
+.lk-it{padding:5px 0;gap:11px}.lk-th{width:34px;height:34px;border-radius:9px;font-size:13px}@media(min-width:481px){.lk-form{padding-left:45px}}
