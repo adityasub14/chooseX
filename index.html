@@ -1001,6 +1001,58 @@ p{text-wrap:pretty}
 .sp-knob{width:44px;height:44px;padding:0;--sz:20px}.skip{width:38px;height:38px;padding:0;align-items:center;justify-content:center}
 .wcard,.fc,.step{position:relative}
 @media(max-width:760px){.why,.feat{grid-template-columns:repeat(2,minmax(0,1fr))}.why{gap:10px}.wcard,.fc{flex-direction:column;align-items:flex-start;gap:12px;padding:16px}.wcard h3,.fc h3{font-size:14.5px}.trust>div{flex:0 1 auto}}
+/* ===== Kartu ringkas: semua kartu lebih kecil di PC dan HP ===== */
+:root{--max:1040px;--r:14px}
+.ih1,.itext,.irail{left:max(24px,calc(50vw - 496px))}
+.irail{right:max(24px,calc(50vw - 496px))}
+.sec{padding:60px 0}.sec-h{margin-bottom:26px}
+.hero{padding:60px 0 70px}.hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:44px}
+.fbar{height:28px;padding:0 10px}
+.pv{padding:12px;gap:10px}.pv-side{gap:10px}.tile{padding:10px;border-radius:10px}.tile h4{margin-bottom:8px}
+.rank{height:calc(var(--n) * 38px)}.row{height:33px;grid-template-columns:20px 24px minmax(0,1fr) auto;gap:8px;padding:0 8px}
+.row .av{width:24px;height:24px;border-radius:7px;font-size:10px}.row .sc{font-size:14px}
+.bars{height:78px}.ticks{height:16px}.float{width:200px;padding:10px 12px}
+.why{gap:10px}.wcard,.fc{gap:12px;padding:12px 14px}.wcard h3,.fc h3{font-size:13.5px}
+.syb,.ucitem .syb{width:34px;height:34px;border-radius:10px}.syb svg,.ucitem .syb svg{width:18px;height:18px}
+.trust .syb{width:32px;height:32px}
+.qs{margin-top:24px}
+.how{gap:36px}.steps,.ucd{gap:6px}.step{grid-template-columns:34px minmax(0,1fr);gap:12px;padding:9px 12px;border-radius:12px}.step h3{font-size:14px}
+.stage{min-height:0}.stage .body{height:318px}.panel{padding:14px}
+.form{gap:8px;max-width:360px}.fld{padding:7px 12px;border-radius:10px}.fld .v{min-height:20px;font-size:13px}
+.inv{max-width:430px;gap:18px}.qr{width:126px;height:126px;padding:8px}.code{font-size:24px}.invl{gap:6px;margin-top:10px}.invl div{padding:5px 10px}
+.phone{width:210px;height:290px;border-radius:26px;padding:13px 12px;gap:8px;box-shadow:0 0 0 5px #0e131d,0 20px 40px rgba(0,0,0,.5)}.phone .btn{height:34px;font-size:12.5px;flex:none}.ps .tr{height:7px}.phone h5{font-size:14.5px}.mini{max-width:380px}
+.uc{gap:32px}.orbcard{max-width:360px;border-radius:20px}.ucitem{grid-template-columns:34px minmax(0,1fr);gap:12px;padding:8px 12px;border-radius:12px}.ucitem h3{font-size:13.5px}
+.livewrap{gap:14px}.dev.d1{width:min(480px,56%)}.dev.d2{width:min(260px,26%)}.dev.d3{width:min(160px,16%)}
+.pres{padding:12px;gap:7px}.prow{padding:5px 9px}.pres h4{font-size:14.5px}.note{margin-top:14px}
+.catbar{margin-bottom:12px}.catbtn{padding:6px 12px;gap:12px;min-width:230px;border-radius:12px}
+.ajury{padding:12px 14px}.ajury img,.ajury .apanel{max-width:560px}.ajury .apanel{gap:8px;padding-top:8px}.ajury .pn{padding:5px 4px;border-radius:10px}
+.afield,.ascreen{padding:12px 14px}.afield{min-height:0}.apps{height:132px;margin-top:10px}.app{gap:5px}.app .ava{width:48px;height:48px;border-radius:14px;font-size:15px}.app .ring{border-radius:19px}
+.acrit{margin-top:10px}.arank{height:calc(5 * 40px)}.arow{height:35px;grid-template-columns:20px 26px minmax(0,1fr) auto}.arow .av{width:26px;height:26px;font-size:10px}.arow b{font-size:14.5px}
+.split{height:384px;min-height:0;border-radius:18px}
+.sp-old,.sp-new{padding:22px}.sp-in{top:22px;bottom:22px}.sp-old .sp-in{left:22px}.sp-new .sp-in{right:22px}
+.sp-in h3{font-size:17px;margin:10px 0}.paper{font-size:13px;gap:2px}.paper div{height:32px}.sp-board{gap:5px}.sp-board div{padding:6px 10px}.sp-list{margin-top:14px;gap:6px;font-size:12.5px}
+.prompt{width:min(430px,82vw)}.pcard{padding:15px 17px 12px;border-radius:17px}.pcard .ptxt{font-size:16px;min-height:45px}.pcard .prow2{margin-top:12px}.pcard .send{width:30px;height:30px}
+.board{width:min(370px,80vw);border-radius:15px}.board .bh{padding:10px 13px}.board .rows{padding:8px 10px 10px;gap:4px}.brow{padding:5px 9px;grid-template-columns:20px 26px minmax(0,1fr) auto}.brow .av{width:26px;height:26px;font-size:10px}.board .bf{padding:0 13px 10px}
+.final{padding:48px 0}.ringcv{width:min(600px,110vw);height:min(600px,110vw)}
+footer{padding:40px 0 28px}.fgrid a:not(.brand){padding:4px 0}.fbot{margin-top:28px;padding-top:18px}.fgrid{grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr)) auto;gap:24px}
+@media(min-width:761px){.etile{width:112px;height:50px;margin:-25px 0 0 -56px;grid-template-columns:26px minmax(0,1fr);border-radius:12px}.etile .av{width:26px;height:26px;font-size:10px}.btn{height:40px;padding:0 18px}}
+@media(max-width:1100px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:761px) and (max-width:1100px){.dev.d1{width:min(480px,100%)}.dev.d2{width:300px}.dev.d3{width:190px}}
+@media(max-width:1020px){.hero .wrap,.how,.uc{grid-template-columns:minmax(0,1fr)}.hero .wrap,.how{gap:28px}.hero-vis{max-width:560px;margin-inline:auto;width:100%}}
+@media(max-width:760px){
+  .sec{padding:42px 0}.sec-h{margin-bottom:20px}.hero{padding:32px 0 44px}.why{gap:8px}
+  .wcard,.fc{flex-direction:row;align-items:center;gap:10px;padding:10px}.wcard h3,.fc h3{font-size:12.5px;line-height:1.3}
+  .wcard .syb,.fc .syb{width:30px;height:30px;border-radius:9px}.wcard .syb svg,.fc .syb svg{width:16px;height:16px}
+  .stage,.split,.orbcard,.hero-vis,.astage{max-width:430px;width:100%;margin-inline:auto}
+  .stage .body{height:312px}.inv{gap:8px}.qr{width:92px;height:92px}
+  .orbcard{max-width:250px}.pv{padding:10px}.pv .bars{height:64px}
+  .split{height:392px}.sp-old,.sp-new{padding:16px}.sp-in{top:16px;bottom:16px;left:16px!important;right:16px!important}.sp-board div{padding:6px 10px}
+  .apps{height:118px}.app .ava{width:42px;height:42px;border-radius:13px;font-size:13.5px}
+  .ajury{padding:10px 8px}.ajury .pn{padding:4px 2px}.arank{height:calc(3 * 40px)}
+  .dev.d1{width:100%;max-width:400px}.dev.d3{width:50%}
+  .etile{width:70px;height:44px;margin:-22px 0 0 -35px;padding:0 8px;border-radius:11px}.brow{padding:5px 9px}.brow b{font-size:14px}
+  .final{padding:34px 0}.fgrid{gap:18px 20px}.fgrid a:not(.brand){padding:8px 0}
+}
 </style>
 <link rel="stylesheet" href="lib/alat.css?v=3">
 </head>
@@ -1508,7 +1560,7 @@ const C0=C.map(c=>c.s);let evDone=9,asgDone=46,lastUpd=Date.now();
 function rankHTML(list,el){
   const sorted=[...list].sort((a,b)=>b.s-a.s);
   if(!el.children.length){el.innerHTML=list.map((c,i)=>`<div class="row" data-k="${i}"><span class="pos"></span><span class="av">${ini(c.n)}</span><span class="nm">${c.n}</span><span class="sc"></span></div>`).join('')}
-  sorted.forEach((c,pos)=>{const r=el.querySelector(`[data-k="${list.indexOf(c)}"]`);r.style.transform=`translateY(${pos*46}px)`;r.classList.toggle('top',pos===0);r.querySelector('.pos').textContent=pos+1;const sc=r.querySelector('.sc');const v=fmt(c.s);if(sc.textContent&&sc.textContent!==v&&c.flash){sc.classList.add('up');setTimeout(()=>sc.classList.remove('up'),1200)}sc.textContent=v});
+  sorted.forEach((c,pos)=>{const r=el.querySelector(`[data-k="${list.indexOf(c)}"]`);r.style.transform=`translateY(${pos*38}px)`;r.classList.toggle('top',pos===0);r.querySelector('.pos').textContent=pos+1;const sc=r.querySelector('.sc');const v=fmt(c.s);if(sc.textContent&&sc.textContent!==v&&c.flash){sc.classList.add('up');setTimeout(()=>sc.classList.remove('up'),1200)}sc.textContent=v});
 }
 function bars(){
   const top=Math.max(...C.map(c=>c.s));
@@ -1545,7 +1597,7 @@ function buildOpener(){
 }
 function layoutOpener(){
   opW=innerWidth;opH=innerHeight;const N=tiles.length;
-  const rx=mob?opW*.36:Math.min(opW*.4,600),ry=mob?opH*.36:opH>opW?opH*.3:Math.min(opH*.34,300);
+  const rx=mob?opW*.36:Math.min(opW*.36,480),ry=mob?opH*.36:opH>opW?opH*.3:Math.min(opH*.33,270);
   if(mob){const tw=Math.min(86,(opW-48-24)/4)+8;tiles.forEach(t=>{const col=t.i%4,top=t.i<4;t.x=(col-1.5)*tw;t.y=top?-opH*.33:opH*.27;t.sx=t.x*1.4;t.sy=t.y*1.9})}
   else tiles.forEach(t=>{const a=t.i/N*Math.PI*2-Math.PI/2;t.x=Math.cos(a)*rx;t.y=Math.sin(a)*ry;t.sx=Math.cos(a)*rx*2.1;t.sy=Math.sin(a)*ry*2.1});
   $('wires').setAttribute('viewBox',`0 0 ${opW} ${opH}`);
@@ -1696,12 +1748,12 @@ function introScroll(){
   $('nav').classList.toggle('over',r.bottom>70);
   if(r.bottom<0||r.top>innerHeight)return;
   const vw=innerWidth,vh=innerHeight,desk=vw>900||vh<500;
-  const W=desk?Math.min(860,vw*.7,(vh-200)*1.5):Math.min(vw*.88,vh*.4*1.5,640);
+  const W=desk?Math.min(690,vw*.58,(vh-240)*1.5):Math.min(vw*.78,vh*.34*1.5,500);
   const card=$('icard');card.style.setProperty('--W',W+'px');
   if(desk)card.style.top='';
   else{const h=W/1.5,top=68+Math.max(44,(vh-124-h-220)/2);card.style.top=top+h/2+'px';$('ipin').style.setProperty('--ty',top+h+26+'px');$('ipin').style.setProperty('--gy',(68+top)/2+'px')}
   const e=ease(seg(p,0,.16)),m=ease(seg(p,.14,.28)),out=seg(p,.93,1);
-  const target=desk?Math.min(1,(vw*.5)/W):.97;
+  const target=desk?Math.min(1,(vw*.44)/W):.97;
   const s=(.84+.16*e)*(1-m*(1-target))*(1-.08*out);
   const x=desk?vw*.2:0;
   const y=desk?(1-e)*vh*.07:0;
@@ -1794,8 +1846,8 @@ function arenaRank(fresh){
   const keep=new Set(top.map(t=>t.n));
   [...box.children].forEach(el=>{if(!keep.has(el.dataset.n))el.remove()});
   top.forEach((t,pos)=>{let el=[...box.children].find(x=>x.dataset.n===t.n);
-    if(!el){el=document.createElement('div');el.className='arow';el.dataset.n=t.n;el.innerHTML=`<span class="p"></span><span class="av">${ini2(t.n)}</span><span class="nm">${t.n}</span><b></b>`;el.style.transform=`translateY(${5*48}px)`;el.style.opacity='0';box.appendChild(el);el.offsetWidth}
-    el.style.opacity='1';el.style.transform=`translateY(${pos*48}px)`;el.querySelector('.p').textContent=pos+1;el.querySelector('b').textContent=fmt(t.s);
+    if(!el){el=document.createElement('div');el.className='arow';el.dataset.n=t.n;el.innerHTML=`<span class="p"></span><span class="av">${ini2(t.n)}</span><span class="nm">${t.n}</span><b></b>`;el.style.transform=`translateY(${5*40}px)`;el.style.opacity='0';box.appendChild(el);el.offsetWidth}
+    el.style.opacity='1';el.style.transform=`translateY(${pos*40}px)`;el.querySelector('.p').textContent=pos+1;el.querySelector('b').textContent=fmt(t.s);
     el.classList.toggle('top',pos===0);
     if(fresh.includes(t.n)){el.classList.add('new');setTimeout(()=>el.classList.remove('new'),1400)}});
 }
@@ -2011,6 +2063,6 @@ if(!RM)setInterval(tick,2600);setInterval(upd,1000);
   setTimeout(()=>{rail.classList.remove('wait');rail.classList.add('rise');setTimeout(()=>rail.classList.remove('rise'),1300)},500);
 })();
 </script>
-<script src="lib/cx-harga.js?v=3"></script>
+<script src="lib/cx-harga.js?v=4"></script>
 </body>
 </html>

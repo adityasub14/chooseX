@@ -218,3 +218,16 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
 .back[data-sm=o]{width:44px;margin-left:-10px;--sz:21px}
 .btn[data-sm=o]{--sz:22px}.dock .two .btn[data-sm=o]{flex:0 0 58px;padding:0}
 .pill[data-sm=o]{--sz:14px;padding:0;width:30px;height:26px}
+
+/* Kartu ringkas */
+main{gap:13px;padding-top:16px}h1{font-size:20px}
+.card{padding:12px 13px;border-radius:13px}.ses{gap:9px}.ses h2{font-size:15px}.stackv{gap:9px}.stackv.tight{gap:7px}
+.obj,.who,.addp{gap:11px;padding:9px 12px}.face{width:36px;height:36px;border-radius:10px;font-size:12px}.face.lg{width:52px;height:52px;border-radius:13px;font-size:15px}.objhead{gap:12px}.objhead h1{font-size:18px}
+.meter{height:12px}.prog{gap:7px}.note{padding:9px 12px;border-radius:11px}
+.btn,.phr .phb{min-height:44px;border-radius:12px;font-size:14px}
+.joinhead{margin-top:-16px;padding-top:104px}.joinhead h1{font-size:22px}.wave{height:180px}
+.code{height:46px;border-radius:12px;padding:0 14px;font-size:17px}.demo{padding:7px 13px;border-radius:12px}.demo button{min-height:40px}
+.crit{padding:10px 13px 9px}.stepper{border-radius:11px}.stepper button{width:42px;height:40px}.stepper input{width:50px;height:40px;font-size:17px}
+.ruler{padding:9px 0 5px}.tk{height:26px}.tk i{height:11px}.tk i:nth-child(10n+1){height:17px}.tk i.cur{height:26px}
+.lines li,.tap button{padding-top:9px;padding-bottom:9px}.tap li{padding:0}.lines strong{font-size:17px}.total{padding:11px 14px;border-radius:13px}.total b{font-size:20px}
+.noteb textarea{min-height:68px;padding:9px 12px}.skel{gap:9px}.skel i{height:64px;border-radius:13px}.dock{padding-top:10px;padding-bottom:calc(12px + var(--safe))}

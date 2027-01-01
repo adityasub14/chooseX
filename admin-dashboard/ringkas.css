@@ -1,0 +1,65 @@
+/* chooseX: kartu ringkas. Dimuat paling akhir: kartu, baris, dan grafik lebih kecil di PC dan HP */
+:root{--r:13px}
+.content{max-width:1120px;padding:18px 26px 32px;gap:12px}
+.grid2{gap:12px}.stats,.strip{gap:10px}
+.card::after,.stat::after{inset:-3px}
+.hero{padding:11px 16px;border-radius:13px}.hero h1{font-size:20px}
+.phead{padding:2px 2px 0}.phead h1{font-size:20px}
+.ph{padding:11px 14px 8px}.ph h2,.fold summary,.gab h2,.gabp h2{font-size:14px}
+.stat{padding:10px 14px}.stat .num{margin-bottom:3px}.stat .num b{font-size:21px}.strip .stat .num b{font-size:19px}
+.stat.has-ring{padding-right:66px}.hring{width:44px;height:44px;right:13px}.hring b{font-size:11px}
+th{padding:6px 10px}td{padding:7px 10px}
+th:first-child,td:first-child{padding-left:14px}th:last-child,td:last-child{padding-right:14px}
+.ranks td{padding-top:7px;padding-bottom:7px}.ranks .pp{width:34px;height:34px;font-size:12px}.rk,.wscore{font-size:14.5px}
+.crit{height:24px}.crit i{width:8px}
+.acts{padding:0 14px 6px}.acts li{padding:6px 0;gap:10px}
+.xbig{padding:0 14px}.xbig b{font-size:21px}
+.pills{height:148px;padding:38px 14px 0;gap:8px}.pl{gap:6px}.pl .tr{max-width:38px}.xtip{margin:4px 14px 0}.xtip:empty{display:none}.xfilt{padding:8px 14px 12px;gap:6px}.xfilt .chip{height:28px}
+.fun{margin:2px 14px 12px}.fs{padding:8px 9px 0}.fs b{font-size:17px;margin-bottom:6px}.fs .bar,#xFunnel .fs .bar{height:74px;border-radius:9px}#xFunnel .fs .bar{flex:1 0 74px}.fs .bar i{border-radius:9px}
+.cgrid{padding:0 14px 14px;gap:8px}#kgrid{grid-template-columns:repeat(auto-fill,minmax(196px,1fr));padding-top:2px}
+.ctile{padding:9px 11px;gap:7px 10px;border-radius:12px}.ctile .pp{width:32px;height:32px;font-size:12px}.ctile .sc{padding-top:6px}.ctile .sc b{font-size:14.5px}
+#kCard .ctile{padding:8px 11px}
+.hwrap{padding:0 14px 4px}.hm{gap:4px}.hm .rn{min-height:28px}.hm .cl{border-radius:7px}.hscale{padding:6px 14px 11px}.hscale i{width:110px;height:7px}
+.toolbar{padding:9px 14px;gap:8px}.toolbar input[type=search],.toolbar select{min-height:34px}.fchip{height:30px}
+.tday{padding:2px 14px 6px}.tday h3{margin:8px 0 2px}.tl{margin-left:13px}.tl li{padding:6px 0 6px 18px;gap:10px}.tl li::before{top:17px}.tl .avatar{width:26px;height:26px;font-size:10px}
+.person{gap:10px}.person .avatar,.staff .avatar{width:28px;height:28px;font-size:11px}.staff{padding:0 14px 8px}.staff li{padding:6px 0}
+.rform{padding:0 14px 14px;gap:12px}.check{height:34px;padding:0 11px}.fmt{width:42px;height:32px}.rlist{padding:0 14px 8px}.rlist li{padding:8px 0}
+.tabs{padding:0 14px}.tabs button{padding:10px 11px}.spanel{padding:2px 14px 8px}.srow{padding:9px 0}.sfoot{padding:9px 14px 11px}
+.fold summary{padding:10px 14px}.rules,.gab{padding-left:14px;padding-right:14px}.tbody{padding:0 14px 12px;gap:8px}.chips.rleg{padding:2px 14px 12px}
+.kb{gap:10px;padding:10px 14px 14px}.kcol{min-height:200px;padding:8px;gap:8px;border-radius:13px}.kl{gap:7px}.kc{padding:9px 10px;gap:7px;border-radius:10px}
+.suh{padding:13px 15px 10px}.suh h1{font-size:19px}.suh h2{font-size:15px}.sul li{padding:8px 15px}.sul li.now{padding-top:11px;padding-bottom:11px}.now .sut b{font-size:14.5px}
+.noev{padding:30px 18px}.empty{padding:26px 14px}
+.mh{padding:9px 14px}.mb{padding:12px 14px;gap:11px}.mf{padding:10px 14px 13px}
+/* Galeri */
+.gal{max-width:980px}.glist{margin-top:34px}.ghd{min-height:34px}.grow{min-height:42px}.ghd,.grow{padding:0 14px}
+.gpan{padding:13px 15px 16px;gap:11px;border-radius:15px}.gtt{padding:5px 0 10px}.gtt h2{font-size:20px;max-width:none}
+.ggrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px 10px}.gph{border-radius:10px}.gph .gin{font-size:27px}.gcard b{margin-top:6px;font-size:12px}.gno{padding:12px}
+@container (min-width:521px) and (max-width:880px){.tbl:not(.ranks) tr{padding:10px 14px;gap:10px 12px}}
+@media(max-width:900px){
+  .content{padding:14px 12px 92px;gap:10px}
+  .ph{padding:10px 12px 7px}.chartbox,.weights,.acts,.cgrid,.toolbar,.tday,.rlist,.rform,.spanel,.rules,.tabs,.sfoot,.tbody,.chips.rleg,.staff,.xbig,.hwrap,.hscale,.xfilt{padding-left:12px;padding-right:12px}
+  .tbl:not(.ranks) tr{padding-left:12px!important;padding-right:12px!important}
+  .pills{height:148px;padding:38px 12px 0;gap:6px}.fun{margin:2px 12px 12px}
+  .kb{grid-template-columns:repeat(5,minmax(210px,66vw));padding:10px 12px 12px}
+}
+@media(max-width:600px){
+  .stat,.stat.has-ring{padding:9px 11px}
+  .hero{padding:9px 12px!important}
+  .strip .stat .num{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px}.strip .num[data-sm=t]::before{margin:0!important}.strip .stat .num b{margin:0}
+  /* Baris tabel jadi dua lapis: nama dan tombol di atas, keterangan di bawah */
+  .tbl:not(.ranks) tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:9px 12px}
+  .tbl:not(.ranks) td{order:2;flex:none}
+  .tbl:not(.ranks) td:first-child{order:0;flex:1 1 0;min-width:150px}
+  .tbl:not(.ranks) td:last-child:has(.rowbtns){order:1}
+  .tbl:not(.ranks) tr:not(:has(td:nth-child(6))) td:last-child:has(.rowbtns){order:3}
+  .tbl:not(.ranks) tr:has(td:nth-child(6))::after{content:"";order:1;flex-basis:100%;height:0;margin-top:-6px}
+  .tbl:not(.ranks) td[data-l]:not(:first-child)::before{display:inline;margin:0 6px 0 0}
+  .tbl:not(.ranks) td:last-child::before,.tbl:not(.ranks) td:has(.pill)::before,.tbl:not(.ranks) td:has(.ticks)::before,.tbl:not(.ranks) td.due::before{display:none!important}
+  .tbl .rowbtns .mini,.tbl .rowbtns .mini[data-sm=o]{height:36px;flex:none!important}.tbl .rowbtns .mini[data-sm=o]{width:38px!important}
+  .ranks tr{gap:6px 12px;padding:8px 12px}
+  #kgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #kgrid .ctile{padding:9px;gap:6px 8px}#kgrid .ctile .pp{width:28px;height:28px;font-size:11px}#kgrid .ctile b{font-size:12px}#kgrid .ctile small{font-size:11px}
+  .fs{padding:7px 8px 0}.fs:nth-child(n+3){margin-top:8px}.fs .bar,#xFunnel .fs .bar{height:48px;flex-basis:48px}
+  .gpan{padding:12px;border-radius:14px}.gtt h2{font-size:18px}.ggrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}.gph .gin{font-size:24px}
+}
+@media(pointer:coarse){.toolbar input[type=search],.toolbar select{min-height:40px}.fchip,.xfilt .chip{height:34px}}
