@@ -329,3 +329,27 @@ a.fs{color:inherit}a.fs:hover .lb{color:#fff}a.fs:hover .bar i{filter:brightness
 .xbig>span:not(.trend){font-size:13px;margin-left:-5px}
 .fun .fs b small{font:500 11.5px/1 Inter,sans-serif;color:var(--mute)}
 .hm .hh.c{flex-direction:column;align-items:center;justify-content:flex-end}.hh.c small{display:block;font-size:11px;color:var(--dim)}
+
+/* Simbol pengganti teks, gambarnya di lib/cx-simbol.js */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.btn[data-sm=o],.mini[data-sm=o]{padding:0!important;flex:none!important;min-width:0!important}
+.btn[data-sm=o]{width:44px!important;--sz:19px}.mini[data-sm=o]{width:36px!important}
+.phead .acts2:has(>.btn[data-sm=o]){width:auto}
+.pill[data-sm=o],.ttag[data-sm=o]{padding:0!important;width:28px;height:24px;--sz:14px}.ttag[data-sm=o]{width:24px;height:20px;--sz:12px;vertical-align:middle}
+.klock[data-sm=o]{width:36px;height:30px;padding:0}
+.card .ph .link[data-sm=o]{width:36px;height:32px;border-radius:9px;--sz:18px}
+.ssy{color:var(--mute);--sz:14px}.ssy[data-sm=o]{align-self:center}
+.ctile .tysy{display:flex;align-items:center;gap:7px}.tysy span{--sz:14px;color:#8fb4ff}
+.ctile .rank[data-sm=t],.card.stat small[data-sm=t]{display:inline-flex;gap:5px;--sz:14px}
+.fchip[data-sm=t],.kh .pill,.toolbar [class^=badge]{--sz:14px;gap:6px!important}
+.strip .num[data-sm=t]::before{--sz:19px;color:#8fb4ff!important}
+.xfilt .chip[data-sm=o]{width:42px;padding:0}
+.seg button[data-sm=o]{min-width:42px}.seg button[data-sm=t]{--sz:14px}
+.gnav a[data-sm=t]{display:flex;gap:12px}.gnav a[data-sm=t]::before{--sz:18px;z-index:1}
+.gnav .navlbl{font-size:0!important;margin:10px 12px!important;height:1px;background:var(--line)}.gnav .navlbl:first-of-type{display:none}.gnav{margin-top:18px!important}
+#notif::before{--sz:18px}#notif{gap:7px}#notif [data-i]{display:none}
+.hero .btn[data-sm=o]{--sz:21px}
+input[type=search]{background-repeat:no-repeat!important;background-position:14px center!important;padding-left:40px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 20 20' fill='none' stroke='%237a8aa8' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M3 8.500a5.500 5.500 0 1 0 11 0a5.500 5.500 0 1 0-11 0M12.500 12.500L17 17'/%3E%3C/svg%3E")!important}
+input[type=search]:not(#xq)::placeholder{color:transparent}
+@media(max-width:900px){.bnav [data-sy]{--sz:21px}}
+@media(max-width:640px){#v-beranda .hero .txt{flex:1;width:auto;min-width:0}.strip .num[data-sm=t]::before{display:block!important;margin-bottom:8px!important}#v-beranda .hero{display:flex!important;flex-wrap:nowrap;flex-direction:row!important;align-items:center;justify-content:space-between}.phead{flex-direction:row!important;align-items:center;justify-content:space-between}.tbl .rowbtns .mini[data-sm=o]{flex:1!important;width:auto!important}}

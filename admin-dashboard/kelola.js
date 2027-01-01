@@ -279,7 +279,7 @@ function todo(){
   if(s.due&&pref('nDue')){const n=Math.round((X.parseD(s.due)-d0)/864e5);if(n<0)add(t('nLate'),t('nProg')(s.d,s.t),null,1);else if(n<=3)add(t('nDue')(n),t('nProg')(s.d,s.t))}});
  if(pref('nInv'))X.evs.filter(e=>e.st==='exp').forEach(e=>out.push({h:t('nExp'),s:e.n,b:'',go:()=>CXpages.resend(e.e)}));
  return out.sort((a,b)=>(b.hot?1:0)-(a.hot?1:0))}
-const count=()=>{const n=X.live&&!(window.CXlive&&CXlive.loaded())?0:todo().length,b=document.getElementById('notif'),c=b.querySelector('.count');c.innerHTML=`<span>${t('nC')(n)}</span><span>${t('nCs')(n)}</span>`;c.hidden=!n;b.setAttribute('aria-label',t('nA')(n))};
+const count=()=>{const n=X.live&&!(window.CXlive&&CXlive.loaded())?0:todo().length,b=document.getElementById('notif'),c=b.querySelector('.count');c.textContent=n;c.hidden=!n;b.setAttribute('aria-label',t('nA')(n))};
 function notif(){
  const l=todo(),nw=pref('nSubmit')?X.acts.filter(a=>a[2]==='done').slice(0,4):[];
  dn.innerHTML=`${top('ntfT',t('nT'))}<div class="ntl">${l.length?l.map((o,i)=>`<button type="button" class="nti${o.hot?' hot':''}" data-i="${i}"><b>${esc(o.h)}</b><span>${esc(o.s)}</span>${o.b?`<small>${esc(o.b)}</small>`:''}</button>`).join(''):`<p class="hint">${t('nNo')}</p>`}

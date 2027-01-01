@@ -213,3 +213,8 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
 .phb:focus-within{outline:2px solid var(--blue2);outline-offset:3px}.phb.busy{animation:pulse 1s ease-in-out infinite alternate;pointer-events:none}
 .phr .phb{flex:1;min-height:46px;border-radius:14px;font-size:15px}
 .face.lg{width:68px;height:68px;border-radius:17px;font-size:18px}
+
+/* Simbol pengganti teks, gambarnya di lib/cx-simbol.js */
+.back[data-sm=o]{width:44px;margin-left:-10px;--sz:21px}
+.btn[data-sm=o]{--sz:22px}.dock .two .btn[data-sm=o]{flex:0 0 58px;padding:0}
+.pill[data-sm=o]{--sz:14px;padding:0;width:30px;height:26px}

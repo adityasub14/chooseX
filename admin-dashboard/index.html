@@ -584,7 +584,9 @@ const drawStats=()=>{
   const soon=act.filter(x=>x.due&&parseD(x.due)<=wk).length,D=sesi.reduce((a,x)=>a+x.d,0),Tt=sesi.reduce((a,x)=>a+x.t,0);
   const v=[[sesi.length,sesi.filter(x=>x.s==='final').length],[act.length,soon],[evs.length,evs.filter(e=>e.st==='acc').length],[D,Tt]];
   $('stats').innerHTML=v.map(([n,d],i)=>{const [u,s,no,u1,s1]=L('st')[i];
-  return `<a class="card stat" href="#${['sesi','sesi','tim','hasil'][i]}" data-go="${['all','on','all',''][i]}"${i===3?` data-pct="${d?Math.round(n/d*100):0}"`:''}><div class="num"><b>${n}</b> ${i===3?`${L('of')} ${d}`:n===1&&u1||u}</div><small>${i===3?s:d?`${d} ${d===1&&s1||s}`:no}</small></a>`}).join('')};
+  return `<a class="card stat" href="#${['sesi','sesi','tim','hasil'][i]}" data-go="${['all','on','all',''][i]}"${i===3?` data-pct="${d?Math.round(n/d*100):0}"`:''}><div class="num"><b>${n}</b> ${i===3?`${L('of')} ${d}`:n===1&&u1||u}</div>${i===3?`<small>${s}</small>`:d?`<small data-sy="${['lock','cal','enter'][i]}" data-sm="t" data-tip="${d} ${d===1&&s1||s}"><span aria-hidden="true">${d}</span><span class="vh">${d} ${d===1&&s1||s}</span></small>`:`<small>${no}</small>`}</a>`}).join('')};
+/* Skor sementara atau final cukup simbol, kata lengkapnya ada di label */
+const stS=f=>`<small class="ssy" data-sy="${f?'lock':'wait'}" data-sm="o">${L(f?'finS':'prov')}</small>`;
 const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const ticks=(d,t,n=30)=>{const f=t?Math.round(d/t*n):0;let h='';for(let k=0;k<n;k++)h+=`<i${k<f?' class="f"':''}></i>`;return `<div class="ticks" role="meter" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${d}" aria-label="${L('meter')(d,t)}"><div class="t">${h}</div><span>${d} ${L('of')} ${t}</span></div>`};
 /* Sesi draf yang sudah punya jadwal tampil sebagai Terjadwal */
@@ -687,7 +689,7 @@ const drawCands=()=>{
   let r=0,prev=null,shown=0;
   let tm='tie2';try{tm=(JSON.parse(localStorage.getItem(NS+'settings'))||{}).tie||'tie2'}catch(e){}
   $('cands').innerHTML=list.slice(0,4).map(c=>{shown++;if(c.sc!==prev||tm==='tie2'){r=shown;prev=c.sc}
-    return `<div class="ctile" role="button" tabindex="0" data-open="cand" data-id="${c.id}">${ppHTML(c,0)}<div class="cinfo"><b>${esc(c.n)}</b><small>${esc(c.s)}</small></div><div class="sc">${c.sc!=null?`<b>${fN(c.sc)}</b><small>${L(sesi.some(x=>x.n===c.s&&x.s==='final')?'finS':'prov')}</small><span class="rank">${L('rank')(r)}</span>`:`<small>${L('noScore')}</small>`}</div></div>`}).join('');
+    return `<div class="ctile" role="button" tabindex="0" data-open="cand" data-id="${c.id}">${ppHTML(c,0)}<div class="cinfo"><b>${esc(c.n)}</b><small>${esc(c.s)}</small></div><div class="sc">${c.sc!=null?`<b>${fN(c.sc)}</b>${stS(sesi.some(x=>x.n===c.s&&x.s==='final'))}<span class="rank" data-sy="cup" data-sm="t" data-tip="${L('rank')(r)}" role="img" aria-label="${L('rank')(r)}">${r}</span>`:`<small>${L('noScore')}</small>`}</div></div>`}).join('');
 };
 /* Mode demo menyimpan foto di browser yang ruangnya terbatas, jadi ukurannya lebih kecil */
 const readPhoto=f=>CXFoto.read(f,LIVE?640:360).catch(e=>{throw({NONE:'',TYPE:L('eType'),SIZE:L('eSize')})[e.message]??L('eRead')});
@@ -851,7 +853,7 @@ addEventListener('storage',e=>{if(LIVE)return;
   l.forEach(([w,c])=>{acts.unshift([initials(w),w,'done',c.s,'now']);window.CXpages&&CXpages.log('submit',c.s,{id:'mengajukan penilaian '+c.n,en:'submitted the evaluation for '+c.n},null,w);toast({type:'success',title:w+' '+L('acts').done,desc:c.n})});if(l.length)drawActs()});
 window.CX={packS,packC,unS,stL,admins:stAdm||[],demoAdm:!stAdm,arsip:stArs||[],mkCrit,CATS,KIND,kindFor,staff:stStaff||[],demoStaff:!stStaff&&!DUTA,duta:!!DUTA,savedAud:()=>stAud,focusS,log:logD,evOf,offOf,cntEv,okEv,addCands:list=>{cands.forEach(c=>delete c.fresh);list.forEach(o=>cands.push(mkC({id:++cid,cr:null,a:0,img:'',fresh:true,...o})));window.CX.redraw()},live:LIVE,mkS,mkC,drawAll:()=>drawAll(),setDays:o=>{for(const k in DAYS)DAYS[k]=o[k]||{}},L,get lang(){return lang},T,sesi,cands,acts,evs,mkE,W,WC,C,toast,esc,ppHTML,avHTML,ticks,fD,fS,fN,decN,initials,hueOf,readPhoto,openS,parseD,
   newSession:k=>{$('newBtn').click();if(k){$('fTpl').value=k;pickTpl()}},addCand:i=>{$('addC').click();if(i>=0&&dlgC.open){$('cSesi').value=String(i);$('cJenis').value=kindFor(sesi[i])}},editW,critOf,
-  redraw:()=>{drawStats();drawSesi();drawCands();drawActs();drawW();window.CXui&&window.CXui.render();window.CXkelola&&CXkelola.count();window.CXpages&&CXpages.snap();hook()},drawStatic,build,SERK};
+  redraw:()=>{drawStats();drawSesi();drawCands();drawActs();drawW();window.CXui&&window.CXui.render();window.CXkelola&&CXkelola.count();window.CXpages&&CXpages.snap();hook()},drawStatic,build,SERK,stS};
 drawAll();
 }
 </script>
@@ -872,5 +874,6 @@ drawAll();
 <script src="xui.js"></script>
 <script src="mulai.js"></script>
 <script src="cx-live.js"></script>
+<script src="../lib/cx-simbol.js"></script>
 </body>
 </html>

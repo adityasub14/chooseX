@@ -988,8 +988,21 @@ p{text-wrap:pretty}
 @media (max-width:620px){.ajury{padding:14px 8px 12px}.ajury .apanel{gap:4px;padding:8px 0 0}.ajury .pn{padding:6px 2px;border-radius:10px}.ajury .pn b,.ajury .pn small{font-size:11px}.ajury .pn .vals{flex-wrap:wrap;gap:3px;font-size:12.5px}.ajury .pn .vals span{flex:1 0 40%}}
 .app .sc{line-height:1.25}.app .sc small{margin-top:3px}
 #harga{scroll-margin-top:40vh}
+
+/* Simbol pengganti penjelasan */
+.syb{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:13px;color:#9dbdff;background:linear-gradient(160deg,rgba(47,107,255,.28),rgba(47,107,255,.07));border:1px solid rgba(110,150,255,.3);transition:color .3s,background .3s,box-shadow .3s}
+.syb svg{width:23px;height:23px}
+.wcard:hover .syb,.fc:hover .syb,.step[aria-selected=true] .syb,.ucitem.on .syb{color:#fff;background:linear-gradient(160deg,#2f6bff,#3c55d8);box-shadow:0 0 22px rgba(47,107,255,.45)}
+.wcard,.fc{display:flex;align-items:center;gap:16px;padding:22px}.wcard h3,.fc h3{margin:0;min-width:0}
+.step{grid-template-columns:46px minmax(0,1fr);align-items:center;padding:14px 16px}
+.ucitem{grid-template-columns:46px minmax(0,1fr);align-items:center}.ucitem .syb{width:40px;height:40px;border-radius:12px}.ucitem .syb svg{width:20px;height:20px}
+.trust>div{display:flex;align-items:center;gap:11px;position:relative}.trust .syb{width:38px;height:38px;border-radius:11px}.trust .syb svg{width:19px;height:19px}
+.sat svg{width:calc(30px*var(--u));height:calc(30px*var(--u));min-width:20px;min-height:20px}
+.sp-knob{width:44px;height:44px;padding:0;--sz:20px}.skip{width:38px;height:38px;padding:0;align-items:center;justify-content:center}
+.wcard,.fc,.step{position:relative}
+@media(max-width:760px){.why,.feat{grid-template-columns:repeat(2,minmax(0,1fr))}.why{gap:10px}.wcard,.fc{flex-direction:column;align-items:flex-start;gap:12px;padding:16px}.wcard h3,.fc h3{font-size:14.5px}.trust>div{flex:0 1 auto}}
 </style>
-<link rel="stylesheet" href="lib/alat.css?v=2">
+<link rel="stylesheet" href="lib/alat.css?v=3">
 </head>
 <body>
 <a class="tomain" href="#lapangan" data-i="toMain">Langsung ke isi</a>
@@ -1076,7 +1089,6 @@ p{text-wrap:pretty}
   <div class="wrap" style="position:relative">
     <div class="sec-h rv">
       <h2 data-i="hArena"></h2>
-      <p data-i="pArena"></p>
     </div>
     <div class="catbar rv" id="catbar">
       <button class="catbtn" type="button" id="catbtn" aria-expanded="false" aria-controls="catpanel"><span class="hb" aria-hidden="true"><i></i><i></i><i></i></span><span class="cl"><small data-i="catL">Kategori</small><b id="catCur"></b></span><em id="catMode"></em></button>
@@ -1116,23 +1128,22 @@ p{text-wrap:pretty}
   <div class="wrap">
     <div class="sec-h rv">
       <h2 data-i="hSplit"></h2>
-      <p data-i="pSplit"></p>
     </div>
     <div class="split rv" id="split">
       <div class="sp-old"><div class="sp-in">
         <span class="sp-tag" data-i="sOld"></span>
         <h3 data-i="sOldT"></h3>
         <div class="paper" id="paper"></div>
-        <div class="sp-list"><span><i></i><span data-i="sOld1"></span></span><span><i></i><span data-i="sOld2"></span></span><span><i></i><span data-i="sOld3"></span></span></div>
+        <div class="sp-list"><span data-sy="wait" data-sm="t"><span data-i="sOld1"></span></span><span data-sy="lock" data-sm="t"><span data-i="sOld2"></span></span><span data-sy="late" data-sm="t"><span data-i="sOld3"></span></span></div>
       </div></div>
       <div class="sp-new"><div class="sp-in">
         <span class="sp-tag" data-i="sNew"></span>
         <h3 data-i="sNewT"></h3>
         <div class="sp-board" id="spboard"></div>
-        <div class="sp-list"><span><i></i><span data-i="sNew1"></span></span><span><i></i><span data-i="sNew2"></span></span><span><i></i><span data-i="sNew3"></span></span></div>
+        <div class="sp-list"><span data-sy="again" data-sm="t"><span data-i="sNew1"></span></span><span data-sy="eye" data-sm="t"><span data-i="sNew2"></span></span><span data-sy="hist" data-sm="t"><span data-i="sNew3"></span></span></div>
       </div></div>
       <input class="sp-range" id="sprange" type="range" min="5" max="95" value="60" aria-label="Geser perbandingan" data-ia="sHandle">
-      <div class="sp-h" id="sph"><button class="sp-knob" type="button" id="spknob" tabindex="-1" data-i="sHandle">Geser</button></div>
+      <div class="sp-h" id="sph"><button class="sp-knob" type="button" id="spknob" tabindex="-1" data-sy="slide" data-sm="o" data-i="sHandle">Geser</button></div>
     </div>
   </div>
 </section>
@@ -1159,7 +1170,7 @@ p{text-wrap:pretty}
     </div>
     <div class="caption" id="caption"><h2><span data-i="capA">Dua belas juri, beda selera</span> <em data-i="capB">Juaranya tetap satu, no debat</em></h2></div>
     <div class="hint" id="hint"><span data-i="hint">Scroll, yuk</span><i></i></div>
-    <a class="skip" href="#hero" data-i="skip">Skip bagian ini</a>
+    <a class="skip" data-sy="skip" data-sm="o" href="#hero" data-i="skip">Skip bagian ini</a>
   </div>
 </section>
 
@@ -1172,9 +1183,9 @@ p{text-wrap:pretty}
       <div class="cta"><a class="btn" href="auth/index.html#daftar" data-harga="tombol">Start free trial</a><a class="btn ghost" href="#mengapa" data-i="explore">Kepoin chooseX</a></div>
       <p data-harga="baris"></p>
       <div class="trust">
-        <div><b>100%</b><span data-i="tr1"></span></div>
-        <div><b data-i="tr2b"></b><span data-i="tr2"></span></div>
-        <div><b data-i="tr3b"></b><span data-i="tr3"></span></div>
+        <div data-it2="tr1"><i class="syb" data-g="set"></i><b data-i="tr1b"></b><span class="sr" data-i="tr1"></span></div>
+        <div data-it2="tr2"><i class="syb" data-g="bulb"></i><b data-i="tr2b"></b><span class="sr" data-i="tr2"></span></div>
+        <div data-it2="tr3"><i class="syb" data-g="screen"></i><b data-i="tr3b"></b><span class="sr" data-i="tr3"></span></div>
       </div>
     </div>
 
@@ -1299,7 +1310,6 @@ p{text-wrap:pretty}
     <div class="uc">
       <div class="orbcard rv" id="orbcard">
         <div class="orb" id="orb"></div>
-        <span class="orbhint" data-i="orbHint"></span>
       </div>
       <div class="ucd rv" id="ucd"></div>
     </div>
@@ -1311,10 +1321,9 @@ p{text-wrap:pretty}
   <div class="wrap">
     <div class="sec-h center rv" style="text-align:center">
       <h2 data-i="hLive"></h2>
-      <p data-i="pLive"></p>
     </div>
     <div class="livewrap" id="livewrap"></div>
-    <p class="note" data-i="lNote"></p>
+    <p class="note"><span data-sy="shield" data-sm="t"><span data-i="lNote"></span></span></p>
   </div>
 </section>
 
@@ -1343,6 +1352,8 @@ p{text-wrap:pretty}
   </div>
 </footer>
 
+<script>window.CXSIMBOL_DIAM=1</script>
+<script src="lib/cx-simbol.js"></script>
 <script>
 const T={
 id:{nPrice:'Harga',acct:'Masuk / Daftar',toMain:'Langsung ke isi',orbHintT:'Tap lingkarannya, intip contohnya',pHome:'Beranda',pDash:'Dasbor',pEval:'Penilai',pGuide:'Panduan',simG:'Contoh Duta Mahasiswa',simGd:'Tiga sesi sampai pengumuman juara, sekaligus panduan pakainya',pSesi:'Sesi',pKand:'Kandidat',pTim:'Tim',pHasil:'Hasil',pLap:'Laporan',pAud:'Audit',pSet:'Pengaturan',simB:'Mulai Simulasi',simS:'Simulasi',simT:'Coba tanpa akun',simP:'Semua isinya data contoh',simA:'Sebagai penyelenggara',simAd:'Atur sesi, kandidat, dan bobot, lalu lihat peringkatnya',simE:'Sebagai penilai',simEd:'Beri nilai dan kirim, seperti dari ponsel juri',nFeat:'Fitur',nHow:'Cara Kerja',login:'Masuk',signup:'Daftar',menu:'Menu',toDash:'Buka dasbor demo',toEval:'Buka aplikasi penilai',
@@ -1387,7 +1398,7 @@ h1a:'Penilaian Lebih Rapi',h1b:'Keputusan Lebih Percaya Diri',
 lead1:'Semua penilai kasih skor bareng dari ponsel masing-masing, hasilnya langsung jadi saat itu juga',
 
 explore:'Kepoin chooseX',
-tr1:'bobot kriteria wajib pas, no kurang, no lebih',tr2b:'Nol rekap',tr2:'bye-bye salin skor ke spreadsheet',tr3b:'Satu angka',tr3:'sama persis di ponsel, dasbor, sampai proyektor',
+tr1b:'Bobot 100%',tr1:'bobot kriteria wajib pas, no kurang, no lebih',tr2b:'Nol rekap',tr2:'bye-bye salin skor ke spreadsheet',tr3b:'Satu angka',tr3:'sama persis di ponsel, dasbor, sampai proyektor',
 pvLabel:'Pratinjau dasbor chooseX',fDash:'Dasbor Hasil',pvTitle:'Seleksi Beasiswa Prestasi 2027',pvSub:'12 penilai, 5 kandidat, 3 kriteria',prov:'Sementara',rankT:'Ranking kandidat',score:'Skor',chartT:'Grafik skor',of100:'skala 100',progT:'Progres penilai',
 asg:(a,b)=>`${a} dari ${b} lembar nilai sudah beres`,upd:s=>s<2?'Diperbarui barusan':`Diperbarui ${s} detik lalu`,srvCalc:'Dihitung di server, dibulatkan 2 desimal',
 flT:'Raka Pratama barusan kirim nilai',flS:'Nadia Putri, tiga kriteria sudah lengkap',flOk:'Sudah masuk server, ranking auto bergeser',
@@ -1451,7 +1462,7 @@ h1a:'Neater Scoring',h1b:'More Confident Decisions',
 lead1:'Everyone scores together from their own phones, and the results are ready right there and then',
 
 explore:'Get to know chooseX',
-tr1:'criteria weights must fit exactly, no more, no less',tr2b:'Zero tallying',tr2:'bye-bye copying scores into spreadsheets',tr3b:'One number',tr3:'identical on phones, dashboard, all the way to the projector',
+tr1b:'Weights at 100%',tr1:'criteria weights must fit exactly, no more, no less',tr2b:'Zero tallying',tr2:'bye-bye copying scores into spreadsheets',tr3b:'One number',tr3:'identical on phones, dashboard, all the way to the projector',
 pvLabel:'chooseX dashboard preview',fDash:'Results Dashboard',pvTitle:'Merit Scholarship Selection 2027',pvSub:'12 evaluators, 5 candidates, 3 criteria',prov:'Provisional',rankT:'Candidate ranking',score:'Score',chartT:'Score chart',of100:'100-point scale',progT:'Evaluator progress',
 asg:(a,b)=>`${a} of ${b} score sheets complete`,upd:s=>s<2?'Updated just now':`Updated ${s} seconds ago`,srvCalc:'Calculated on the server, rounded to 2 decimals',
 flT:'Raka Pratama just sent the scores',flS:'Nadia Putri, all three criteria complete',flOk:'On the server, the ranking just moved',
@@ -1486,6 +1497,9 @@ const TOUCH=matchMedia('(hover: none)').matches;
 const fmt=n=>n.toFixed(2).replace('.',',');
 const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2);
 const XM='<span class="xm" aria-hidden="true"></span>';
+/* Penjelasan pendek diganti simbol, kalimatnya tetap terbaca pembaca layar dan muncul saat kartu disorot atau disentuh */
+const SY=k=>`<span class="syb" aria-hidden="true">${CXsimbol.svg(k)}</span>`;
+const SYM={why:['bars','scale','hist','phone','nosig','shield'],feat:['play','set','equal','save','lock','hist','cup','doc'],steps:['plus','invite','pen','bars'],uc:['brief','rocket','hall','cup','cap','vote']};
 
 /* ---------- Data ---------- */
 const C=[{n:'Nadia Putri',s:87.42},{n:'Arif Hidayat',s:85.10},{n:'Larasati Wibowo',s:83.75},{n:'Fajar Nugroho',s:80.36},{n:'Citra Anggraini',s:78.90}];
@@ -1566,16 +1580,17 @@ addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;opSc
 
 /* ---------- Static lists ---------- */
 function lists(){
-  $('why').innerHTML=L('why').map(w=>`<div class="wcard rv">${XM}<h3>${w[0]}</h3><p>${w[1]}</p></div>`).join('');
+  $('why').innerHTML=L('why').map((w,i)=>`<div class="wcard rv" data-tip="${w[1]}">${SY(SYM.why[i])}<h3>${w[0]}</h3><p class="sr">${w[1]}</p></div>`).join('');
   $('qs').innerHTML=L('qs').map(q=>`<a href="${q[1]}"><span>${XM}${q[0]}</span></a>`).join('');
-  $('feat').innerHTML=L('feat').map(f=>`<div class="fc">${XM}<h3>${f[0]}</h3><p>${f[1]}</p></div>`).join('');
-  $('steps').innerHTML=L('steps').map((s,i)=>`<button class="step" role="tab" type="button" aria-controls="stage" tabindex="${i===step?0:-1}" aria-selected="${i===step}" data-s="${i}"><span class="seq" aria-hidden="true">${[0,1,2,3].map(k=>`<i class="${k<=i?'on':''}"></i>`).join('')}</span><span><h3>${s[0]}</h3><p>${s[1]}</p></span><span class="prog"></span></button>`).join('');
+  $('feat').innerHTML=L('feat').map((f,i)=>`<div class="fc" data-tip="${f[1]}">${SY(SYM.feat[i])}<h3>${f[0]}</h3><p class="sr">${f[1]}</p></div>`).join('');
+  $('steps').innerHTML=L('steps').map((s,i)=>`<button class="step" data-tip="${s[1]}" role="tab" type="button" aria-controls="stage" tabindex="${i===step?0:-1}" aria-selected="${i===step}" data-s="${i}">${SY(SYM.steps[i])}<span><h3>${s[0]}</h3><p class="sr">${s[1]}</p></span><span class="prog"></span></button>`).join('');
   $('steps').querySelectorAll('.step').forEach(b=>b.addEventListener('click',()=>pickStep(+b.dataset.s)));
   $('steps').onkeydown=e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();pickStep((step+d+4)%4);$('steps').children[step].focus()};
   $('invl').innerHTML=L('inv').map((v,i)=>`<div style="transition-delay:${.15+i*.12}s"><span>${v[0]}</span><em class="st-${v[2]}">${v[1]}</em></div>`).join('');
-  $('ucd').innerHTML=L('uc').map((u,i)=>`<button class="ucitem" type="button" data-u="${i}">${XM}<span><h3>${u[1]}</h3><p>${u[2]}</p></span></button>`).join('');
+  $('ucd').innerHTML=L('uc').map((u,i)=>`<button class="ucitem" type="button" data-u="${i}">${SY(SYM.uc[i])}<span><h3>${u[1]}</h3><p>${u[2]}</p></span></button>`).join('');
   $('ucd').querySelectorAll('.ucitem').forEach(b=>{b.addEventListener('click',()=>selUC(+b.dataset.u,true));b.addEventListener('mouseenter',()=>selUC(+b.dataset.u,true))});
-  orbSats();live();if(TOUCH)document.querySelector('.orbhint').textContent=L('orbHintT');
+  document.querySelectorAll('[data-g].syb').forEach(e=>{e.innerHTML=CXsimbol.svg(e.dataset.g)});document.querySelectorAll('[data-it2]').forEach(e=>{e.dataset.tip=L(e.dataset.it2)});
+  orbSats();live();
 }
 
 /* ---------- How it works ---------- */
@@ -1609,7 +1624,7 @@ const card=$('orbcard'),orb=$('orb');let sats=[],ucSel=0;
 const S={x:0,y:0,vx:0,vy:0,tx:0,ty:0};let cx=0,cy=0,R=0,u=1,ptr=null;
 function orbSats(){
   card.querySelectorAll('.sat').forEach(e=>e.remove());
-  sats=L('uc').map((d,i)=>{const b=document.createElement('button');b.type='button';b.className='sat';b.textContent=d[0];b.setAttribute('aria-label',d[1]);
+  sats=L('uc').map((d,i)=>{const b=document.createElement('button');b.type='button';b.className='sat';b.innerHTML=CXsimbol.svg(SYM.uc[i]);b.dataset.tip=d[0];b.setAttribute('aria-label',d[1]);
     b.addEventListener('mouseenter',()=>selUC(i));b.addEventListener('focus',()=>selUC(i));b.addEventListener('click',()=>selUC(i));
     card.insertBefore(b,orb);return{el:b,i,x:0,y:0,vx:0,vy:0}});
   layout();selUC(ucSel);
@@ -1867,7 +1882,7 @@ function observe(){document.querySelectorAll('.rv:not(.in)').forEach(e=>io.obser
 qr();bars();apply();requestAnimationFrame(frame);
 if(!RM)setInterval(tick,2600);setInterval(upd,1000);
 </script>
-<script src="lib/alat.js?v=2"></script>
+<script src="lib/alat.js?v=3"></script>
 <script>
 /* Tombol samping halaman depan, membuka alat dari lib/alat.js */
 (function(){

@@ -170,3 +170,5 @@
 }
 @media (pointer:coarse){.cxa input:not([type=range]),.cxa textarea{font-size:16px}.cxa-btn,.cxa-stp,.cxa input:not([type=range]){height:42px}.cxa-del{width:36px;height:36px}}
 @media (prefers-reduced-motion:reduce){.cxa,.cxa *{animation:none!important}}
+
+.cxa-btn[data-sm=o]{min-width:44px}
