@@ -26,7 +26,7 @@ id: {
   noneYet: 'belum dinilai', fill: 'Isi nilai', draftB: 'Simpan draf', review: 'Tinjau nilai',
   sv: { idle: 'Tersimpan otomatis saat kamu menilai', wait: 'Menyimpan', saving: 'Menyimpan', saved: t => `Tersimpan ${t}`, kept: 'Draf sudah tersimpan', offline: 'Tersimpan di ponsel, dikirim saat daring', failed: 'Gagal menyimpan ke server, nilai aman di ponsel', device: 'Perubahan disimpan di ponsel sampai dikirim' },
   revT: 'Tinjau Nilai', revP: 'Pastikan semua nilai sudah sesuai sebelum dikirim', miss: n => `${n} kriteria belum dinilai`, est: 'Perkiraan skor berbobot', estN: 'Skor resmi dihitung server',
-  edit: 'Ubah nilai', send: 'Kirim penilaian', resend: 'Kirim perubahan', sending: 'Mengirim', sendN: 'Nilai masih bisa diubah sampai sesi ditutup',
+  edit: 'Ubah nilai', send: 'Kirim penilaian', resend: 'Kirim perubahan', sending: 'Mengirim', sendF: 'Setelah dikirim, nilai hanya bisa diubah lewat penyelenggara', sendN: 'Nilai masih bisa diubah sampai sesi ditutup',
   sentT: 'Penilaian Terkirim', sentP: n => `Nilai untuk ${n} sudah diterima`, yours: 'Skor berbobot darimu', toList: 'Lihat daftar objek',
   qT: 'Menunggu Koneksi', qP: 'Nilai tersimpan di ponsel dan terkirim otomatis begitu kamu daring', qNow: 'Kirim sekarang',
   roSent: 'Penilaian ini sudah terkirim', roLock: 'Penilaian ini terkunci dan tidak bisa diubah', roConf: 'Kamu dikecualikan dari objek ini karena konflik kepentingan',
@@ -53,7 +53,7 @@ en: {
   noneYet: 'not scored', fill: 'Add score', draftB: 'Save draft', review: 'Review scores',
   sv: { idle: 'Saves automatically as you score', wait: 'Saving', saving: 'Saving', saved: t => `Saved ${t}`, kept: 'Draft already saved', offline: 'Saved on this phone, sent once you are online', failed: 'Could not save to the server, scores are safe on this phone', device: 'Changes stay on this phone until you submit' },
   revT: 'Review Scores', revP: 'Make sure every score is right before you submit', miss: n => `${n} ${n === 1 ? 'criterion' : 'criteria'} not scored`, est: 'Estimated weighted score', estN: 'The server calculates the official score',
-  edit: 'Edit scores', send: 'Submit evaluation', resend: 'Submit changes', sending: 'Submitting', sendN: 'You can still change scores until the session closes',
+  edit: 'Edit scores', send: 'Submit evaluation', resend: 'Submit changes', sending: 'Submitting', sendF: 'After you submit, only the organiser can reopen your scores', sendN: 'You can still change scores until the session closes',
   sentT: 'Evaluation Submitted', sentP: n => `Your scores for ${n} were received`, yours: 'Your weighted score', toList: 'See all objects',
   qT: 'Waiting for Connection', qP: 'Your scores are saved on this phone and will be sent once you are online', qNow: 'Send now',
   roSent: 'This evaluation has been submitted', roLock: 'This evaluation is locked and cannot be changed', roConf: 'You are excluded from this object because of a conflict of interest',
@@ -96,7 +96,7 @@ const stat = a => {
   if (a.conflict || (e && e.status === 'excluded')) return 'conflict';
   if ((e && e.status === 'locked') || a.session_status === 'finalized' || a.session_status === 'closed') return 'locked';
   if (l && l.submit) return 'queued';
-  if (e && e.status === 'submitted') return l && l.revise ? 'revising' : 'sent';
+  if (e && e.status === 'submitted') return l && l.revise && a.can_revise !== false ? 'revising' : 'sent';
   return count(a) ? 'draft' : 'new';
 };
 const canEdit = a => a.session_status === 'active' && ['new', 'draft', 'revising'].includes(stat(a));
@@ -195,8 +195,9 @@ const remember = () => { U().cache = list; write(); };
 
 /* Ikut antrean yang sama, supaya data lama dari server tidak menimpa draf yang baru sampai */
 /* Sesi yang sudah diikuti tetapi belum dibuka, dan penanda bahwa undangan lewat email sudah dicek */
-let waits = [], claimed = false;
-function load() {
+let waits = [], claimed = false, seen = '';
+/* quiet: pemeriksaan berkala, layar hanya digambar ulang bila ada yang berubah */
+function load(quiet) {
   const uid = me.id;
   loadErr = null;
   return queue(async () => {
@@ -208,6 +209,8 @@ function load() {
         if (!r.length && !w.length && !claimed) { claimed = true; if (await D.claim()) { r = await D.assignments(); w = await get(); } }
       }
       if (uid !== me.id) return;
+      const sig = JSON.stringify([r, w], (k, v) => k === 'img' ? undefined : v), same = quiet && sig === seen; seen = sig;
+      if (same) return flushAll();
       list = r; waits = w;
       /* Mode live: keanggotaan sesi datang dari server (undangan yang sudah diterima) */
       if (D.live || D.auto && D.auto()) { r.forEach(a => { if (!U().joined.includes(a.session_id)) U().joined.push(a.session_id); }); write(); }
@@ -216,7 +219,7 @@ function load() {
       Object.keys(all).forEach(id => { const l = all[id]; if (!byId(id) || !(l.dirty || l.submit || l.revise || l.err)) delete all[id]; });
       remember(); flushAll();
     } catch (e) {
-      if (uid !== me.id) return;
+      if (uid !== me.id || quiet && list) return;
       if (!list && U().cache) list = U().cache;
       if (!list) loadErr = e.message;
     }
@@ -297,7 +300,7 @@ function vScore(a) {
     return `${backBtn(list)}${objHead(a)}${note(msg, k === 'sent' ? 'ok' : '')}
     ${w != null ? `<div class="total"><span>${L('yours')}</span><b>${pct(w)}</b></div>` : ''}
     <ul class="lines">${a.criteria.map(c => line(c, s[c.id])).join('')}</ul>${said(a)}
-    ${k === 'sent' && a.session_status === 'active' ? `<div class="dock"><button class="btn ghost" data-act="revise">${L('edit')}</button></div>` : k === 'queued' ? `<div class="dock"><button class="btn" data-act="now">${L('qNow')}</button></div>` : ''}`;
+    ${k === 'sent' && a.session_status === 'active' && a.can_revise !== false ? `<div class="dock"><button class="btn ghost" data-act="revise">${L('edit')}</button></div>` : k === 'queued' ? `<div class="dock"><button class="btn" data-act="now">${L('qNow')}</button></div>` : ''}`;
   }
   return `${backBtn(list)}${objHead(a)}${k === 'revising' ? note(`${L('revising')}<button type="button" class="link" data-act="undo">${L('undo')}</button>`) : ''}
   <div class="stackv" id="crits">${a.criteria.map((c, i) => { const v = s[c.id];
@@ -315,7 +318,7 @@ function vReview(a) {
   ${l && l.err ? note(L('err')[l.err] || L('err').other, 'bad') : ''}
   ${w != null ? `<div class="total"><span>${L('est')}<small>${L('estN')}</small></span><b>${pct(w)}</b></div>` : note(L('miss')(miss), 'warn')}
   <ul class="lines tap">${a.criteria.map(c => goLine(c, s[c.id])).join('')}</ul>${said(a)}
-  <div class="dock"><p class="hint">${online() ? L('sendN') : L('off')}</p><div class="two"><a class="btn ghost" href="#nilai/${a.assignment_id}">${L('edit')}</a><button class="btn" data-act="send"${w == null ? ' disabled' : ''}>${rev ? L('resend') : L('send')}</button></div></div>`;
+  <div class="dock"><p class="hint">${online() ? L(a.can_revise === false ? 'sendF' : 'sendN') : L('off')}</p><div class="two"><a class="btn ghost" href="#nilai/${a.assignment_id}">${L('edit')}</a><button class="btn" data-act="send"${w == null ? ' disabled' : ''}>${rev ? L('resend') : L('send')}</button></div></div>`;
 }
 function vSent(a) {
   const k = stat(a), nx = nextOf(a), s = scoresOf(a), w = weighted(a, s), busy = phase[a.assignment_id] === 'sending', g = inSes(a.session_id), d = g.filter(x => x.evaluation && x.evaluation.status !== 'draft').length;
@@ -578,8 +581,8 @@ addEventListener('storage', e => {
   if (D.demo && e.key === CXDB.ns + 'data') { load(); return; }
   if (e.key === KEY) { read(); if (!(document.activeElement && document.activeElement.closest('.crit'))) { last = null; draw(true); } return; } if (e.key === 'choosex-lang') { lang = e.newValue === 'en' ? 'en' : 'id'; last = null; shell(); draw(true); } });
 /* Koneksi bisa putus tanpa peristiwa offline, jadi yang tertunda dicoba lagi berkala */
-setInterval(() => { if (online() && list) flushAll(); if (online() && !document.hidden && waits.length) load(); }, 20000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && waits.length) load(); });
+setInterval(() => { if (online() && list) flushAll(); if (online() && !document.hidden) load(true); }, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(true); });
 
 shell();
 const q = codeIn(location.search);

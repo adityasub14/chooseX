@@ -145,8 +145,9 @@
     addEventListener('hashchange', function () { if (PUB || /^#p=/.test(location.hash)) location.reload(); });
     if (PUB) document.addEventListener('visibilitychange', function () { if (!document.hidden) start(); });
     if (!LIVE || !sb) return;
-    var tm = 0, soon = function () { clearTimeout(tm); tm = setTimeout(start, 400); };
-    sb.channel('cx-hasil').on('postgres_changes', { event: '*', schema: 'public', table: 'sessions' }, soon).subscribe();
+    var rt = false, tm = 0, soon = function () { clearTimeout(tm); tm = setTimeout(start, 400); };
+    sb.channel('cx-hasil').on('postgres_changes', { event: '*', schema: 'public', table: 'sessions' }, soon).subscribe(function (st) { rt = st === 'SUBSCRIBED'; });
+    setInterval(function () { if (!rt && !document.hidden) soon(); }, 2e4);
     addEventListener('online', soon); document.addEventListener('visibilitychange', function () { if (!document.hidden) soon(); });
   });
 })();

@@ -227,6 +227,10 @@
        supaya kemajuan tidak terlihat penuh padahal masih ada yang ditunggu */
     var wait = function (s) { return !s || /^(closed|finalized|archived)$/.test(s.status) ? 0 : d.evaluators.filter(function (e) { return e.status === 'sent' && (e.sessions || []).indexOf(s.id) >= 0; }).length; };
 
+    /* Dasbor memasangkan peserta dengan sesinya lewat nama, jadi nama kembar (misalnya sesi yang dikembalikan dari arsip) diberi nomor */
+    var used = {};
+    d.sessions.forEach(function (s) { var n = s.title, k = 2; while (used[n.toLowerCase()]) n = s.title + ' (' + k++ + ')'; used[n.toLowerCase()] = 1; s.title = n; });
+
     /* Sesi */
     var sesi = d.sessions.map(function (s) {
       var o = X.mkS({ n: s.title, k: X.T.id['c_' + s.category] ? s.category : 'comp', s: STATUS_TO_UI[s.status] || 'draft',
@@ -537,7 +541,7 @@
   function subscribe() {
     S.chan = S.sb.channel('cx-org-' + S.org)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'sessions', filter: 'org_id=eq.' + S.org }, soon)
-      .subscribe(function (st) { if (st === 'SUBSCRIBED') soon(); });
+      .subscribe(function (st) { S.rt = st === 'SUBSCRIBED'; if (S.rt) soon(); });
   }
 
   /* ---------- Mulai ---------- */
@@ -559,6 +563,8 @@
       subscribe();
       sweep().catch(function () {});
       setInterval(function () { if (!document.hidden) soon(); }, 40 * 6e4);
+      /* Jaringan yang memblokir websocket tetap mendapat pembaruan, hanya lebih lambat */
+      setInterval(function () { if (!S.rt && !document.hidden && navigator.onLine !== false) soon(); }, 2e4);
     } catch (e) {
       X.toast({ type: 'error', title: m('loadFail'), desc: msg(e), ms: 0, action: { label: X.L('retry'), run: boot } });
     }

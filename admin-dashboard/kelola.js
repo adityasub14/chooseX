@@ -16,7 +16,7 @@ id:{ok:'Lanjutkan',why:'Alasan',whyE:'Tulis alasan minimal 5 karakter',load:'Mem
  evT:'Penilaian per penilai',evN:'Belum ada penilai di sesi ini',
  st:{submitted:'Terkirim',locked:'Terkunci',draft:'Draf',excluded:'Dikecualikan',none:'Belum mulai',conf:'Konflik',hi:'Tertinggi, dibuang',lo:'Terendah, dibuang'},
  reE:'Buka ulang',exE:'Kecualikan',inE:'Pulihkan',
- reEQ:n=>`Buka ulang penilaian ${n}?`,reEP:'Penilaian kembali menjadi draf dan bisa diubah penilai',reEk:'Penilaian dibuka ulang',
+ reEQ:n=>`Buka ulang penilaian ${n}?`,reEP:'Penilaian kembali menjadi draf dan bisa diubah penilai',reEC:'Penilaian kembali menjadi draf, buka lagi sesinya supaya penilai bisa mengubahnya',reEk:'Penilaian dibuka ulang',
  exEQ:n=>`Kecualikan penilaian ${n}?`,exEP:'Nilainya tidak dihitung, riwayatnya tetap tersimpan',exEk:'Penilaian dikecualikan',inEk:'Penilaian dihitung lagi',
  tasks:'Atur tugas',tT:n=>`Tugas ${n}`,tO:{on:'Menilai',off:'Tidak ditugaskan',conflict:'Konflik kepentingan'},tL:'Sudah ada penilaian',tN:'Belum ada kandidat di sesi ini',tK:'Tugas disimpan',
  kick:'Keluarkan',kickQ:(n,s)=>`Keluarkan ${n} dari ${s}?`,kickP:'Penilai tidak bisa lagi membuka sesi ini',kickE:'Penilai ini sudah pernah menilai, jadi kecualikan penilaiannya dari rincian kandidat',kickK:'Penilai dikeluarkan',
@@ -40,7 +40,7 @@ en:{ok:'Continue',why:'Reason',whyE:'Write a reason of at least 5 characters',lo
  evT:'Evaluations by evaluator',evN:'This session has no evaluators yet',
  st:{submitted:'Submitted',locked:'Locked',draft:'Draft',excluded:'Excluded',none:'Not started',conf:'Conflict',hi:'Highest, dropped',lo:'Lowest, dropped'},
  reE:'Reopen',exE:'Exclude',inE:'Restore',
- reEQ:n=>`Reopen the evaluation by ${n}?`,reEP:'It becomes a draft that the evaluator can change',reEk:'Evaluation reopened',
+ reEQ:n=>`Reopen the evaluation by ${n}?`,reEP:'It becomes a draft that the evaluator can change',reEC:'It becomes a draft, open the session again so the evaluator can change it',reEk:'Evaluation reopened',
  exEQ:n=>`Exclude the evaluation by ${n}?`,exEP:'Its scores are not counted, the history is kept',exEk:'Evaluation excluded',inEk:'Evaluation counted again',
  tasks:'Assign tasks',tT:n=>`Tasks for ${n}`,tO:{on:'Evaluates',off:'Not assigned',conflict:'Conflict of interest'},tL:'Already has an evaluation',tN:'This session has no candidates yet',tK:'Tasks saved',
  kick:'Remove',kickQ:(n,s)=>`Remove ${n} from ${s}?`,kickP:'The evaluator can no longer open this session',kickE:'This evaluator has already scored, exclude the evaluations from the candidate details instead',kickK:'Evaluator removed',
@@ -252,7 +252,7 @@ async function evals(box,c,again){
   return open?`<details class="evr"><summary>${h}</summary><div>${r.why?`<p>${t('why')}: ${esc(r.why)}</p>`:''}${r.v?`<dl>${r.v.map((v,k)=>`<dt>${esc(K.N[k])}</dt><dd>${v==null?'':String(v).replace('.',',')}</dd>`).join('')}</dl>`:''}${r.note?`<p class="evn"><b>${t('note')}</b>${esc(r.note)}</p>`:''}${b?`<div class="btnrow">${b}</div>`:''}</div></details>`:`<div class="evr">${h}</div>`}).join(''):`<p class="hint">${t('evN')}</p>`}`;
  box.onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=l[+b.dataset.r],k=b.dataset.k;
   if(k==='restore'){b.disabled=true;ops().restore(c,r).then(()=>{fresh();X.toast({type:'success',title:t('inEk')});again()},x=>{b.disabled=false;X.toast({type:'error',title:errT(x)})});return}
-  const re=k==='reopen';ask({q:t(re?'reEQ':'exEQ')(r.n),p:t(re?'reEP':'exEP'),b:t(re?'reE':'exE'),reason:true,done:t(re?'reEk':'exEk'),run:async w=>{await ops()[k](c,r,w);setTimeout(again)}})}}
+  const re=k==='reopen';ask({q:t(re?'reEQ':'exEQ')(r.n),p:t(re?s&&s.s!=='on'?'reEC':'reEP':'exEP'),b:t(re?'reE':'exE'),reason:true,done:t(re?'reEk':'exEk'),run:async w=>{await ops()[k](c,r,w);setTimeout(again)}})}}
 
 /* ---------- Penilai ---------- */
 async function tasks(e,i){

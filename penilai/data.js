@@ -105,7 +105,7 @@
       return tasks().map(function (t) {
         return {
           assignment_id: t.id, session_id: 's' + t.i, session_title: t.s.n, session_status: STATUS[t.s.s], session_due: t.s.due || null, session_starts: t.s.s === 'draft' && t.s.at || null, can_note: true,
-          evaluator_title: tt, conflict: t.conflict,
+          evaluator_title: tt, conflict: t.conflict, can_revise: t.s.rev !== 'admin_approval',
           object: { id: 'o' + t.c.id, name: t.c.n, kind: t.c.t, description: t.c.desc || '', img: pick('c', t.c.id, t.c) },
           evaluation: t.e ? { status: t.e.status, version: t.e.version, note: t.e.note || '', scores: Object.assign({}, t.e.scores) } : null,
           criteria: t.s.W.map(function (w, k) { return { id: 'c' + k, name: t.s.nm[l][k], weight: w, min: 0, max: 100, step: 1 }; })
@@ -215,7 +215,11 @@
     assignments: async function () {
       var list = (await call('cx_my_assignments', {})) || [];
       list.forEach(function (a) { a.criteria = a.criteria || []; if (a.evaluation) a.evaluation.scores = a.evaluation.scores || {}; });
-      await photos(list);
+      /* Sesi yang perubahan nilainya hanya lewat admin tidak menawarkan tombol ubah. Bila gagal dibaca, server tetap yang memutuskan */
+      var ids = Array.from(new Set(list.map(function (a) { return a.session_id; })));
+      await Promise.all([photos(list), ids.length ? CXDB.ready().then(function (sb) { return sb.from('sessions').select('id,revision_policy').in('id', ids); }).then(function (r) {
+        (r.data || []).forEach(function (s) { list.forEach(function (a) { if (a.session_id === s.id) a.can_revise = s.revision_policy === 'until_closed'; }); });
+      }).catch(function () {}) : null]);
       return list;
     },
     saveDraft: function (id, scores) { return call('cx_save_draft', { p_assignment: id, p_scores: scores }); },
