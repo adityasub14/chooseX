@@ -438,9 +438,12 @@
     /* Kandidat baru tanpa foto dikirim sekaligus, supaya impor ribuan baris tetap cepat */
     var bulk = X.cands.filter(function (c) { return !c._id && !(c.img && c.img.indexOf('data:') === 0); });
     bulk.forEach(function (c) { c._try = true; });
+    /* Urutan tampil mengikuti urutan di layar, baik peserta itu punya foto maupun tidak */
+    var pos = new Map(), cnt = {};
+    X.cands.forEach(function (c) { pos.set(c, cnt[c.s] = (cnt[c.s] || 0)); cnt[c.s]++; });
     if (bulk.length) ops.push(async function () {
-      var rows = bulk.map(function (c, i) { var s = sessionByName(c.s); if (!s) throw new Error('SESSION_NOT_FOUND');
-        return { session_id: s._id, org_id: S.org, name: c.n, kind: c.t, description: c.desc || '', sort_order: X.cands.filter(function (o) { return o._sid === s._id; }).length + i }; });
+      var rows = bulk.map(function (c) { var s = sessionByName(c.s); if (!s) throw new Error('SESSION_NOT_FOUND');
+        return { session_id: s._id, org_id: S.org, name: c.n, kind: c.t, description: c.desc || '', sort_order: pos.get(c) }; });
       for (var i = 0; i < rows.length; i += 200) await q(S.sb.from('evaluation_objects').insert(rows.slice(i, i + 200)).select('id'));
     });
 
@@ -450,7 +453,7 @@
         c._try = true;
         if (bulk.indexOf(c) < 0) ops.push(async function () {
           var s = sessionByName(c.s); if (!s) throw new Error('SESSION_NOT_FOUND');
-          var r = await S.sb.from('evaluation_objects').insert({ session_id: s._id, org_id: S.org, name: c.n, kind: c.t, description: c.desc || '', sort_order: X.cands.filter(function (o) { return o.s === c.s; }).indexOf(c) }).select('id').single();
+          var r = await S.sb.from('evaluation_objects').insert({ session_id: s._id, org_id: S.org, name: c.n, kind: c.t, description: c.desc || '', sort_order: pos.get(c) }).select('id').single();
           if (r.error) CXDB.fail(r.error);
           if (c.img && c.img.indexOf('data:') === 0) await uploadPhoto(r.data.id, s._id, c.img);
         });
@@ -462,7 +465,8 @@
 
     if (!ops.length) return false;
     S.seq++;
-    for (var i = 0; i < ops.length; i++) await ops[i]();
+    S.pushing = true;
+    try { for (var i = 0; i < ops.length; i++) await ops[i](); } finally { S.pushing = false; }
     return true;
   }
 
@@ -602,6 +606,9 @@
       X.toast({ type: 'error', title: m('loadFail'), desc: msg(e), ms: 0, action: { label: X.L('retry'), run: boot } });
     }
   }
+
+  /* Menutup halaman selagi menyimpan bisa membuang perubahan, jadi browser bertanya dulu */
+  addEventListener('beforeunload', function (e) { if (S.pushing || S.again) { e.preventDefault(); e.returnValue = ''; } });
 
   /* Keluar = akhiri sesi Supabase */
   document.addEventListener('click', function (e) {
