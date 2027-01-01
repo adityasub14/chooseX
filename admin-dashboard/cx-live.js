@@ -123,7 +123,7 @@
   var BASE = { id: ['Kualitas', 'Manfaat', 'Kesesuaian', 'Kelayakan', 'Penyajian'], en: ['Quality', 'Benefit', 'Relevance', 'Feasibility', 'Presentation'], W: [30, 25, 20, 15, 10] };
   var baseCrit = function () { return BASE[X.lang === 'en' ? 'en' : 'id'].map(function (n, i) { return { name: n, weight: BASE.W[i] }; }); };
 
-  var S = { v: 1, ex: null, sb: null, org: null, data: null, snap: null, busy: false, again: false, applying: false, chan: null, photos: {}, photoAt: {} };
+  var S = { seq: 0, v: 1, ex: null, sb: null, org: null, data: null, snap: null, busy: false, again: false, applying: false, chan: null, photos: {}, photoAt: {} };
 
   var initials = function (n) { return X.initials(n || '?'); };
 
@@ -161,12 +161,15 @@
     if (!r.error) await CXDB.rpc('cx_photo_trash', { p_org: S.org, p_done: l });
   }
 
+  /* Muatan yang sudah didahului muatan atau kiriman lain diabaikan, supaya data lama tidak menimpa yang baru */
   async function load() {
+    var no = ++S.seq;
     var d = await CXDB.rpc('cx_dashboard', { p_org: S.org });
     var r = await Promise.all([extra().catch(function () { return null; }), signedUrls(d.objects.map(function (o) { return o.photo_path; })).catch(function () {})]);
     var ex = r[0], ids = d.evaluators.map(function (e) { return e.user_id; }).filter(Boolean);
     if (ex && S.v >= 4 && ids.length) await judgePhotos(ex, ids).catch(function () {});
     if (ex && S.v >= 5) await details(ex, ids).catch(function () {});
+    if (no !== S.seq) return;
     apply(d, ex || { ses: {}, obj: {}, exc: {}, staff: [], admins: [], ars: [] });
   }
 
@@ -219,6 +222,7 @@
 
   function apply(d, ex) {
     S.applying = true;
+    var late = pending();
     S.data = d;
     var byId = {};
     d.sessions.forEach(function (s) { byId[s.id] = s; });
@@ -343,10 +347,35 @@
     if (d.org) { TZ = d.org.timezone || ''; if (window.CXpages) CXpages.setOrg(d.org); X.T.id.team = d.org.name; X.T.en.team = d.org.name; }
 
     S.snap = snapshot();
+    keep(late, cid);
     S.loaded = true;
     X.drawAll();
     S.applying = false;
     if (window.CXpages) CXpages.audReset();
+  }
+
+  /* Yang diubah admin selagi kiriman sebelumnya masih berjalan belum ikut terkirim. Perubahan itu dibawa ke data yang baru dimuat,
+     lalu dikirim di giliran berikutnya. Tanpa ini peserta yang ditambahkan cepat-cepat akan hilang */
+  function pending() {
+    var o = { s: [], c: [], st: {}, img: {} }, snap = S.snap;
+    if (!snap) return o;
+    X.sesi.forEach(function (x) {
+      if (!x._id) { if (!x._try) o.s.push(x); return; }
+      var old = snap.sesi.find(function (z) { return z.id === x._id; });
+      if (old && old.s !== x.s && x._ts !== x.s) o.st[x._id] = x.s;
+    });
+    X.cands.forEach(function (c) {
+      if (!c._id) { if (!c._try) o.c.push(c); return; }
+      var old = snap.cands.find(function (z) { return z.id === c._id; });
+      if (old && old.img !== c.img && c.img && c.img.indexOf('data:') === 0 && c._ti !== c.img) o.img[c._id] = c.img;
+    });
+    return o;
+  }
+  function keep(o, cid) {
+    o.s.forEach(function (x) { X.sesi.push(x); });
+    o.c.forEach(function (c) { if (X.sesi.some(function (x) { return x.n === c.s; })) { c.id = ++cid; X.cands.push(c); } });
+    X.sesi.forEach(function (x) { if (x._id && o.st[x._id]) x.s = o.st[x._id]; });
+    X.cands.forEach(function (c) { if (c._id && o.img[c._id]) c.img = o.img[c._id]; });
   }
 
   function snapshot() {
@@ -392,6 +421,7 @@
     /* Sesi baru dan perubahan status */
     X.sesi.forEach(function (x) {
       if (!x._id) {
+        x._try = true;
         ops.push(async function () {
           var tpl = x._tpl || focusCrit.map(function (c) { return { name: c.name, weight: Number(c.weight) }; });
           /* Id dari server langsung dipakai, supaya kandidat hasil duplikat bisa disimpan dalam kiriman yang sama */
@@ -402,11 +432,12 @@
         return;
       }
       var old = snap.sesi.find(function (o) { return o.id === x._id; });
-      if (old && old.s !== x.s) ops.push(function () { return setStatus(x, x.s); });
+      if (old && old.s !== x.s) { var to = x._ts = x.s; ops.push(function () { return setStatus(x, to); }); }
     });
 
     /* Kandidat baru tanpa foto dikirim sekaligus, supaya impor ribuan baris tetap cepat */
     var bulk = X.cands.filter(function (c) { return !c._id && !(c.img && c.img.indexOf('data:') === 0); });
+    bulk.forEach(function (c) { c._try = true; });
     if (bulk.length) ops.push(async function () {
       var rows = bulk.map(function (c, i) { var s = sessionByName(c.s); if (!s) throw new Error('SESSION_NOT_FOUND');
         return { session_id: s._id, org_id: S.org, name: c.n, kind: c.t, description: c.desc || '', sort_order: X.cands.filter(function (o) { return o._sid === s._id; }).length + i }; });
@@ -416,6 +447,7 @@
     /* Kandidat baru dengan foto dan perubahan foto */
     X.cands.forEach(function (c) {
       if (!c._id) {
+        c._try = true;
         if (bulk.indexOf(c) < 0) ops.push(async function () {
           var s = sessionByName(c.s); if (!s) throw new Error('SESSION_NOT_FOUND');
           var r = await S.sb.from('evaluation_objects').insert({ session_id: s._id, org_id: S.org, name: c.n, kind: c.t, description: c.desc || '', sort_order: X.cands.filter(function (o) { return o.s === c.s; }).indexOf(c) }).select('id').single();
@@ -425,10 +457,11 @@
         return;
       }
       var old = snap.cands.find(function (o) { return o.id === c._id; });
-      if (old && old.img !== c.img && c.img && c.img.indexOf('data:') === 0) ops.push(function () { return uploadPhoto(c._id, c._sid, c.img); });
+      if (old && old.img !== c.img && c.img && c.img.indexOf('data:') === 0) { var im = c._ti = c.img; ops.push(function () { return uploadPhoto(c._id, c._sid, im); }); }
     });
 
     if (!ops.length) return false;
+    S.seq++;
     for (var i = 0; i < ops.length; i++) await ops[i]();
     return true;
   }

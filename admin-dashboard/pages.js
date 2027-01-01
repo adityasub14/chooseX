@@ -756,7 +756,9 @@ function render(){
  document.querySelectorAll('#nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+r;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
  document.title='chooseX - '+(r==='beranda'?X.L('title'):menu[idx]);
  dash.hidden=r!=='beranda';host.hidden=r==='beranda';
- if(r!=='beranda')PAGES[r][0]();
+ /* Sebelum data server tiba, halaman kosong akan terlihat seperti belum ada sesi */
+ if(r!=='beranda'&&X.live&&!(window.CXlive&&CXlive.loaded()))host.innerHTML=head(menu[idx])+`<section class="card"><div class="empty" role="status"><b>${X.lang==='en'?'Loading':'Memuat'}</b></div></section>`;
+ else if(r!=='beranda')PAGES[r][0]();
 }
 let lastR=route();
 addEventListener('hashchange',()=>{const r=route();render();if(r!==lastR){scrollTo(0,0);lastR=r;document.getElementById('app').classList.remove('open')}});
